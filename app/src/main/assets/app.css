@@ -66,8 +66,11 @@ footer a{display:inline-block;padding:6px;text-decoration:none}
 .mini{width:32px;height:24px;background-size:192px 120px;background-position:0 -48px;animation-name:framesmini;animation-duration:2.6s}
 @keyframes framesmini{from{background-position-x:0}to{background-position-x:-192px}}
 
-/* Знаки действий над клавиатурой */
-#ops{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:6px 12px;background:var(--bg);border-top:1px solid var(--line)}
+/* Над клавиатурой: быстрые суммы и знаки действий */
+#kb{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:6px 12px;background:var(--bg);border-top:1px solid var(--line)}
+#kb #quick{padding:0 0 6px}
+@media(max-height:260px){#kb #quick{display:none}}
+#ops{display:flex;gap:8px}
 #ops button{flex:1;min-height:44px;border:0;border-radius:22px;background:var(--card);font-size:22px;line-height:1}
 #ops button:last-child{background:var(--band);color:#fff}
 
@@ -188,5 +191,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .dl .x{position:absolute;top:10px;right:8px;width:48px;height:48px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;border-radius:50%}
 .dl .bt{display:flex;gap:10px;margin-top:16px}
 .dl .bt button{flex:1;margin:0;min-height:48px;border-radius:14px}
+.dl .bt:has(.never){gap:6px}
+.dl .bt:has(.never) button{flex:1 1 auto;padding:0 5px;font-size:14px;line-height:1.2}
+.dl .bt .never{flex:1 1 0!important;min-width:88px;font-size:13px!important;color:var(--mute)}
 .dl .cat{margin-bottom:2px;background-position:0 -90px}
 progress{width:100%;height:10px;accent-color:var(--acc);margin-top:14px}

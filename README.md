@@ -31,7 +31,7 @@ A small currency converter for Android with a home screen widget and a cat. You 
 - **Four home screen widgets** to choose from right in the Android widget list: 2 currencies, all currencies in a row (up to five), 4 currencies in a column, and one rate in a single cell.
 - Tapping the widget opens a small window for a quick conversion. Tap a result there to copy it.
 - **Color themes** for the app and the widget: solid colors, gradients or your own.
-- **15 versions of the app icon**, chosen in the settings.
+- **16 versions of the app icon**, chosen in the settings.
 - English, Russian, Armenian and French.
 - **A cat** that you can pet.
 
@@ -120,7 +120,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 - Работает без сети по последним сохранённым курсам. Можно задать свои курсы.
 - Четыре виджета, вид выбирается прямо в списке виджетов Android: 2 валюты, все валюты в ряд, 4 столбиком и один курс 1×1. Нажатие открывает окно быстрого пересчёта.
 - Цветовые темы для приложения и виджета, в том числе градиенты и своя.
-- 15 вариантов значка приложения на выбор.
+- 16 вариантов значка приложения на выбор.
 - Английский, русский, армянский и французский языки. По умолчанию включён английский, язык меняется в настройках.
 
 Курсы показывают середину рынка и нужны только для справки: в обменниках и банках обычно на 1–3% хуже.

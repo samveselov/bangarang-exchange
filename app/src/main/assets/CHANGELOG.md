@@ -1,3 +1,25 @@
+## 2.3 — 2026-12-23
+
+### English
+- Quick amounts stay above the keyboard while you type
+- The update window can be turned off: Don't offer again
+- New icon: the logo from version 1.0
+
+### Русский
+- Быстрые суммы остаются над клавиатурой во время ввода
+- В окне обновления есть кнопка «Больше не предлагать»
+- Новый значок: логотип версии 1.0
+
+### Հայերեն
+- Արագ գումարները մուտքագրելիս մնում են ստեղնաշարի վերևում
+- Թարմացման պատուհանում կա «Այլևս չառաջարկել» կոճակ
+- Նոր պատկերակ՝ 1.0 տարբերակի տարբերանշանը
+
+### Français
+- Les montants rapides restent au-dessus du clavier pendant la saisie
+- La fenêtre de mise à jour a un bouton « Ne plus proposer »
+- Nouvelle icône : le logo de la version 1.0
+
 ## 2.2 — 2026-12-23
 
 ### English

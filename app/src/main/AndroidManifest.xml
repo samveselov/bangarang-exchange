@@ -67,6 +67,19 @@
         </activity-alias>
 
         <activity-alias
+            android:name=".IconV1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_v1"
+            android:roundIcon="@mipmap/icon_v1"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
             android:name=".IconSunset"
             android:enabled="false"
             android:exported="true"

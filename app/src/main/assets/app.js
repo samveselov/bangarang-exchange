@@ -155,13 +155,20 @@ $('quick').addEventListener('click',e=>{
 });
 $('rf').addEventListener('click',()=>{if(manual){manual=null;pick();save();draw(false)}refresh()});
 
-// Знаки действий над клавиатурой: на цифровой клавиатуре их нет
+// Над клавиатурой: быстрые суммы переезжают сюда на время ввода, знаков действий на цифровой клавиатуре нет
 if(N&&N.calc){
  const field=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#list')&&a.dataset.c?a:null};
- const show=()=>{$('ops').hidden=!field();document.body.style.paddingBottom=$('ops').hidden?'':'64px'};
+ const show=()=>{
+  const on=!!field(),kb=$('kb');
+  if(kb.hidden===on){kb.hidden=!on;on?kb.prepend($('quick')):$('list').after($('quick'))}
+  const h=on?kb.offsetHeight+8+'px':'';
+  document.body.style.paddingBottom=document.documentElement.style.scrollPaddingBottom=h;
+  if(on)field().closest('.row').scrollIntoView({block:'nearest'});
+ };
+ addEventListener('resize',()=>{if(field())show()});
  $('list').addEventListener('focusin',show);
  $('list').addEventListener('focusout',()=>setTimeout(show,0));
- for(const t of ['pointerdown','mousedown'])$('ops').addEventListener(t,e=>e.preventDefault());
+ for(const t of ['pointerdown','mousedown'])$('kb').addEventListener(t,e=>e.preventDefault());
  $('ops').addEventListener('click',e=>{
   const b=e.target.closest('button'),i=field();if(!b||!i||!i.value)return;
   if(b.dataset.o==='='){if(isFinite(amt)){i.value=fmt(amt);i.setSelectionRange(i.value.length,i.value.length);draw(true)}return}
@@ -193,7 +200,7 @@ function themeName(t){
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
 }
 // Значки приложения в том же порядке, что AppIcon.ALIASES
-const ICONS=['main','armenia','quebec','sunset','ocean','aurora','berries','night','pomegranate','blue','emerald','cherry','purple','terracotta','graphite'];
+const ICONS=['main','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','blue','emerald','cherry','purple','terracotta','graphite'];
 const iconName=i=>[...L.icons,...L.grads,...L.colors][i];
 let icon=0; // черновик в окне значка
 const face=(i,c='')=>`<img class="fc ${c}" src="icons/${ICONS[i]}.webp" alt="">`;
@@ -259,7 +266,7 @@ const SCREENS={
   open(){icon=N?N.icon():0},
   html:()=>`<div class="pvw"><p class="pvl">${svg('eye')}<b>${esc(L.preview)}</b><small>${esc(L.previewHint)}</small></p><div class="ps" aria-hidden="true"><span>${face(icon,'ro')}bangarang exchange</span><span>${face(icon)}bangarang exchange</span></div></div>
 <p class="note">${esc(L.iconHint)}</p>
-${[[L.special,0,3],[L.gradients,3,9],[L.solid,9,15]].map(([t,a,b])=>`<h3>${esc(t)}</h3><div class="tiles fcs">${ICONS.slice(a,b).map((_,j)=>`<button type="button" data-face="${a+j}" data-k="f${a+j}" aria-pressed="${icon===a+j}">${face(a+j)}${esc(iconName(a+j))}</button>`).join('')}</div>`).join('')}`,
+${[[L.special,0,4],[L.gradients,4,10],[L.solid,10,16]].map(([t,a,b])=>`<h3>${esc(t)}</h3><div class="tiles fcs">${ICONS.slice(a,b).map((_,j)=>`<button type="button" data-face="${a+j}" data-k="f${a+j}" aria-pressed="${icon===a+j}">${face(a+j)}${esc(iconName(a+j))}</button>`).join('')}</div>`).join('')}`,
   foot:()=>`<button type="button" class="wide" data-back>${L.cancel}</button><button type="button" class="wide fill" id="applyIcon">${L.apply}</button>`},
 
  currencies:{title:()=>L.curs,html:()=>`<h3>${L.chosen}</h3><div id="items">${shown().map(c=>`<div class="it" data-c="${c}"><button type="button" class="grip" data-k="grip-${c}" aria-label="${esc(L.move+': '+nameOf(c))}">${ICON.grip}</button><span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span><button type="button" class="rm" aria-label="${esc(L.remove+': '+nameOf(c))}"${shown().length<3?' disabled':''}>${ICON.x}</button></div>`).join('')}</div><p class="note">${L.dragHint}</p>
@@ -388,7 +395,7 @@ $('screens').addEventListener('input',e=>{
 $('screens').addEventListener('change',e=>{
  const t=e.target,d=t.dataset;
  if(t.id==='tgAuto'){auto=t.checked;save();if(stale())refresh()}
- else if(t.id==='tgUpd'){updAuto=t.checked;save()}
+ else if(t.id==='tgUpd'){updAuto=t.checked;save();$('gear').classList.toggle('dot',updAuto&&hasUpdate())}
  else if(t.id==='tgAnim'){anim=t.checked;save()}
  else if(d.i){
   const p=duo(),i=+d.i;
@@ -465,7 +472,7 @@ function whatsNew(since){
 let U=ls.get('fx-upd')||{},checking=false,updMsg='';
 const hasUpdate=()=>!!(U.v&&U.url&&newer(U.v,VERSION));
 function updLine(){return updMsg||(hasUpdate()?L.available(U.v):L.version(VERSION)+(U.t?', '+L.checked(when(U.t)):''))}
-function showUpd(){$('gear').classList.toggle('dot',hasUpdate());if(stack.includes('settings'))fill('settings')}
+function showUpd(){$('gear').classList.toggle('dot',updAuto&&hasUpdate());if(stack.includes('settings'))fill('settings')}
 async function checkUpdate(byHand){
  if(checking)return;
  checking=true;if(byHand){updMsg=L.checking;showUpd()}
@@ -477,15 +484,16 @@ async function checkUpdate(byHand){
   ls.set('fx-upd',U);
   updMsg=byHand&&!hasUpdate()?L.latest:'';
   // Сама программа предлагает каждую версию один раз, дальше напоминает только точка на кнопке настроек
-  if(hasUpdate()&&(byHand||(U.skip!==U.v&&!$('dlg').open)))offerUpdate();
+  if(hasUpdate()&&(byHand||(U.skip!==U.v&&!$('dlg').open)))offerUpdate(byHand);
  }catch(e){updMsg=byHand?L.updFail:''}
  checking=false;showUpd();
 }
-function offerUpdate(){
+function offerUpdate(byHand){
  U.skip=U.v;ls.set('fx-upd',U);
- dialog(`<h2>${esc(L.available(U.v))}</h2>${bullets(U.notes)}<div id="upd"><div class="bt"><button type="button" class="wide" data-close>${L.later}</button><button type="button" class="wide fill" id="updGo" autofocus>${L.update}</button></div></div>`);
+ dialog(`<h2>${esc(L.available(U.v))}</h2>${bullets(U.notes)}<div id="upd"><div class="bt">${byHand?'':`<button type="button" class="wide never" id="updNo" data-close>${L.never}</button>`}<button type="button" class="wide" data-close>${L.later}</button><button type="button" class="wide fill" id="updGo" autofocus>${L.update}</button></div></div>`);
 }
 $('dlg').addEventListener('click',e=>{
+ if(e.target.id==='updNo'){updAuto=false;save();showUpd();return}
  if(e.target.id!=='updGo')return;
  if(N&&N.update){window.fxUpdate('progress',0);N.update(U.url,U.sha||'')}
  else location.href=U.page;

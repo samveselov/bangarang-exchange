@@ -9,7 +9,7 @@ final class AppIcon {
 
     /** Имена alias в том же порядке, что ICONS на странице. Первый включён в манифесте. */
     private static final String[] ALIASES = {
-            "MainActivity", "IconArmenia", "IconQuebec", "IconSunset",
+            "MainActivity", "IconArmenia", "IconQuebec", "IconV1", "IconSunset",
             "IconOcean", "IconAurora", "IconBerries", "IconNight",
             "IconPomegranate", "IconBlue", "IconEmerald", "IconCherry",
             "IconPurple", "IconTerracotta", "IconGraphite"

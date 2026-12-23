@@ -16,11 +16,11 @@ export default {
  gAbout:'About',news:"What's new",licenses:'Licenses and sources',privacy:'Privacy',source:'Source code on GitHub',
  gUpd:'App updates',updAuto:'Check for updates once a day',updAutoHint:'Only when you open the app',updNow:'Check for updates',
  version:v=>`Version ${v}`,checked:t=>`checked ${t}`,checking:'Checking…',latest:'You have the latest version',updFail:"Couldn't check, try again later",available:v=>`Version ${v} is available`,
- update:'Update',later:'Later',downloading:p=>`Downloading… ${p}%`,confirm:'Confirm the installation in the Android window',updErr:"Couldn't install the update",openPage:'Open the download page',
+ update:'Update',never:"Don't offer again",later:'Later',downloading:p=>`Downloading… ${p}%`,confirm:'Confirm the installation in the Android window',updErr:"Couldn't install the update",openPage:'Open the download page',
  // color theme
  preview:'Preview',previewHint:'Changes after you tap Apply',solid:'Solid colors',gradients:'Gradients',custom:'Custom theme',kinds:['One color','Gradient'],stops:['Color 1','Color 2'],dirs:['Left to right','Top to bottom'],hsl:['Hue','Saturation','Brightness'],
  colors:['Blue','Emerald','Cherry','Purple','Terracotta','Graphite'],grads:['Sunset','Ocean','Northern lights','Berries','Night','Pomegranate'],
- icon:'App icon',icons:['Classic','Armenia','Quebec'],special:'Special',iconHint:'The phone picks the shape, round or square. After you tap Apply the app closes, and the icon changes in a few seconds.',
+ icon:'App icon',icons:['Classic','Armenia','Quebec','Version 1.0'],special:'Special',iconHint:'The phone picks the shape, round or square. After you tap Apply the app closes, and the icon changes in a few seconds.',
  cancel:'Cancel',apply:'Apply',
  // currencies
  chosen:'On the main screen',dragHint:'Drag the dots to change the order. Keep at least two currencies.',add:'Add a currency',search:'Name or code',none:'Nothing found',move:'Move',remove:'Remove',

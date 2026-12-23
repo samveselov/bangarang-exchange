@@ -16,11 +16,11 @@ export default {
  gAbout:'À propos',news:'Nouveautés',licenses:'Licences et sources',privacy:'Confidentialité',source:'Code source sur GitHub',
  gUpd:'Mises à jour de l’application',updAuto:'Rechercher les mises à jour une fois par jour',updAutoHint:'Uniquement à l’ouverture de l’application',updNow:'Rechercher les mises à jour',
  version:v=>`Version ${v}`,checked:t=>`vérifié le ${t}`,checking:'Vérification…',latest:'Vous avez la dernière version',updFail:'Vérification impossible, réessayez plus tard',available:v=>`La version ${v} est disponible`,
- update:'Mettre à jour',later:'Plus tard',downloading:p=>`Téléchargement… ${p} %`,confirm:'Confirmez l’installation dans la fenêtre Android',updErr:'Impossible d’installer la mise à jour',openPage:'Ouvrir la page de téléchargement',
+ update:'Mettre à jour',never:"Ne plus proposer",later:'Plus tard',downloading:p=>`Téléchargement… ${p} %`,confirm:'Confirmez l’installation dans la fenêtre Android',updErr:'Impossible d’installer la mise à jour',openPage:'Ouvrir la page de téléchargement',
  // цветовая тема
  preview:'Aperçu',previewHint:'Change après « Appliquer »',solid:'Couleurs unies',gradients:'Dégradés',custom:'Thème personnalisé',kinds:['Une couleur','Dégradé'],stops:['Couleur 1','Couleur 2'],dirs:['De gauche à droite','De haut en bas'],hsl:['Teinte','Saturation','Luminosité'],
  colors:['Bleu','Émeraude','Cerise','Violet','Terre cuite','Graphite'],grads:['Coucher de soleil','Océan','Aurore boréale','Fruits rouges','Nuit','Grenade'],
- icon:'Icône de l’application',icons:['Classique','Arménie','Québec'],special:'Spéciales',iconHint:'C’est le téléphone qui choisit la forme, ronde ou carrée. Après « Appliquer », l’application se ferme et l’icône change en quelques secondes.',
+ icon:'Icône de l’application',icons:['Classique','Arménie','Québec','Version 1.0'],special:'Spéciales',iconHint:'C’est le téléphone qui choisit la forme, ronde ou carrée. Après « Appliquer », l’application se ferme et l’icône change en quelques secondes.',
  cancel:'Annuler',apply:'Appliquer',
  // валюты
  chosen:'Sur l’écran principal',dragHint:'Faites glisser les points pour changer l’ordre. Gardez au moins deux devises.',add:'Ajouter une devise',search:'Nom ou code',none:'Aucun résultat',move:'Déplacer',remove:'Retirer',
