@@ -235,8 +235,8 @@ function themeName(t){
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
 }
 // Значки приложения в том же порядке, что AppIcon.ALIASES
-const ICONS=['main','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','blue','emerald','cherry','purple','terracotta','graphite'];
-const iconName=i=>[...L.icons,...L.grads.slice(0,6),...L.colors][i];
+const ICONS=['main','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','mojito','peach','lagoon','blue','emerald','cherry','purple','terracotta','graphite','lime','lemon','sky'];
+const iconName=i=>[...L.icons,...L.grads,...L.colors][i];
 let other=null; // второй цвет градиента, каким он был до движения ползунка
 let icon=0; // черновик в окне значка
 const face=(i,c='')=>`<img class="fc ${c}" src="icons/${ICONS[i]}.webp" alt="">`;
@@ -308,7 +308,7 @@ const SCREENS={
   open(){icon=N?N.icon():0},
   html:()=>`<div class="pvw"><p class="pvl">${svg('eye')}<b>${esc(L.preview)}</b><small>${esc(L.previewHint)}</small></p><div class="ps" aria-hidden="true"><span>${face(icon,'ro')}bangarang exchange</span><span>${face(icon)}bangarang exchange</span></div></div>
 <p class="note">${esc(L.iconHint)}</p>
-${[[L.special,0,4],[L.gradients,4,10],[L.solid,10,16]].map(([t,a,b])=>`<h3>${esc(t)}</h3><div class="tiles fcs">${ICONS.slice(a,b).map((_,j)=>`<button type="button" data-face="${a+j}" data-k="f${a+j}" aria-pressed="${icon===a+j}">${face(a+j)}${esc(iconName(a+j))}</button>`).join('')}</div>`).join('')}`,
+${[[L.special,0,4],[L.gradients,4,13],[L.solid,13,22]].map(([t,a,b])=>`<h3>${esc(t)}</h3><div class="tiles fcs">${ICONS.slice(a,b).map((_,j)=>`<button type="button" data-face="${a+j}" data-k="f${a+j}" aria-pressed="${icon===a+j}">${face(a+j)}${esc(iconName(a+j))}</button>`).join('')}</div>`).join('')}`,
   foot:()=>`<button type="button" class="wide" data-back>${L.cancel}</button><button type="button" class="wide fill" id="applyIcon">${L.apply}</button>`},
 
  currencies:{title:()=>L.curs,html:()=>`<h3>${L.chosen}</h3><div id="items">${shown().map(c=>`<div class="it" data-c="${c}"><button type="button" class="grip" data-k="grip-${c}" aria-label="${esc(L.move+': '+nameOf(c))}">${ICON.grip}</button><span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span><button type="button" class="rm" aria-label="${esc(L.remove+': '+nameOf(c))}"${shown().length<3?' disabled':''}>${ICON.x}</button></div>`).join('')}</div><p class="note">${L.dragHint}</p>

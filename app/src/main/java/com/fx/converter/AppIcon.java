@@ -11,8 +11,9 @@ final class AppIcon {
     private static final String[] ALIASES = {
             "MainActivity", "IconArmenia", "IconQuebec", "IconV1", "IconSunset",
             "IconOcean", "IconAurora", "IconBerries", "IconNight",
-            "IconPomegranate", "IconBlue", "IconEmerald", "IconCherry",
-            "IconPurple", "IconTerracotta", "IconGraphite"
+            "IconPomegranate", "IconMojito", "IconPeach", "IconLagoon",
+            "IconBlue", "IconEmerald", "IconCherry", "IconPurple",
+            "IconTerracotta", "IconGraphite", "IconLime", "IconLemon", "IconSky"
     };
 
     private AppIcon() {

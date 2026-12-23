@@ -235,6 +235,84 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".IconMojito"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_mojito"
+            android:roundIcon="@mipmap/icon_mojito"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPeach"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_peach"
+            android:roundIcon="@mipmap/icon_peach"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLagoon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_lagoon"
+            android:roundIcon="@mipmap/icon_lagoon"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLime"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_lime"
+            android:roundIcon="@mipmap/icon_lime"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLemon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_lemon"
+            android:roundIcon="@mipmap/icon_lemon"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconSky"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_sky"
+            android:roundIcon="@mipmap/icon_sky"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Быстрое окно живёт в своей задаче, чтобы не поднимать основное приложение -->
         <activity
             android:name=".QuickConvertActivity"

@@ -1,3 +1,17 @@
+## 2.5.1 — 2026-12-24
+
+### English
+- App icons in the new colors: Lime, Lemon, Sky blue, Mojito, Peach and Lagoon
+
+### Русский
+- Значки приложения в новых цветах: лайм, лимонный, небесный, «Мохито», «Персик» и «Лагуна»
+
+### Հայերեն
+- Հավելվածի պատկերակներ նոր գույներով՝ լայմ, կիտրոնագույն, երկնագույն, «Մոխիտո», «Դեղձ» և «Ծովալճակ»
+
+### Français
+- Icônes de l’application aux nouvelles couleurs : Citron vert, Jaune citron, Bleu ciel, Mojito, Pêche et Lagon
+
 ## 2.5 — 2026-12-24
 
 ### English
