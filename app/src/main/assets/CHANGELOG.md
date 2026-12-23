@@ -1,3 +1,17 @@
+## 2.2 — 2026-12-23
+
+### English
+- The Quebec icon is now a pattern of lilies
+
+### Русский
+- Значок «Квебек» теперь с узором из лилий
+
+### Հայերեն
+- «Քվեբեկ» պատկերակն այժմ շուշանների նախշով է
+
+### Français
+- L’icône « Québec » est maintenant ornée d’un motif de lys
+
 ## 2.1 — 2026-12-23
 
 ### English

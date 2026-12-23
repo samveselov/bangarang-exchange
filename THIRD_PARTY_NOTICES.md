@@ -41,7 +41,7 @@ AndroidX WebKit contains the `org.chromium.support_lib_boundary` interfaces from
 ## Pictures
 
 - The cat in the app and in its icon is based on [Cat sprites](https://opengameart.org/content/cat-sprites) by Shepardskin from OpenGameArt, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sprites were modified for this app.
-- The Armenia and Quebec versions of the icon were drawn for this app. The Quebec one is inspired by the flag of Quebec, with pixel lilies of our own; it is not an official emblem and does not mean any connection with the Government of Quebec or its approval.
+- The Armenia and Quebec versions of the icon were drawn for this app. The Quebec one is a pattern of our own pixel lilies on blue; it is not an official emblem and does not mean any connection with the Government of Quebec or its approval.
 
 ## Currency names and symbols
 
