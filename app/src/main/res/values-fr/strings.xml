@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_title">1 € =</string>
+    <string name="widget_small_value">1,07 $</string>
+    <string name="op_plus">plus</string>
+    <string name="op_minus">moins</string>
+    <string name="op_times">multiplié par</string>
+    <string name="op_divide">divisé par</string>
+    <string name="status_live">Taux au %s</string>
+    <string name="status_offline">Hors ligne, taux au %s</string>
+    <string name="status_backup">Hors ligne, taux de secours au %s</string>
+    <string name="status_manual">Vos propres taux</string>
+    <string name="status_manual_short">vos taux</string>
+    <string name="status_backup_short">taux de secours</string>
+    <string name="updating">mise à jour…</string>
+    <string name="refresh">Actualiser les taux</string>
+    <string name="amount">Montant</string>
+    <string name="open_app">Ouvrir l’application</string>
+    <!-- \u202F: узкий неразрывный пробел перед двоеточием -->
+    <string name="copied">Copié\u202F: %s</string>
+    <string name="widget_pair">2 devises</string>
+    <string name="widget_pair_about">Deux devises, le taux dans les deux sens</string>
+    <string name="widget_all">Toutes les devises</string>
+    <string name="widget_all_about">Les devises de l’écran principal de l’application sur une ligne, jusqu’à 5</string>
+    <string name="widget_column">4 devises en colonne</string>
+    <string name="widget_column_about">Quatre devises l’une sous l’autre</string>
+    <string name="widget_small">Un seul taux</string>
+    <string name="widget_small_about">Un seul taux dans une case</string>
+    <string name="widget_pair_title1">100 ֏ =</string>
+    <string name="widget_pair_value1">23,1 ₽</string>
+    <string name="widget_pair_title2">1 ₽ =</string>
+    <string name="widget_pair_value2">4,32 ֏</string>
+</resources>

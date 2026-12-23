@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 и старше: в копию идут только настройки, см. data_extraction.xml -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="root" path="app_webview" />
+</full-backup-content>

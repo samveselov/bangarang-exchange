@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Неподвижный кот; он же стоит в предпросмотре виджета -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/frame0"
+    style="@style/WidgetCat"
+    android:src="@drawable/cat_sit_0" />

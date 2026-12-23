@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://open.er-api.com https://api.github.com">
+<title>bangarang exchange</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="main">
+<header id="head">
+<div class="wrap">
+<div class="top">
+<h1>bangarang exchange</h1>
+<button class="hb" id="rf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+<button class="hb" id="gear" type="button" data-go="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div>
+<p id="st">…</p>
+<div id="yard"><button type="button" id="cat" class="cat"></button><span id="say" aria-live="polite" hidden></span></div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+</header>
+<main class="wrap">
+<div id="list"></div>
+<div id="quick" role="group"></div>
+<button id="pick" class="wide" type="button" data-go="currencies"><svg width="46" height="28" viewBox="0 0 46 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="8" y="20" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">$</text><path d="M19 22V6M15.7 9.3L19 6l3.3 3.3M27 6v16M23.7 18.7L27 22l3.3-3.3"/><text x="38" y="20" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">€</text></svg><span></span></button>
+</main>
+<footer class="wrap">
+<p><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+<p><a id="author" href="https://github.com/samveselov"></a></p>
+<p id="made">Made with love by Sam <span class="heart">♥</span><span class="cat mini" aria-hidden="true"></span></p>
+</footer>
+</div>
+<div id="screens"></div>
+<div id="ops" hidden><button type="button" data-o="+">+</button><button type="button" data-o="−">−</button><button type="button" data-o="×">×</button><button type="button" data-o="÷">÷</button><button type="button" data-o="=">=</button></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

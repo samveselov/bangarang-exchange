@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тёмная платформа-тема: по ней WebView понимает, что включать тёмные цвета страницы -->
+    <style name="Platform.Fx" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,0 +1,49 @@
+export default {
+ name:'Français',loc:'fr-FR',
+ // главный экран
+ refresh:'Actualiser les taux',settings:'Paramètres',editCur:'Ajouter ou réorganiser les devises',
+ quick:c=>`Montants ${c} :`,clear:'Effacer',ops:['plus','moins','multiplié par','divisé par','égale'],
+ live:t=>`Taux au ${t}`,old:t=>`Hors ligne, taux au ${t}`,fallback:t=>`Hors ligne, taux de secours au ${t}`,manual:'Vos propres taux',loading:'Mise à jour des taux…',
+ author:'Auteur : samveselov sur GitHub',
+ // кот
+ pet:'Caresser le chat',purr:'ronron ♥',wake:'miaou ?!',
+ // настройки
+ back:'Retour',close:'Fermer',
+ gLook:'Apparence',theme:'Thème de couleurs',lang:'Langue',
+ gCur:'Devises',curs:'Devises de l’écran principal',
+ gRates:'Taux de change',auto:'Actualiser les taux automatiquement',autoHint:'Si l’option est désactivée, les taux ne changent que lorsque vous appuyez sur ↻',own:'Vos propres taux',ownHint:'Par exemple, ceux de votre bureau de change',ownOn:'Activés, mise à jour automatique en pause',
+ gWidget:'Widget de l’écran d’accueil',widget:'Paramètres du widget',widgetHint:'Ajout à l’écran, devises, chat animé',
+ gAbout:'À propos',news:'Nouveautés',licenses:'Licences et sources',privacy:'Confidentialité',source:'Code source sur GitHub',
+ gUpd:'Mises à jour de l’application',updAuto:'Rechercher les mises à jour une fois par jour',updAutoHint:'Uniquement à l’ouverture de l’application',updNow:'Rechercher les mises à jour',
+ version:v=>`Version ${v}`,checked:t=>`vérifié le ${t}`,checking:'Vérification…',latest:'Vous avez la dernière version',updFail:'Vérification impossible, réessayez plus tard',available:v=>`La version ${v} est disponible`,
+ update:'Mettre à jour',later:'Plus tard',downloading:p=>`Téléchargement… ${p} %`,confirm:'Confirmez l’installation dans la fenêtre Android',updErr:'Impossible d’installer la mise à jour',openPage:'Ouvrir la page de téléchargement',
+ // цветовая тема
+ preview:'Aperçu',previewHint:'Change après « Appliquer »',solid:'Couleurs unies',gradients:'Dégradés',custom:'Thème personnalisé',kinds:['Une couleur','Dégradé'],stops:['Couleur 1','Couleur 2'],dirs:['De gauche à droite','De haut en bas'],hsl:['Teinte','Saturation','Luminosité'],
+ colors:['Bleu','Émeraude','Cerise','Violet','Terre cuite','Graphite'],grads:['Coucher de soleil','Océan','Aurore boréale','Fruits rouges','Nuit','Grenade'],
+ icon:'Icône de l’application',icons:['Classique','Arménie','Québec'],special:'Spéciales',iconHint:'C’est le téléphone qui choisit la forme, ronde ou carrée. Après « Appliquer », l’application se ferme et l’icône change en quelques secondes.',
+ cancel:'Annuler',apply:'Appliquer',
+ // валюты
+ chosen:'Sur l’écran principal',dragHint:'Faites glisser les points pour changer l’ordre. Gardez au moins deux devises.',add:'Ajouter une devise',search:'Nom ou code',none:'Aucun résultat',move:'Déplacer',remove:'Retirer',
+ // свои курсы
+ ownNote:'Si vous modifiez un taux, la mise à jour automatique est suspendue jusqu’à ce que vous appuyiez sur le bouton ci-dessous.',reset:'Revenir aux taux automatiques',
+ // виджет
+ addW:'Touchez un widget pour l’ajouter',wKinds:[['2 devises','4×1'],['Toutes les devises','4×1, jusqu’à 5 sur une ligne'],['4 devises','En colonne'],['Un seul taux','1×1']],
+ pinHint:'Ou appuyez longuement sur un espace vide de l’écran d’accueil, touchez « Widgets » et cherchez bangarang exchange.',
+ pairT:'Devises de « 2 devises » et « Un seul taux »',bigT:'Devises de « Toutes les devises » et « 4 devises »',bigHint:'Reprises de l’écran principal de l’application, de haut en bas. Touchez pour les modifier.',
+ nth:n=>`Devise ${n}`,anim:'Chat animé',animHint:'Il ne bouge que lorsque l’écran d’accueil est visible',
+ // первый запуск и что нового
+ hi:'Barev ! Moi, c’est Kotik, je m’occupe des devises.',hiList:['Tape un montant, je le convertis dans les autres devises','Les calculs marchent aussi : 1200+350','J’actualise les taux une fois par jour','Ajoute mon widget à l’écran d’accueil : touche-le et convertis directement là, sans ouvrir l’application'],hiEnd:'Et tu peux me caresser.',hiCur:'Choisir les devises',hiGo:'Commencer',
+ newIn:v=>`Nouveautés de la version ${v}`,ok:'Compris',
+ // лицензии и приватность: [название, текст, ссылка]
+ legal:[
+  ['L’application','Application open source sous licence MIT. Copyright (c) 2026 Sam (samveselov). Fournie telle quelle, sans garantie.','https://github.com/samveselov/bangarang-exchange'],
+  ['Taux de change','Rates by Exchange Rate API. Taux moyens du marché, à titre indicatif : les bureaux de change et les banques donnent en général 1 à 3 % de moins.','https://www.exchangerate-api.com'],
+  ['Taux de secours','Utilisés uniquement tant qu’il n’y a pas encore eu de connexion. Issus du projet currency-api, CC0.','https://github.com/fawazahmed0/exchange-api'],
+  ['Calculatrice','Bibliothèque exp4j, Apache License 2.0.','https://github.com/fasseg/exp4j'],
+  ['Bibliothèques Android','AndroidX WebKit, WorkManager et Kotlin, Apache License 2.0. WebKit contient une partie de Chromium, sous licence BSD.','https://developer.android.com/jetpack/androidx'],
+  ['Noms et symboles des devises','Issus d’Unicode CLDR, Unicode License v3.','https://cldr.unicode.org'],
+  ['Chat','D’après Cat sprites de Shepardskin, OpenGameArt, CC0.','https://opengameart.org/content/cat-sprites'],
+  ['Outils','Claude Code d’Anthropic, Android Studio, Gradle.','https://claude.com/claude-code']],
+ apache:'Textes des licences',
+ priv:['L’application ne collecte rien sur vous : ni compte, ni publicité, ni statistiques d’utilisation.','Les montants, les devises et les paramètres restent sur ce téléphone.','L’application se connecte à Internet pour deux choses : télécharger les taux depuis open.er-api.com et rechercher les mises à jour sur GitHub. Comme tout site web, ces services voient votre adresse IP. Ces deux fonctions peuvent être désactivées dans les paramètres.','Une mise à jour n’est téléchargée depuis GitHub qu’après un appui sur « Mettre à jour ».']
+};

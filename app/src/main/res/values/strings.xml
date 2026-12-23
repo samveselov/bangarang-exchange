@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">bangarang exchange</string>
+    <string name="widget_small_title">1 € =</string>
+    <string name="widget_small_value">1.07 $</string>
+    <string name="op_plus">plus</string>
+    <string name="op_minus">minus</string>
+    <string name="op_times">times</string>
+    <string name="op_divide">divided by</string>
+    <string name="status_live">Rates as of %s</string>
+    <string name="status_offline">Offline, rates as of %s</string>
+    <string name="status_backup">Offline, backup rates as of %s</string>
+    <string name="status_manual">Your own rates</string>
+    <string name="status_manual_short">own rates</string>
+    <string name="status_backup_short">backup rates</string>
+    <string name="updating">updating…</string>
+    <string name="refresh">Refresh rates</string>
+    <string name="amount">Amount</string>
+    <string name="open_app">Open app</string>
+    <string name="copied">Copied: %s</string>
+    <string name="widget_pair">2 currencies</string>
+    <string name="widget_pair_about">Two currencies, the rate in both directions</string>
+    <string name="widget_all">All currencies</string>
+    <string name="widget_all_about">Currencies from the main screen in one row, up to 5</string>
+    <string name="widget_column">4 currencies in a column</string>
+    <string name="widget_column_about">Four currencies, one under another</string>
+    <string name="widget_small">One rate</string>
+    <string name="widget_small_about">One rate in one cell</string>
+    <string name="widget_pair_title1">100 ֏ =</string>
+    <string name="widget_pair_value1">23.1 ₽</string>
+    <string name="widget_pair_title2">1 ₽ =</string>
+    <string name="widget_pair_value2">4.32 ֏</string>
+</resources>

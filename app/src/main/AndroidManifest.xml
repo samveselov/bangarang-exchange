@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Обновление из релизов GitHub: установку каждый раз подтверждает пользователь -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:name=".FxApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction"
+        android:fullBackupContent="@xml/backup"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.Fx">
+        <!-- Без диагностики WebView для Google, как обещано в PRIVACY.md -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
+        <activity
+            android:name=".ConverterActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Значки на выбор, см. AppIcon. MainActivity — обычный значок; имя прежнее, чтобы ярлыки пережили обновление -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconArmenia"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_armenia"
+            android:roundIcon="@mipmap/icon_armenia"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconQuebec"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_quebec"
+            android:roundIcon="@mipmap/icon_quebec"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconSunset"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_sunset"
+            android:roundIcon="@mipmap/icon_sunset"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconOcean"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_ocean"
+            android:roundIcon="@mipmap/icon_ocean"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconAurora"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_aurora"
+            android:roundIcon="@mipmap/icon_aurora"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconBerries"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_berries"
+            android:roundIcon="@mipmap/icon_berries"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconNight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_night"
+            android:roundIcon="@mipmap/icon_night"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPomegranate"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_pomegranate"
+            android:roundIcon="@mipmap/icon_pomegranate"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconBlue"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_blue"
+            android:roundIcon="@mipmap/icon_blue"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconEmerald"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_emerald"
+            android:roundIcon="@mipmap/icon_emerald"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCherry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_cherry"
+            android:roundIcon="@mipmap/icon_cherry"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPurple"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_purple"
+            android:roundIcon="@mipmap/icon_purple"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconTerracotta"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_terracotta"
+            android:roundIcon="@mipmap/icon_terracotta"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_graphite"
+            android:roundIcon="@mipmap/icon_graphite"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Быстрое окно живёт в своей задаче, чтобы не поднимать основное приложение -->
+        <activity
+            android:name=".QuickConvertActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Fx.Quick"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
+        <!-- Каждый вид виджета — отдельная строка в списке виджетов Android -->
+        <receiver
+            android:name=".RatesWidget"
+            android:exported="false"
+            android:label="@string/widget_pair">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/rates_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".AllWidget"
+            android:exported="false"
+            android:label="@string/widget_all">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/all_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ColumnWidget"
+            android:exported="false"
+            android:label="@string/widget_column">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/column_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".SmallWidget"
+            android:exported="false"
+            android:label="@string/widget_small">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/small_widget" />
+        </receiver>
+
+        <!-- «Настройки» в меню виджета на главном экране -->
+        <activity
+            android:name=".WidgetSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Ответы системного установщика -->
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
+
+        <!-- WorkManager настраивается в FxApp -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="remove" />
+    </application>
+</manifest>

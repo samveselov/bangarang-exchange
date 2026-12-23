@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Минимум нарочно мал: с 40dp лаунчер на небольшом экране требует две ячейки в высоту -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_all_about"
+    android:initialLayout="@layout/widget_line"
+    android:minWidth="250dp"
+    android:minHeight="16dp"
+    android:minResizeWidth="16dp"
+    android:minResizeHeight="16dp"
+    android:maxResizeHeight="90dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/widget_line"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

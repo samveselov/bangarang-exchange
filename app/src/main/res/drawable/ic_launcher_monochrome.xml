@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Котик на фоне монеты. Кот: Cat sprites, Shepardskin, OpenGameArt, CC0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="2.477" android:scaleY="2.477" android:translateX="27.372" android:translateY="40.996">
+        <path android:fillColor="#FFFFFF" android:pathData="M0,3H1V2H2V1H3V0H5V3H6V5H7V6H9V7H11V8H12V9H13V11H15V10H14V8H13V6H14V7H15V9H16V12H15V13H13V14H8V13H9V12H7V14H5V12H6V11H5V12H4V14H2V12H3V8H2V6H1V5H0zM2,3V4H3V3zM5,-3H6V-4H8V-5H10V-6H15V-5H17V-4H19V-3H20V-1H21V1H22V6H21V8H20V10H19V11H17V8H16V7H17V3H18V1H17V0H15V-2H16V-1H18V-2H17V-3H15V-4H13V-3H11V-2H10V0H11V1H13V3H12V2H10V3H11V4H13V5H12V6H10V5H8V4H7V2H6V-1H5zM12,-2H13V0H12zM14,5H16V6H14zM15,1H16V3H15z" />
+    </group>
+</vector>

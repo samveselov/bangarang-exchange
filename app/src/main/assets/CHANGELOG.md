@@ -1,0 +1,133 @@
+## 2.1 — 2026-12-23
+
+### English
+- 15 versions of the app icon: gradients, solid colors, Armenia and Quebec. Choose yours in Settings, App icon
+
+### Русский
+- 15 вариантов значка приложения: градиенты, один цвет, Армения и Квебек. Выбор в настройках, «Значок приложения»
+
+### Հայերեն
+- Հավելվածի պատկերակի 15 տարբերակ՝ գրադիենտներ, մեկ գույն, Հայաստան և Քվեբեկ։ Ընտրեք կարգավորումներում՝ «Հավելվածի պատկերակը»
+
+### Français
+- 15 versions de l’icône : dégradés, couleurs unies, Arménie et Québec. À choisir dans les paramètres, « Icône de l’application »
+
+## 2.0 — 2026-12-23
+
+### English
+- More than 160 currencies, with search by name or code
+- Settings have their own screen, color themes have their own window: there are gradients, and you can make one yourself
+- Updates from GitHub right in the app. The daily check and automatic rate updates can be turned off
+- Four kinds of widget, and you choose one right in the Android widget list: 2 currencies, all currencies, 4 in a column or one rate in a 1×1 cell
+- Touch and hold a widget to open its settings (Android 12 and newer)
+- The cat on the widget is now animated, and you can turn that off
+- Four languages: English, Russian, Armenian and French
+- New icon with our cat
+- Pet the cat many times and it will surprise you
+
+### Русский
+- Больше 160 валют с поиском по названию и коду
+- Настройки на отдельном экране, цветовые темы в своём окне: есть градиенты, можно собрать свой
+- Обновления с GitHub прямо в приложении. Ежедневную проверку и автообновление курсов можно выключить
+- Четыре вида виджета, и выбрать их можно прямо в списке виджетов Android: 2 валюты, все валюты, 4 столбиком или один курс в ячейке 1×1
+- Долгое нажатие на виджет открывает его настройки (Android 12 и новее)
+- Кот на виджете теперь двигается, анимацию можно выключить
+- Четыре языка: английский, русский, армянский и французский
+- Новый значок с нашим Котиком
+- Если гладить кота много раз, он удивит
+
+### Հայերեն
+- 160-ից ավելի արժույթ, որոնում՝ ըստ անվանման կամ կոդի
+- Կարգավորումներն առանձին էկրանին են, գունային թեմաները՝ իրենց պատուհանում. կան գրադիենտներ, կարելի է ստեղծել նաև սեփականը
+- Թարմացումներ GitHub-ից՝ հենց հավելվածում։ Ամենօրյա ստուգումը և փոխարժեքների ավտոմատ թարմացումը կարելի է անջատել
+- Չորս տեսակի վիջեթ, որոնք կարելի է ընտրել հենց Android-ի վիջեթների ցանկում՝ 2 արժույթ, բոլոր արժույթները, 4 արժույթ՝ սյունակով, կամ մեկ փոխարժեք՝ 1×1 վանդակում
+- Վիջեթի կարգավորումները բացելու համար մատը պահեք վիջեթի վրա (Android 12 և ավելի նոր)
+- Վիջեթի կատուն այժմ շարժվում է, շարժումը կարելի է անջատել
+- Չորս լեզու՝ անգլերեն, ռուսերեն, հայերեն և ֆրանսերեն
+- Նոր պատկերակ՝ մեր Կոտիկով
+- Եթե կատվին շատ անգամ շոյեք, նա ձեզ կզարմացնի
+
+### Français
+- Plus de 160 devises, avec recherche par nom ou par code
+- Les paramètres ont leur propre écran et les thèmes leur propre fenêtre : il y a des dégradés, et vous pouvez créer le vôtre
+- Mises à jour depuis GitHub directement dans l’application. La vérification quotidienne et l’actualisation automatique des taux peuvent être désactivées
+- Quatre types de widget, à choisir directement dans la liste des widgets d’Android : 2 devises, toutes les devises, 4 en colonne ou un seul taux dans une case 1×1
+- Un appui long sur le widget ouvre ses paramètres (Android 12 et versions ultérieures)
+- Le chat du widget est maintenant animé, et l’animation peut être désactivée
+- Quatre langues : anglais, russe, arménien et français
+- Nouvelle icône avec notre chat
+- Caressez le chat de nombreuses fois et il vous surprendra
+
+## 1.2 — 2026-12-23
+
+### English
+- Sums in the amount field, in the app and in the quick window: 1200+350
+- Quick amounts for the dram: 100, 200, 500 and 1000
+- The cat reacts to taps and talks
+
+### Русский
+- Примеры в поле суммы, в приложении и в быстром окне: 1200+350
+- Быстрые суммы для драма: 100, 200, 500 и 1000
+- Кот отвечает на нажатия и разговаривает
+
+### Հայերեն
+- Հաշվարկներ գումարի դաշտում՝ հավելվածում և արագ պատուհանում. 1200+350
+- Արագ գումարներ դրամի համար՝ 100, 200, 500 և 1000
+- Կատուն արձագանքում է հպումներին և խոսում է
+
+### Français
+- Calculs dans le champ du montant, dans l’application et dans la fenêtre rapide : 1200+350
+- Montants rapides pour le dram : 100, 200, 500 et 1000
+- Le chat réagit quand on le touche, et il parle
+
+## 1.1 — 2026-12-23
+
+### English
+- Color themes for the app and the widget: six ready-made ones and your own color
+- Small 1×1 widget with a single rate
+- The cat on the widget does something new every hour
+- Tapping the widget opens the quick window with the widget’s first currency
+
+### Русский
+- Цветовые темы для приложения и виджета: шесть готовых и свой цвет
+- Маленький виджет 1×1 с одним курсом
+- Кот на виджете каждый час занят чем-то новым
+- Нажатие на виджет открывает быстрое окно с его первой валютой
+
+### Հայերեն
+- Գունային թեմաներ հավելվածի և վիջեթի համար՝ վեց պատրաստի և ձեր սեփական գույնը
+- Փոքր 1×1 վիջեթ՝ մեկ փոխարժեքով
+- Վիջեթի կատուն ամեն ժամ նոր բանով է զբաղված
+- Վիջեթին հպելիս բացվում է արագ պատուհանը՝ վիջեթի առաջին արժույթով
+
+### Français
+- Thèmes de couleurs pour l’application et le widget : six prêts à l’emploi et votre propre couleur
+- Petit widget 1×1 avec un seul taux
+- Le chat du widget change d’occupation toutes les heures
+- Un appui sur le widget ouvre la fenêtre rapide avec la première devise du widget
+
+## 1.0 — 2026-12-23
+
+### English
+- First version: euro, US dollar, Canadian dollar, dram, lari and ruble
+- Works offline with the last saved rates
+- Home screen widget and a quick conversion window
+- A cat at the top of the screen
+
+### Русский
+- Первая версия: евро, доллар США, канадский доллар, драм, лари и рубль
+- Работает и без сети, по последним сохранённым курсам
+- Виджет и окно быстрого пересчёта
+- Кот в верхней части экрана
+
+### Հայերեն
+- Առաջին տարբերակը՝ եվրո, ԱՄՆ դոլար, կանադական դոլար, դրամ, լարի և ռուբլի
+- Աշխատում է նաև առանց ինտերնետի՝ վերջին պահպանված փոխարժեքներով
+- Վիջեթ և արագ փոխարկման պատուհան
+- Կատու էկրանի վերևում
+
+### Français
+- Première version : euro, dollar américain, dollar canadien, dram, lari et rouble
+- Fonctionne aussi hors ligne, avec les derniers taux enregistrés
+- Widget et fenêtre de conversion rapide
+- Un chat en haut de l’écran

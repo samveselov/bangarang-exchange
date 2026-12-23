@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_title">1 € =</string>
+    <string name="widget_small_value">1,07 $</string>
+    <string name="op_plus">плюс</string>
+    <string name="op_minus">минус</string>
+    <string name="op_times">умножить</string>
+    <string name="op_divide">разделить</string>
+    <string name="status_live">Курс на %s</string>
+    <string name="status_offline">Нет сети, курс на %s</string>
+    <string name="status_backup">Нет сети, запасной курс на %s</string>
+    <string name="status_manual">Свои курсы</string>
+    <string name="status_manual_short">свои курсы</string>
+    <string name="status_backup_short">запасной курс</string>
+    <string name="updating">обновляю…</string>
+    <string name="refresh">Обновить курсы</string>
+    <string name="amount">Сумма</string>
+    <string name="open_app">Открыть приложение</string>
+    <string name="copied">Скопировано: %s</string>
+    <string name="widget_pair">2 валюты</string>
+    <string name="widget_pair_about">Две валюты, курс в обе стороны</string>
+    <string name="widget_all">Все валюты</string>
+    <string name="widget_all_about">Валюты с главного экрана приложения в ряд, до 5</string>
+    <string name="widget_column">4 валюты столбиком</string>
+    <string name="widget_column_about">Четыре валюты друг под другом</string>
+    <string name="widget_small">Один курс</string>
+    <string name="widget_small_about">Один курс в одной ячейке</string>
+    <string name="widget_pair_title1">100 ֏ =</string>
+    <string name="widget_pair_value1">23,1 ₽</string>
+    <string name="widget_pair_title2">1 ₽ =</string>
+    <string name="widget_pair_value2">4,32 ֏</string>
+</resources>

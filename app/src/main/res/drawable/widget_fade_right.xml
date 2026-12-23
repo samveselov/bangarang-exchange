@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Форма та же, что у widget_bg; цвет задаёт setColorFilter, прозрачность остаётся отсюда -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="0"
+        android:endColor="#FFFFFFFF"
+        android:startColor="#00FFFFFF" />
+    <corners android:radius="@dimen/widget_radius" />
+</shape>

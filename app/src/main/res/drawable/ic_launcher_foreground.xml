@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Котик на фоне монеты. Кот: Cat sprites, Shepardskin, OpenGameArt, CC0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="2.477" android:scaleY="2.477" android:translateX="27.372" android:translateY="40.996">
+        <path android:fillColor="#1D1147" android:pathData="M-1,2H0V1H1V0H2V-1H3V-2H4V-4H5V-5H7V-6H9V-7H16V-6H18V-5H20V-4H21V-2H22V0H23V7H22V9H21V11H20V12H18V13H16V14H14V15H1V11H2V9H1V7H0V6H-1z" />
+        <path android:fillColor="#E08A00" android:pathData="M5,-3H6V-4H8V-5H10V-6H15V-5H17V-4H19V-3H20V-1H21V1H22V6H21V8H20V10H19V11H17V8H16V7H17V4H13V5H12V6H10V5H8V4H7V2H6V-1H5z" />
+        <path android:fillColor="#FFC928" android:pathData="M6,-2H7V-3H9V-4H12V-5H13V-4H16V-3H18V-2H19V0H20V3H21V4H20V7H19V9H18V10H17V8H16V7H17V4H13V5H12V6H10V5H8V4H7V2H6z" />
+        <path android:fillColor="#FFE58A" android:pathData="M6,-2H7V-3H9V-4H12V-5H13V-3H10V-2H8V-1H7V1H6z" />
+        <path android:fillColor="#7A3E00" android:pathData="M10,-2H11V-3H13V-4H15V-3H17V-2H18V-1H16V-2H15V0H17V1H18V3H17V4H11V3H10V2H12V3H13V1H11V0H10zM12,-2V0H13V-2zM15,1V3H16V1z" />
+        <path android:fillColor="#B2B8C8" android:pathData="M0,3H1V2H2V1H3V0H5V3H6V5H7V6H9V7H11V8H12V9H13V11H15V10H14V8H13V6H14V7H15V9H16V12H15V13H13V14H8V13H9V12H7V14H5V12H6V11H5V12H4V14H2V12H3V8H2V6H1V5H0zM14,5H16V6H14z" />
+        <path android:fillColor="#7A8094" android:pathData="M2,12H3V9H4V10H5V12H4V14H2z" />
+        <path android:fillColor="#267834" android:pathData="M2,3H3V4H2z" />
+        <path android:fillColor="#F096AF" android:pathData="M3,1H4V2H3z" />
+    </group>
+</vector>

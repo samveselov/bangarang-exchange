@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#1D2BD8</color>
+    <color name="page_bg">#FFFFFF</color>
+    <bool name="light_ui">true</bool>
+    <color name="sheet_bg">#FFFFFF</color>
+    <color name="ink">#14110F</color>
+    <color name="mute">#646874</color>
+    <color name="line">#D5D8E0</color>
+    <color name="accent">#1D2BD8</color>
+    <color name="chip_bg">#EEF0F5</color>
+</resources>

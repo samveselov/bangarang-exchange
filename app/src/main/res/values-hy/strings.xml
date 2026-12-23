@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_title">1 € =</string>
+    <string name="widget_small_value">1,07 $</string>
+    <string name="op_plus">գումարած</string>
+    <string name="op_minus">հանած</string>
+    <string name="op_times">բազմապատկած</string>
+    <string name="op_divide">բաժանած</string>
+    <string name="status_live">Փոխարժեքն առ %s</string>
+    <string name="status_offline">Կապ չկա, փոխարժեքն առ %s</string>
+    <string name="status_backup">Կապ չկա, պահուստային փոխարժեքն առ %s</string>
+    <string name="status_manual">Ձեր փոխարժեքները</string>
+    <string name="status_manual_short">ձեր փոխարժեքները</string>
+    <string name="status_backup_short">պահուստային փոխարժեք</string>
+    <string name="updating">թարմացվում է…</string>
+    <string name="refresh">Թարմացնել փոխարժեքները</string>
+    <string name="amount">Գումար</string>
+    <string name="open_app">Բացել հավելվածը</string>
+    <string name="copied">Պատճենվեց՝ %s</string>
+    <string name="widget_pair">2 արժույթ</string>
+    <string name="widget_pair_about">Երկու արժույթ, փոխարժեքը՝ երկու ուղղությամբ</string>
+    <string name="widget_all">Բոլոր արժույթները</string>
+    <string name="widget_all_about">Հավելվածի գլխավոր էկրանի արժույթները մեկ շարքով, մինչև 5 հատ</string>
+    <string name="widget_column">4 արժույթ՝ սյունակով</string>
+    <string name="widget_column_about">Չորս արժույթ՝ մեկը մյուսի տակ</string>
+    <string name="widget_small">Մեկ փոխարժեք</string>
+    <string name="widget_small_about">Մեկ փոխարժեք՝ մեկ վանդակում</string>
+    <string name="widget_pair_title1">100 ֏ =</string>
+    <string name="widget_pair_value1">23,1 ₽</string>
+    <string name="widget_pair_title2">1 ₽ =</string>
+    <string name="widget_pair_value2">4,32 ֏</string>
+</resources>

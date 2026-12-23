@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Полосы армянского флага -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#D90012" android:pathData="M0,0h108v42h-108z" />
+    <path android:fillColor="#0033A0" android:pathData="M0,42h108v24h-108z" />
+    <path android:fillColor="#F2A800" android:pathData="M0,66h108v42h-108z" />
+</vector>
