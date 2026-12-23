@@ -19,7 +19,7 @@ export default {
  update:'Update',never:"Don't offer again",later:'Later',downloading:p=>`Downloading… ${p}%`,confirm:'Confirm the installation in the Android window',updErr:"Couldn't install the update",openPage:'Open the download page',
  // color theme
  preview:'Preview',previewHint:'Changes after you tap Apply',solid:'Solid colors',gradients:'Gradients',custom:'Custom theme',kinds:['One color','Gradient'],stops:['Color 1','Color 2'],dirs:['Left to right','Top to bottom'],hsl:['Hue','Saturation','Brightness'],
- colors:['Blue','Emerald','Cherry','Purple','Terracotta','Graphite'],grads:['Sunset','Ocean','Northern lights','Berries','Night','Pomegranate'],
+ colors:['Blue','Emerald','Cherry','Purple','Terracotta','Graphite','Lime','Lemon','Sky blue'],grads:['Sunset','Ocean','Northern lights','Berries','Night','Pomegranate','Mojito','Peach','Lagoon'],
  icon:'App icon',icons:['Classic','Armenia','Quebec','Version 1.0'],special:'Special',iconHint:'The phone picks the shape, round or square. After you tap Apply the app closes, and the icon changes in a few seconds.',
  cancel:'Cancel',apply:'Apply',
  // currencies

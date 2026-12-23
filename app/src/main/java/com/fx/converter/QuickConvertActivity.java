@@ -130,8 +130,9 @@ public class QuickConvertActivity extends Activity {
 
     /** Цвет из настроек; в тёмной теме осветляем, чтобы текст читался. */
     private void paint() {
-        int accent = rates.color;
+        int accent = rates.accent;
         if (!getResources().getBoolean(R.bool.light_ui)) {
+            accent = rates.color;
             accent = Color.rgb(lighter(Color.red(accent)), lighter(Color.green(accent)), lighter(Color.blue(accent)));
         }
         ((TextView) findViewById(R.id.amount_symbol)).setTextColor(accent);
@@ -154,11 +155,15 @@ public class QuickConvertActivity extends Activity {
         ColorStateList chipColors = new ColorStateList(
                 new int[][]{{android.R.attr.state_selected}, {}},
                 new int[]{rates.color, getColor(R.color.chip_bg)});
+        ColorStateList chipText = new ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}},
+                new int[]{getColor(rates.darkText ? R.color.on_light : R.color.on_dark), getColor(R.color.ink)});
         for (String code : rates.shown) {
             TextView chip = (TextView) inflater.inflate(R.layout.quick_chip, chips, false);
             chip.setText(code);
             chip.setTag(code);
             chip.setBackgroundTintList(chipColors);
+            chip.setTextColor(chipText);
             chip.setOnClickListener(v -> {
                 from = code;
                 showResults();

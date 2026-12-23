@@ -69,6 +69,10 @@ final class Rates {
     final List<String> pair = new ArrayList<>();
     /** Основной цвет, выбранный в приложении. */
     final int color;
+    /** Цвет темы для текста на белом фоне: у светлых тем он темнее самой темы. */
+    final int accent;
+    /** Тема светлая, и текст на ней тёмный. */
+    final boolean darkText;
     /** Второй цвет градиента или null, если тема одноцветная. */
     final Integer color2;
     /** Градиент идёт сверху вниз, а не слева направо. */
@@ -116,6 +120,9 @@ final class Rates {
         anim = page.optBoolean("anim", true);
         Integer main = color(page.optString("color"));
         color = main != null ? main : DEFAULT_COLOR;
+        Integer readable = color(page.optString("accent"));
+        accent = readable != null ? readable : color;
+        darkText = page.optBoolean("ink");
         color2 = page.isNull("color2") ? null : color(page.optString("color2"));
         vertical = "down".equals(page.optString("dir"));
     }

@@ -161,6 +161,10 @@ public class ConverterActivity extends Activity implements Updater.Screen {
             int now = decor.getSystemUiVisibility();
             decor.setSystemUiVisibility(shaded.getResources().getBoolean(R.bool.light_ui) ? now | flag : now & ~flag);
         }
+        View bars = getWindow().getDecorView();
+        int dark = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        int shown = bars.getSystemUiVisibility();
+        bars.setSystemUiVisibility(r.darkText ? shown | dark : shown & ~dark);
         if (r.color2 == null || r.vertical) {
             getWindow().setStatusBarColor(from);
             getWindow().setBackgroundDrawable(new ColorDrawable(page));

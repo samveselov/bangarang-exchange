@@ -19,7 +19,7 @@ export default {
  update:'Mettre à jour',never:"Ne plus proposer",later:'Plus tard',downloading:p=>`Téléchargement… ${p} %`,confirm:'Confirmez l’installation dans la fenêtre Android',updErr:'Impossible d’installer la mise à jour',openPage:'Ouvrir la page de téléchargement',
  // цветовая тема
  preview:'Aperçu',previewHint:'Change après « Appliquer »',solid:'Couleurs unies',gradients:'Dégradés',custom:'Thème personnalisé',kinds:['Une couleur','Dégradé'],stops:['Couleur 1','Couleur 2'],dirs:['De gauche à droite','De haut en bas'],hsl:['Teinte','Saturation','Luminosité'],
- colors:['Bleu','Émeraude','Cerise','Violet','Terre cuite','Graphite'],grads:['Coucher de soleil','Océan','Aurore boréale','Fruits rouges','Nuit','Grenade'],
+ colors:['Bleu','Émeraude','Cerise','Violet','Terre cuite','Graphite','Citron vert','Jaune citron','Bleu ciel'],grads:['Coucher de soleil','Océan','Aurore boréale','Fruits rouges','Nuit','Grenade','Mojito','Pêche','Lagon'],
  icon:'Icône de l’application',icons:['Classique','Arménie','Québec','Version 1.0'],special:'Spéciales',iconHint:'C’est le téléphone qui choisit la forme, ronde ou carrée. Après « Appliquer », l’application se ferme et l’icône change en quelques secondes.',
  cancel:'Annuler',apply:'Appliquer',
  // валюты

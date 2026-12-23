@@ -211,6 +211,10 @@ public class RatesWidget extends AppWidgetProvider {
                 v.setViewVisibility(ROWS[i], View.GONE);
             }
         }
+        if (!pair) {
+            v.setInt(ROWS[0], "setBackgroundResource",
+                    rates.darkText ? R.drawable.widget_chip_dark : R.drawable.widget_chip);
+        }
         v.setViewVisibility(R.id.time, time ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.time, rates.shortStatus());
         look(c, v, rates, pair ? rates.pair.get(0) : rates.shown.get(0));
@@ -267,6 +271,16 @@ public class RatesWidget extends AppWidgetProvider {
                     rates.vertical ? R.drawable.widget_fade_down : R.drawable.widget_fade_right);
             v.setInt(R.id.fade, "setColorFilter", rates.color2);
         }
+        // Каких-то из этих строк в разметке может не быть: такие RemoteViews пропускает
+        int text = c.getColor(rates.darkText ? R.color.on_light : R.color.on_dark);
+        v.setTextColor(R.id.title, text);
+        v.setTextColor(R.id.rates, text);
+        v.setTextColor(R.id.time, text);
+        for (int i = 0; i < ROWS.length; i++) {
+            v.setTextColor(CODES[i], text);
+            v.setTextColor(VALUES[i], text);
+        }
+        v.setInt(R.id.refresh, "setColorFilter", text);
         v.removeAllViews(R.id.cat);
         v.addView(R.id.cat, cat(c, rates.anim));
         v.setOnClickPendingIntent(R.id.widget, openQuick(c, from));

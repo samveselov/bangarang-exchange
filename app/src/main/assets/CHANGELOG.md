@@ -1,3 +1,21 @@
+## 2.5 — 2026-12-24
+
+### English
+- Light theme colors, such as lime or yellow: the text on them turns dark, in the widgets too
+- Six new presets: Lime, Lemon and Sky blue, and the gradients Mojito, Peach and Lagoon
+
+### Русский
+- Светлые цвета темы, например салатовый или жёлтый: текст на них становится тёмным, в виджетах тоже
+- Шесть новых готовых тем: лайм, лимонный, небесный и градиенты «Мохито», «Персик» и «Лагуна»
+
+### Հայերեն
+- Թեմայի բաց գույներ, օրինակ՝ բաց կանաչ կամ դեղին. դրանց վրա տեքստը մուգ է դառնում, վիջեթներում նույնպես
+- Վեց նոր պատրաստի թեմա՝ լայմ, կիտրոնագույն, երկնագույն և «Մոխիտո», «Դեղձ», «Ծովալճակ» գրադիենտները
+
+### Français
+- Des couleurs claires pour le thème, comme le vert clair ou le jaune : le texte y devient sombre, dans les widgets aussi
+- Six nouveaux thèmes : Citron vert, Jaune citron, Bleu ciel et les dégradés Mojito, Pêche et Lagon
+
 ## 2.4 — 2026-12-23
 
 ### English

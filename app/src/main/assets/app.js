@@ -61,7 +61,7 @@ const duo=()=>[...new Set([...pair.filter(c=>shown().includes(c)),...shown()])].
 let pushed='';
 function push(){
  if(!N)return;
- const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,dir:theme.dir,auto,anim,mode});
+ const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:fit(theme.c1,false),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
  if(s!==pushed){pushed=s;N.push(s)}
 }
 // Забирает курсы, скачанные виджетом или быстрым окном, если они новее
@@ -207,28 +207,37 @@ if(N&&N.calc){
 }
 
 // ---------- тема
-const SOLID=['#1d2bd8','#0b6b4f','#a3193d','#6a1fb0','#a8430c','#2f3542'];
-const GRAD=[['#c2410c','#8b1a6b'],['#1d2bd8','#0b7285'],['#0b6b4f','#5b21b6'],['#b01246','#6a1fb0'],['#1f2937','#3b3fb5'],['#7a1020','#b8480a']];
+const SOLID=['#1d2bd8','#0b6b4f','#a3193d','#6a1fb0','#a8430c','#2f3542','#9be22d','#ffdb3a','#7ccbf7'];
+const GRAD=[['#c2410c','#8b1a6b'],['#1d2bd8','#0b7285'],['#0b6b4f','#5b21b6'],['#b01246','#6a1fb0'],['#1f2937','#3b3fb5'],['#7a1020','#b8480a'],['#b6f000','#4fd68a'],['#ffc56b','#ff9ac0'],['#7fe8cf','#9fb8ff']];
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0')).join('')}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;
  return[Math.round(60*(d?M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4:0))%360,Math.round(100*(d?d/(1-Math.abs(2*l-1)):0)),Math.round(l*100)]}
-// На этом цвете лежит белый текст: самая большая светлота, при которой контраст не ниже 4,5
-function topL(h,s){
- for(let l=60;;l--){const c=hsl(h,s,l),q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
-  if(1.05/(.2126*q[0]+.7152*q[1]+.0722*q[2]+.05)>=4.5||l<=12)return l}
+const lum=c=>{const q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
+const INK='#0d0c0b';
+// На светлом цвете темы текст тёмный, на тёмном белый: берём тот, что контрастнее
+const light=c=>(lum(c)+.05)**2>1.05*(lum(INK)+.05);
+// Самая большая светлота, при которой белый текст ещё читается (контраст 4,5)
+function topL(h,s){for(let l=60;;l--)if(1.05/(lum(hsl(h,s,l))+.05)>=4.5||l<=12)return l}
+// Тот же оттенок, но темнее или светлее ровно настолько, чтобы подошёл нужный текст
+function fit(c,lit){
+ if(light(c)===lit)return c;
+ const [h,s]=toHsl(c);let l=topL(h,s);
+ if(lit)while(l<88&&!light(hsl(h,s,l)))l++;
+ return hsl(h,s,l);
 }
-// Ползунки: оттенок, насыщенность и яркость в процентах от самого тёмного до самого светлого допустимого
-const mixed=(h,s,b)=>hsl(h,s,12+(topL(h,s)-12)*b/100);
-function sliders(c){const [h,s,l]=toHsl(c);return[h,s,Math.max(0,Math.min(100,Math.round((l-12)/(topL(h,s)-12)*100)))]}
+// Ползунки: оттенок, насыщенность и яркость в процентах от почти чёрного до почти белого
+const mixed=(h,s,b)=>hsl(h,s,12+76*b/100);
+function sliders(c){const [h,s,l]=toHsl(c);return[h,s,Math.max(0,Math.min(100,Math.round((l-12)/76*100)))]}
 const knobs=()=>{const i=stop&&draft.c2?1:0,p=draft.p[i],c=draftColor();return Array.isArray(p)&&mixed(...p)===c?p:sliders(c)};
-function dress(el,t){el.style.setProperty('--c',t.c1);el.style.setProperty('--c2',t.c2||t.c1);el.style.setProperty('--dir',t.dir==='down'?'180deg':'90deg')}
+function dress(el,t){for(const [k,v] of [['--c',t.c1],['--c2',t.c2||t.c1],['--cd',fit(t.c1,false)],['--on',light(t.c1)?INK:'#fff'],['--dot',light(t.c1)?'#d3122e':'#ffd43b'],['--dir',t.dir==='down'?'180deg':'90deg']])el.style.setProperty(k,v)}
 function themeName(t){
  const i=t.c2?GRAD.findIndex(g=>g[0]===t.c1&&g[1]===t.c2):SOLID.indexOf(t.c1);
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
 }
 // Значки приложения в том же порядке, что AppIcon.ALIASES
 const ICONS=['main','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','blue','emerald','cherry','purple','terracotta','graphite'];
-const iconName=i=>[...L.icons,...L.grads,...L.colors][i];
+const iconName=i=>[...L.icons,...L.grads.slice(0,6),...L.colors][i];
+let other=null; // второй цвет градиента, каким он был до движения ползунка
 let icon=0; // черновик в окне значка
 const face=(i,c='')=>`<img class="fc ${c}" src="icons/${ICONS[i]}.webp" alt="">`;
 
@@ -292,7 +301,7 @@ const SCREENS={
 <h3>${L.gradients}</h3><div class="tiles">${GRAD.map((g,i)=>`<button type="button" data-grad="${i}" data-k="g${i}" aria-pressed="${draft.c1===g[0]&&draft.c2===g[1]}"><i style="--x:${g[0]};--y:${g[1]}"></i>${esc(L.grads[i])}</button>`).join('')}</div>
 <h3>${L.custom}</h3>${segment('kind',L.kinds,draft.c2?1:0)}${draft.c2?segment('dir',L.dirs,draft.dir==='down'?1:0)+segment('stop',L.stops,stop):''}
 <div class="sl">${['h','s','l'].map((k,i)=>`<label><span>${esc(L.hsl[i])}</span><input type="range" id="sl-${k}" data-k="sl-${k}" min="0" max="${[359,100,100][i]}"></label>`).join('')}</div>`,
-  after(){['h','s','l'].forEach((k,i)=>$('sl-'+k).value=knobs()[i]);tracks()},
+  after(){other=null;['h','s','l'].forEach((k,i)=>$('sl-'+k).value=knobs()[i]);tracks()},
   foot:()=>`<button type="button" class="wide" data-back>${L.cancel}</button><button type="button" class="wide fill" id="applyTheme">${L.apply}</button>`},
 
  icon:{title:()=>L.icon,
@@ -405,7 +414,7 @@ $('screens').addEventListener('click',e=>{
  else if(d.solid){draft={...draft,c1:SOLID[d.solid],c2:null};stop=0;fill('theme')}
  else if(d.grad){[draft.c1,draft.c2]=GRAD[d.grad];stop=0;fill('theme')}
  else if(d.kind){
-  if(d.kind==='1'&&!draft.c2){const [h,s,b]=knobs(),p=[(h+60)%360,Math.max(s,45),b];draft.c2=mixed(...p);draft.p=[draft.p[0],p];stop=1}
+  if(d.kind==='1'&&!draft.c2){const [h,s,b]=knobs(),p=[(h+60)%360,Math.max(s,45),b];draft.c2=fit(mixed(...p),light(draft.c1));draft.p=[draft.p[0],p];stop=1}
   else if(d.kind==='0'){draft.c2=null;stop=0}
   fill('theme')}
  else if(d.dir){draft.dir=d.dir==='1'?'down':'right';fill('theme')}
@@ -424,6 +433,8 @@ $('screens').addEventListener('input',e=>{
  else if(e.target.dataset.own)comma(e);
  else if(e.target.type==='range'){
   const p=['h','s','l'].map(k=>+$('sl-'+k).value),c=mixed(...p);
+  // Текст на градиенте один, поэтому оба цвета либо тёмные, либо светлые: второй подстраивается и возвращается обратно
+  if(draft.c2){other=other||(stop?draft.c1:draft.c2);const o=fit(other,light(c));if(stop)draft.c1=o;else draft.c2=o}
   if(stop&&draft.c2){draft.c2=c;draft.p=[draft.p[0],p]}else{draft.c1=c;draft.p=[p,draft.p[1]]}
   tracks();
   for(const t of $('s-theme').querySelectorAll('.tiles button'))t.setAttribute('aria-pressed','false');
