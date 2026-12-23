@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samveselov/bangarang-exchange/releases/latest"><img src="https://img.shields.io/github/v/release/samveselov/bangarang-exchange?label=version&color=FF2E8A" alt="Latest version"></a>
+  <a href="https://github.com/samveselov/bangarang-exchange/releases/latest"><img src="https://img.shields.io/github/v/release/samveselov/bangarang-exchange?label=version&color=B6F000" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-0B8A62" alt="Android 8.0 or newer">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5B2BFF" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2FD08A" alt="MIT License"></a>
 </p>
 
 <h3 align="center">
@@ -14,32 +14,36 @@
   <a href="#русский">Русский</a>
 </h3>
 
-A small currency converter for Android with a home screen widget and a cat. You enter an amount in one currency and see it in all the others at once. No account, no ads, no analytics.
+A small currency converter for Android with a home screen widget and a cat. Enter an amount in one currency and see it in all the others at once. No account, no ads, no analytics.
 
 <p align="center">
   <img src="docs/screenshots/main.png" width="31%" alt="Main screen">
   <img src="docs/screenshots/widget.png" width="31%" alt="Four home screen widgets">
   <img src="docs/screenshots/themes.png" width="31%" alt="Color themes">
+  <img src="docs/screenshots/welcome.png" width="31%" alt="First launch: the cat offers to set up the app">
+  <img src="docs/screenshots/currencies.png" width="31%" alt="Choosing currencies on first launch">
+  <img src="docs/screenshots/widgets.png" width="31%" alt="Choosing a widget on first launch">
 </p>
 
 ## Features
 
 - **More than 160 currencies** with search. You choose which ones to show and in what order.
 - **Sums** in the amount field: `1200+350`.
-- **Works offline** with the last saved rates. Backup rates are built in for the first start without a connection.
-- **Your own rates** instead of the automatic ones, for example from your exchange office.
+- **Works offline** with the last saved rates. Built-in backup rates cover a first launch without a connection.
+- **Your own rates** instead of the automatic ones, for example, from a currency exchange.
 - **Four home screen widgets** to choose from right in the Android widget list: 2 currencies, all currencies in a row (up to five), 4 currencies in a column, and one rate in a single cell.
 - Tapping the widget opens a small window for a quick conversion. Tap a result there to copy it.
 - **Color themes** for the app and the widget: solid colors, gradients or your own.
-- **22 versions of the app icon**, chosen in the settings.
-- English, Russian, Armenian and French. The app follows the device language, or you pick one in Settings.
+- **App icons in different colors**, to choose from in Settings.
+- **A quick setup** on first launch: color, currencies and a widget.
+- English, Russian, Armenian and French. The app follows the device language, or you can pick one in Settings.
 - **A cat** that you can pet.
 
 <p align="center">
-  <img src="docs/icons.png" width="720" alt="Versions of the app icon">
+  <img src="docs/icons.png" width="720" alt="App icons in different colors">
 </p>
 
-> Rates are mid-market and for information only: exchange offices and banks usually give 1–3% less.
+> Rates are mid-market and for information only: currency exchanges and banks usually give 1–3% less.
 
 ## Install
 
@@ -53,7 +57,7 @@ You need Android 8.0 or newer.
 
 Once a day, when you open the app, it asks GitHub whether there is a newer release. If there is one, the app shows what is new and offers to update. The file is downloaded only after you tap Update, its SHA-256 checksum is compared with the one GitHub publishes, and Android asks you to confirm the installation. The first time, Android will also ask you to allow this app to install updates.
 
-You can turn the daily check off in the settings and check by hand instead.
+You can turn off the daily check in Settings and check manually instead.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -99,14 +103,15 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 Небольшой конвертер валют для Android с виджетом и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. Без аккаунтов, рекламы и аналитики.
 
 - Больше 160 валют с поиском, список и порядок выбираете сами.
-- Примеры в поле суммы: `1200+350`.
+- В поле суммы можно считать: `1200+350`.
 - Работает без сети по последним сохранённым курсам. Можно задать свои курсы.
 - Четыре виджета, вид выбирается прямо в списке виджетов Android: 2 валюты, все валюты в ряд, 4 столбиком и один курс 1×1. Нажатие открывает окно быстрого пересчёта.
 - Цветовые темы для приложения и виджета, в том числе градиенты и своя.
-- 22 варианта значка приложения на выбор.
+- Значки приложения разных цветов на выбор.
+- Быстрая настройка при первом запуске: цвет, валюты и виджет.
 - Английский, русский, армянский и французский языки. Язык берётся с устройства (если его нет в списке, будет английский) или выбирается в настройках.
 
-Курсы показывают середину рынка и нужны только для справки: в обменниках и банках обычно на 1–3% хуже.
+Курсы среднерыночные и нужны только для справки: в обменниках и банках курс обычно на 1–3% хуже.
 
 **Установка.** Нужен Android 8.0 или новее. Откройте на телефоне [последний релиз](https://github.com/samveselov/bangarang-exchange/releases/latest), скачайте файл `.apk` и откройте его. Android попросит разрешить установку из браузера: разрешите и нажмите «Установить».
 
