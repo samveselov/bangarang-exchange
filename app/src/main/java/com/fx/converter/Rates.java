@@ -3,6 +3,7 @@ package com.fx.converter;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
 
 import net.objecthunter.exp4j.ExpressionBuilder;
@@ -100,7 +101,8 @@ final class Rates {
             for (String code : DEFAULT_SHOWN) show(code);
         }
 
-        lang = page.optString("lang", "en");
+        String picked = page.optString("lang");
+        lang = picked.isEmpty() ? deviceLang() : picked;
         locale = locale(lang);
         Configuration config = new Configuration(c.getResources().getConfiguration());
         config.setLocale(locale);
@@ -144,6 +146,11 @@ final class Rates {
 
     private void show(String code) {
         if (perEur.containsKey(code) && !shown.contains(code)) shown.add(code);
+    }
+
+    /** Основной язык телефона, например "ru". Языки, которых в приложении нет, превращаются в английский. */
+    static String deviceLang() {
+        return Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();
     }
 
     private static Locale locale(String lang) {
@@ -246,6 +253,18 @@ final class Rates {
         }
     }
 
+    /** Настройки телефона с режимом, выбранным в приложении: 1 — светлый, 2 — тёмный, 0 — как на устройстве. */
+    static Configuration shade(Context c) {
+        Configuration config = new Configuration(c.getResources().getConfiguration());
+        JSONObject page = parse(prefs(c).getString("page", null));
+        int mode = page == null ? 0 : page.optInt("mode");
+        if (mode != 0) {
+            config.uiMode = config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK
+                    | (mode == 2 ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        }
+        return config;
+    }
+
     static void saveFromPage(Context c, String text) {
         JSONObject in = parse(text);
         if (in == null) return;
@@ -325,7 +344,7 @@ final class Rates {
         return english() ? s.replace(",", "") : s;
     }
 
-    private boolean english() {
+    boolean english() {
         return locale == Locale.US;
     }
 

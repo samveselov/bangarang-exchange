@@ -9,7 +9,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/samveselov/bangarang-exchange/releases/latest">⬇ Download the APK</a>
+  <a href="https://github.com/samveselov/bangarang-exchange/releases/latest/download/bangarang-exchange.apk">⬇ Download the APK</a>
   &nbsp;·&nbsp;
   <a href="#русский">Русский</a>
 </h3>
@@ -32,7 +32,7 @@ A small currency converter for Android with a home screen widget and a cat. You 
 - Tapping the widget opens a small window for a quick conversion. Tap a result there to copy it.
 - **Color themes** for the app and the widget: solid colors, gradients or your own.
 - **16 versions of the app icon**, chosen in the settings.
-- English, Russian, Armenian and French.
+- English, Russian, Armenian and French. The app follows the device language, or you pick one in Settings.
 - **A cat** that you can pet.
 
 <p align="center">
@@ -75,29 +75,12 @@ The main screen is a web page in `app/src/main/assets`, shown in a WebView. The 
 3. Check that `../signing/keystore.properties` is in place. It is stored next to the repository folder, never inside it, and contains `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Always sign with the same key: Android refuses an update signed with a different one.
 4. Run `./gradlew assembleRelease`. The result is `app/build/outputs/apk/release/app-release.apk`.
 5. Create a GitHub release with the tag `vX.Y`. It must not be a draft or a pre-release.
-6. Attach the APK. It must be the only `.apk` file in the release, with no spaces in its name.
+6. Attach the APK. Name it `bangarang-exchange.apk`, without the version, so that the permanent download link keeps working. It must be the only `.apk` file in the release.
 7. Paste the new changelog section into the release description.
 
 The app reads `releases/latest` from the GitHub API and takes the version from the tag, the first `.apk` file, its `sha256` digest and the description.
 
 </details>
-
-## Data sources
-
-- [Rates By Exchange Rate API](https://www.exchangerate-api.com), updated once a day.
-- Backup rates from [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
-- Currency names and symbols from [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
-
-
-
-## Русский`, `### Հայերեն`, `### Français` with `- ` bullets in plain text.
-3. Check that `../signing/keystore.properties` is in place. It is stored next to the repository folder, never inside it, and contains `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Always sign with the same key: Android refuses an update signed with a different one.
-4. Run `./gradlew assembleRelease`. The result is `app/build/outputs/apk/release/app-release.apk`.
-5. Create a GitHub release with the tag `vX.Y`. It must not be a draft or a pre-release.
-6. Attach the APK. It must be the only `.apk` file in the release, with no spaces in its name.
-7. Paste the new changelog section into the release description.
-
-The app reads `releases/latest` from the GitHub API and takes the version from the tag, the first `.apk` file, its `sha256` digest and the description.
 
 ## Data sources
 
@@ -121,7 +104,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 - Четыре виджета, вид выбирается прямо в списке виджетов Android: 2 валюты, все валюты в ряд, 4 столбиком и один курс 1×1. Нажатие открывает окно быстрого пересчёта.
 - Цветовые темы для приложения и виджета, в том числе градиенты и своя.
 - 16 вариантов значка приложения на выбор.
-- Английский, русский, армянский и французский языки. По умолчанию включён английский, язык меняется в настройках.
+- Английский, русский, армянский и французский языки. Язык берётся с устройства (если его нет в списке, будет английский) или выбирается в настройках.
 
 Курсы показывают середину рынка и нужны только для справки: в обменниках и банках обычно на 1–3% хуже.
 

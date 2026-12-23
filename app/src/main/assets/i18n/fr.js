@@ -9,7 +9,7 @@ export default {
  pet:'Caresser le chat',purr:'ronron ♥',wake:'miaou ?!',
  // настройки
  back:'Retour',close:'Fermer',
- gLook:'Apparence',theme:'Thème de couleurs',lang:'Langue',
+ gLook:'Apparence',theme:'Thème de couleurs',share:'Partager l’application',shareHint:'Lien, fichier ou code QR',shareBy:[['Envoyer un lien','Vers la dernière version sur GitHub'],['Envoyer le fichier APK','La version que vous avez'],['Afficher un code QR','Pour une personne à côté de vous']],qrNote:'Visez le code avec l’appareil photo d’un autre téléphone pour ouvrir la dernière version.',shareText:'bangarang exchange, un convertisseur de devises avec des widgets et un chat :',mode:'Mode clair ou sombre',modes:['Comme sur l’appareil','Clair','Sombre'],lang:'Langue',
  gCur:'Devises',curs:'Devises de l’écran principal',
  gRates:'Taux de change',auto:'Actualiser les taux automatiquement',autoHint:'Si l’option est désactivée, les taux ne changent que lorsque vous appuyez sur ↻',own:'Vos propres taux',ownHint:'Par exemple, ceux de votre bureau de change',ownOn:'Activés, mise à jour automatique en pause',
  gWidget:'Widget de l’écran d’accueil',widget:'Paramètres du widget',widgetHint:'Ajout à l’écran, devises, chat animé',

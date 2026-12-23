@@ -117,6 +117,8 @@ public class RatesWidget extends AppWidgetProvider {
         if (ACTION_REFRESH.equals(intent.getAction())) {
             updateAll(c, true);
             refresh(c);
+        } else if (Intent.ACTION_LOCALE_CHANGED.equals(intent.getAction())) {
+            updateAll(c); // язык «как на устройстве»; ловит только этот класс, обновляются все виды
         } else {
             super.onReceive(c, intent);
         }

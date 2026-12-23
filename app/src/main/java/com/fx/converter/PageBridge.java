@@ -32,6 +32,18 @@ final class PageBridge {
         return Rates.liveForPage(context);
     }
 
+    /** Сохраняет данные страницы сразу на диск: закрытие приложения их уже не потеряет. */
+    @JavascriptInterface
+    public void keep(String key, String value) {
+        context.getSharedPreferences("page", Context.MODE_PRIVATE).edit().putString(key, value).commit();
+    }
+
+    /** Сохранённое через keep или null. */
+    @JavascriptInterface
+    public String kept(String key) {
+        return context.getSharedPreferences("page", Context.MODE_PRIVATE).getString(key, null);
+    }
+
     /** Считает пример из поля суммы, дробная часть через точку. */
     @JavascriptInterface
     public double calc(String expression) {
@@ -53,6 +65,12 @@ final class PageBridge {
         }
     }
 
+    /** Основной язык телефона. */
+    @JavascriptInterface
+    public String language() {
+        return Rates.deviceLang();
+    }
+
     /** Номер включённого значка приложения. */
     @JavascriptInterface
     public int icon() {
@@ -62,6 +80,16 @@ final class PageBridge {
     @JavascriptInterface
     public void setIcon(int icon) {
         AppIcon.set(context, icon);
+    }
+
+    @JavascriptInterface
+    public void shareLink(String text) {
+        Share.link(context, text);
+    }
+
+    @JavascriptInterface
+    public void shareFile() {
+        Share.file(context);
     }
 
     @JavascriptInterface

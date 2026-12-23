@@ -3,12 +3,15 @@ package com.fx.converter;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.text.method.DigitsKeyListener;
@@ -33,6 +36,14 @@ public class QuickConvertActivity extends Activity {
     private EditText amount;
     private ViewGroup chips;
     private ViewGroup results;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        Configuration config = new Configuration();
+        config.uiMode = Rates.shade(base).uiMode;
+        applyOverrideConfiguration(config);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +71,11 @@ public class QuickConvertActivity extends Activity {
         });
 
         rates = Rates.load(this);
-        from = getIntent().getStringExtra(EXTRA_FROM);
+        from = savedInstanceState != null
+                ? savedInstanceState.getString(EXTRA_FROM) : getIntent().getStringExtra(EXTRA_FROM);
+        // В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть
+        amount.setFilters(new InputFilter[]{(s, start, end, dest, ds, de) ->
+                rates.english() && end - start == 1 && s.charAt(start) == ',' ? "." : null});
         checkFrom();
         paint();
         amount.addTextChangedListener(new TextWatcher() {
@@ -99,7 +114,13 @@ public class QuickConvertActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        finish(); // ушли на другой экран — в следующий раз окно откроется заново
+        if (!isChangingConfigurations()) finish(); // ушли на другой экран — в следующий раз окно откроется заново
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString(EXTRA_FROM, from);
     }
 
     /** Валюту могли убрать из приложения. */

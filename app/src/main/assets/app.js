@@ -13,7 +13,11 @@ const QUICK_BY={AMD:[100,200,500,1000]};
 
 const $=id=>document.getElementById(id);
 const N=window.FxNative; // мост с Android; в обычном браузере его нет, и страница работает без него
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// WebView пишет localStorage на диск с задержкой, поэтому в приложении главная копия лежит в настройках Android
+const ls={
+ get(k){try{return JSON.parse((N&&N.kept&&N.kept(k))||localStorage.getItem(k)||'null')}catch(e){return null}},
+ set(k,v){const s=JSON.stringify(v);if(N&&N.keep)N.keep(k,s);try{localStorage.setItem(k,s)}catch(e){}}
+};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const db=await(await fetch('currencies.json')).json();
@@ -25,13 +29,17 @@ const VERSION=N&&N.version?N.version():log[0].v;
 // ---------- состояние
 const saved=ls.get('fx'),S=saved||{};
 const hex=x=>/^#[0-9a-f]{6}$/.test(x);
-let lang=LANGS[S.lang]?S.lang:'en';
+let picked=LANGS[S.lang]?S.lang:''; // язык, выбранный в настройках; пусто — как на устройстве
+const langNow=()=>{const l=picked||String(N&&N.language?N.language():navigator.language).slice(0,2);return LANGS[l]?l:'en'};
+let lang=langNow();
 let L=LANGS[lang];
 let sel=Array.isArray(S.sel)?S.sel.filter((c,i,a)=>typeof c==='string'&&a.indexOf(c)===i):[...DEFAULT];
 let manual=S.manual&&typeof S.manual==='object'?S.manual:null;
 let pair=Array.isArray(S.pair)?S.pair:[];        // выбранная пара для виджетов «2 валюты» и 1×1
-let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right'}:{c1:'#1d2bd8',c2:null,dir:'right'};
+let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:{c1:'#1d2bd8',c2:null,dir:'right',p:[]};
 let auto=S.auto!==false,updAuto=S.upd!==false,anim=S.anim!==false;
+let mode=[1,2].includes(S.mode)?S.mode:0; // 0 как на устройстве, 1 светлый, 2 тёмный
+const shade=()=>{document.documentElement.style.colorScheme=['','light','dark'][mode]};
 let live=ls.get('fx-live');
 let state='ok',R={};
 
@@ -45,7 +53,7 @@ let act=shown().includes(S.a)?S.a:shown()[0];
 let amt=saved?(typeof S.v==='number'&&isFinite(S.v)?S.v:NaN):1000;
 
 function save(){
- ls.set('fx',{a:act,v:isFinite(amt)?amt:null,lang,manual,sel,pair,theme,auto,upd:updAuto,anim});
+ ls.set('fx',{a:act,v:isFinite(amt)?amt:null,lang:picked,manual,sel,pair,theme,auto,upd:updAuto,anim,mode});
  push();
 }
 // Пара виджета — только из включённых в приложении; убранную заменяет следующая по порядку
@@ -53,7 +61,7 @@ const duo=()=>[...new Set([...pair.filter(c=>shown().includes(c)),...shown()])].
 let pushed='';
 function push(){
  if(!N)return;
- const s=JSON.stringify({live,manual,lang,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,dir:theme.dir,auto,anim});
+ const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,dir:theme.dir,auto,anim,mode});
  if(s!==pushed){pushed=s;N.push(s)}
 }
 // Забирает курсы, скачанные виджетом или быстрым окном, если они новее
@@ -118,6 +126,8 @@ function draw(keep){
   if(c!==act){const per=R[act]/R[c];let u=1;while(per*u<.1&&u<1e6)u*=10;t=`${u.toLocaleString(L.loc)} ${c} = ${fmt(per*u)} ${symOf(act)}`}
   else if(keep&&isExpr(inp.value.slice(1))&&isFinite(amt))t='= '+fmt(amt);
   $('r-'+c).textContent=t;
+  inp.style.fontSize='';
+  if(inp.scrollWidth>inp.clientWidth+1)inp.style.fontSize=Math.max(13,Math.floor(27*inp.clientWidth/inp.scrollWidth))+'px';
  }
  fillQuick();status();
 }
@@ -142,10 +152,15 @@ const stale=()=>auto&&(!live||state==='fail'||Date.now()-live.f>HOUR);
 
 $('list').addEventListener('focusin',e=>{
  const c=e.target.dataset.c;if(!c)return;
- if(c!==act){act=c;amt=parse(e.target.value);draw(true);save()}
+ if(c!==act){amt=amt/R[act]*R[c];act=c;draw(true);save()} // от точной суммы, а не от округлённой на экране
  setTimeout(()=>{if(document.activeElement===e.target)e.target.select()},0);
 });
-$('list').addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;act=c;amt=parse(e.target.value);draw(true);save()});
+// В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть
+function comma(e){
+ const i=e.target,p=i.selectionStart;
+ if(lang==='en'&&e.data===','&&i.value[p-1]===',')i.setRangeText('.',p-1,p,'end');
+}
+$('list').addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;comma(e);act=c;amt=parse(e.target.value);draw(true);save()});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('list').addEventListener('focusout',e=>{if(e.target.dataset.c===act){e.target.value=fmt(amt);$('r-'+act).textContent=''}});
 $('quick').addEventListener('click',e=>{
@@ -153,7 +168,11 @@ $('quick').addEventListener('click',e=>{
  if(b.id==='clr'){amt=NaN;draw(false);save();$('i-'+act).focus();return}
  amt=+b.dataset.q;draw(false);save();
 });
-$('rf').addEventListener('click',()=>{if(manual){manual=null;pick();save();draw(false)}refresh()});
+$('rf').addEventListener('click',()=>{
+ if(manual)dialog(`<h2>${esc(L.reset)}?</h2><div class="bt"><button type="button" class="wide" data-close>${L.cancel}</button><button type="button" class="wide fill" id="autoGo" data-close>${L.reset}</button></div>`);
+ else refresh();
+});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh()}});
 
 // Над клавиатурой: быстрые суммы переезжают сюда на время ввода, знаков действий на цифровой клавиатуре нет
 if(N&&N.calc){
@@ -165,7 +184,11 @@ if(N&&N.calc){
   document.body.style.paddingBottom=document.documentElement.style.scrollPaddingBottom=h;
   if(on)field().closest('.row').scrollIntoView({block:'nearest'});
  };
- addEventListener('resize',()=>{if(field())show()});
+ let tall=innerHeight;
+ addEventListener('resize',()=>{
+  const i=field(),closed=innerHeight>tall+120;tall=innerHeight;
+  if(i)closed?i.blur():show(); // клавиатуру убрали кнопкой «Назад»
+ });
  $('list').addEventListener('focusin',show);
  $('list').addEventListener('focusout',()=>setTimeout(show,0));
  for(const t of ['pointerdown','mousedown'])$('kb').addEventListener(t,e=>e.preventDefault());
@@ -189,11 +212,15 @@ const GRAD=[['#c2410c','#8b1a6b'],['#1d2bd8','#0b7285'],['#0b6b4f','#5b21b6'],['
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0')).join('')}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;
  return[Math.round(60*(d?M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4:0))%360,Math.round(100*(d?d/(1-Math.abs(2*l-1)):0)),Math.round(l*100)]}
-// На этом цвете лежит белый текст: слишком светлый притемняем до контраста 4,5
-function readable(h,s,l){
- for(;;l--){const c=hsl(h,s,l),q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
-  if(1.05/(.2126*q[0]+.7152*q[1]+.0722*q[2]+.05)>=4.5||l<=0)return c}
+// На этом цвете лежит белый текст: самая большая светлота, при которой контраст не ниже 4,5
+function topL(h,s){
+ for(let l=60;;l--){const c=hsl(h,s,l),q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+  if(1.05/(.2126*q[0]+.7152*q[1]+.0722*q[2]+.05)>=4.5||l<=12)return l}
 }
+// Ползунки: оттенок, насыщенность и яркость в процентах от самого тёмного до самого светлого допустимого
+const mixed=(h,s,b)=>hsl(h,s,12+(topL(h,s)-12)*b/100);
+function sliders(c){const [h,s,l]=toHsl(c);return[h,s,Math.max(0,Math.min(100,Math.round((l-12)/(topL(h,s)-12)*100)))]}
+const knobs=()=>{const i=stop&&draft.c2?1:0,p=draft.p[i],c=draftColor();return Array.isArray(p)&&mixed(...p)===c?p:sliders(c)};
 function dress(el,t){el.style.setProperty('--c',t.c1);el.style.setProperty('--c2',t.c2||t.c1);el.style.setProperty('--dir',t.dir==='down'?'180deg':'90deg')}
 function themeName(t){
  const i=t.c2?GRAD.findIndex(g=>g[0]===t.c1&&g[1]===t.c2):SOLID.indexOf(t.c1);
@@ -219,6 +246,7 @@ const ICON={
 };
 // Значки строк настроек
 const PIC={
+ mode:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
  theme:'<path d="M12 4a8 8 0 1 0 0 16c1.500 0 2.200-1 1.700-2.300-.5-1.300.3-2.400 1.700-2.400H17a3 3 0 0 0 3-3C20 7.500 16.400 4 12 4z"/><path d="M8 10.500v.01M12 8v.01M16 10v.01" stroke-width="2.600"/>',
  icon:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 15.500v-6l2 1.500h2l2-1.500v6z"/>',
  lang:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c4.500 4.800 4.500 11.200 0 16M12 4c-4.500 4.800-4.500 11.200 0 16"/>',
@@ -229,6 +257,9 @@ const PIC={
  news:'<path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
  legal:'<path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/>',
  privacy:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+ share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.300 10.800l6.400-3.500M8.300 13.200l6.400 3.500"/>',
+ file:'<path d="M7 4h7l4 4v12H7zM14 4v4h4"/>',
+ qr:'<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2M19 14v5h-3"/>',
  code:'<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
  day:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
  down:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
@@ -244,13 +275,15 @@ const segment=(key,names,on,cls='')=>`<div class="seg ${cls}">${names.map((n,i)=
 const SCREENS={
  settings:{title:()=>L.settings,html:()=>
   group(L.gLook,go('theme',L.theme,themeName(theme),'theme','<span class="sw"></span>'),
+   `<button type="button" class="item" id="modeRow" data-k="modeRow">${text(L.mode,L.modes[mode],'mode')}${ICON.go}</button>`,
    ...(N?[go('icon',L.icon,iconName(N.icon()),'icon',face(N.icon(),'tiny'))]:[]),
-   `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,L.name,'lang')}${ICON.go}</button>`)
+   `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,picked?L.name:L.modes[0],'lang')}${ICON.go}</button>`)
   +group(L.gCur,go('currencies',L.curs,shown().slice(0,8).join(', ')+(shown().length>8?'…':''),'cur'))
   +group(L.gRates,toggle('tgAuto',auto,L.auto,L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'))
   +(N?group(L.gWidget,go('widget',L.widget,L.widgetHint,'widget')):'')
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'),link(`https://github.com/${REPO}`,L.source,'','code'))
-  +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)},
+  +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)
+  +(N?`<div class="card" style="margin-top:20px"><button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,L.shareHint,'share')}${ICON.go}</button></div>`:'')},
 
  theme:{title:()=>L.theme,
   open(){draft={...theme};stop=0},
@@ -258,8 +291,8 @@ const SCREENS={
 <h3>${L.solid}</h3><div class="tiles">${SOLID.map((c,i)=>`<button type="button" data-solid="${i}" data-k="s${i}" aria-pressed="${!draft.c2&&draft.c1===c}"><i style="--x:${c};--y:${c}"></i>${esc(L.colors[i])}</button>`).join('')}</div>
 <h3>${L.gradients}</h3><div class="tiles">${GRAD.map((g,i)=>`<button type="button" data-grad="${i}" data-k="g${i}" aria-pressed="${draft.c1===g[0]&&draft.c2===g[1]}"><i style="--x:${g[0]};--y:${g[1]}"></i>${esc(L.grads[i])}</button>`).join('')}</div>
 <h3>${L.custom}</h3>${segment('kind',L.kinds,draft.c2?1:0)}${draft.c2?segment('dir',L.dirs,draft.dir==='down'?1:0)+segment('stop',L.stops,stop):''}
-<div class="sl">${['h','s','l'].map((k,i)=>`<label><span>${esc(L.hsl[i])}</span><input type="range" id="sl-${k}" data-k="sl-${k}" min="${i===2?12:0}" max="${[359,100,60][i]}"></label>`).join('')}</div>`,
-  after(){const [h,s,l]=toHsl(draftColor());$('sl-h').value=h;$('sl-s').value=s;$('sl-l').value=l;tracks()},
+<div class="sl">${['h','s','l'].map((k,i)=>`<label><span>${esc(L.hsl[i])}</span><input type="range" id="sl-${k}" data-k="sl-${k}" min="0" max="${[359,100,100][i]}"></label>`).join('')}</div>`,
+  after(){['h','s','l'].forEach((k,i)=>$('sl-'+k).value=knobs()[i]);tracks()},
   foot:()=>`<button type="button" class="wide" data-back>${L.cancel}</button><button type="button" class="wide fill" id="applyTheme">${L.apply}</button>`},
 
  icon:{title:()=>L.icon,
@@ -324,6 +357,7 @@ function open(n){
 }
 function back(){
  const n=stack.pop();if(!n)return false;
+ dr=null;
  const el=$('s-'+n);el.remove();layers();
  const p=stack[stack.length-1];
  if(p)fill(p);
@@ -341,11 +375,11 @@ window.fxOpen=n=>{if(!SCREENS[n]||stack[stack.length-1]===n)return;while(window.
 window.fxBack=()=>{if($('dlg').open){$('dlg').close();return true}return back()};
 
 function tracks(){
- const h=+$('sl-h').value,s=+$('sl-s').value,l=+$('sl-l').value,g=a=>`linear-gradient(90deg,${a.join()})`;
+ const h=+$('sl-h').value,s=+$('sl-s').value,b=+$('sl-l').value,g=a=>`linear-gradient(90deg,${a.join()})`;
  const set=(id,tr)=>{$(id).style.setProperty('--tr',tr);$(id).style.setProperty('--th',draftColor())};
  set('sl-h',g([0,60,120,180,240,300,359].map(x=>hsl(x,80,45))));
- set('sl-s',g([hsl(h,0,l),hsl(h,100,l)]));
- set('sl-l',g([hsl(h,s,12),hsl(h,s,36),hsl(h,s,60)]));
+ set('sl-s',g([0,50,100].map(x=>mixed(h,x,b))));
+ set('sl-l',g([0,50,100].map(x=>mixed(h,s,x))));
  dress($('pv'),draft);
 }
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -366,10 +400,12 @@ $('screens').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(b.id==='langRow')chooseLang();
+ else if(b.id==='modeRow')chooseMode();
+ else if(b.id==='shareRow')shareApp();
  else if(d.solid){draft={...draft,c1:SOLID[d.solid],c2:null};stop=0;fill('theme')}
  else if(d.grad){[draft.c1,draft.c2]=GRAD[d.grad];stop=0;fill('theme')}
  else if(d.kind){
-  if(d.kind==='1'&&!draft.c2){const [h,s,l]=toHsl(draft.c1);draft.c2=readable((h+60)%360,Math.max(s,45),l);stop=1}
+  if(d.kind==='1'&&!draft.c2){const [h,s,b]=knobs(),p=[(h+60)%360,Math.max(s,45),b];draft.c2=mixed(...p);draft.p=[draft.p[0],p];stop=1}
   else if(d.kind==='0'){draft.c2=null;stop=0}
   fill('theme')}
  else if(d.dir){draft.dir=d.dir==='1'?'down':'right';fill('theme')}
@@ -385,9 +421,10 @@ $('screens').addEventListener('click',e=>{
 });
 $('screens').addEventListener('input',e=>{
  if(e.target.id==='find')found();
+ else if(e.target.dataset.own)comma(e);
  else if(e.target.type==='range'){
-  const c=readable(+$('sl-h').value,+$('sl-s').value,+$('sl-l').value);
-  if(stop&&draft.c2)draft.c2=c;else draft.c1=c;
+  const p=['h','s','l'].map(k=>+$('sl-'+k).value),c=mixed(...p);
+  if(stop&&draft.c2){draft.c2=c;draft.p=[draft.p[0],p]}else{draft.c1=c;draft.p=[p,draft.p[1]]}
   tracks();
   for(const t of $('s-theme').querySelectorAll('.tiles button'))t.setAttribute('aria-pressed','false');
  }
@@ -441,12 +478,30 @@ function dialog(html){
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('[data-close]'))$('dlg').close()});
 const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 
+// QR-код в share-qr.svg ведёт по этому же адресу
+const LATEST=`https://github.com/${REPO}/releases/latest`;
+function shareApp(){
+ dialog(`<h2>${esc(L.share)}</h2><div class="card">${[['link','share'],['file','file'],['qr','qr']].map(([k,ic],i)=>`<button type="button" class="item" data-share="${k}"${i?'':' autofocus'}>${text(...L.shareBy[i],ic)}</button>`).join('')}</div>`);
+}
+$('dlg').addEventListener('click',e=>{
+ const b=e.target.closest('[data-share]');if(!b)return;
+ if(b.dataset.share==='qr'){dialog(`<h2>${esc(L.shareBy[2][0])}</h2><img class="qr" src="share-qr.svg" alt="${LATEST}"><p class="note">${esc(L.qrNote)}</p>`);return}
+ $('dlg').close();
+ if(b.dataset.share==='link')N.shareLink(`${L.shareText}\n${LATEST}`);else N.shareFile();
+});
+function chooseMode(){
+ dialog(`<h2>${esc(L.mode)}</h2><div class="card" role="radiogroup" aria-label="${esc(L.mode)}">${L.modes.map((x,i)=>`<button type="button" class="item rd" role="radio" aria-checked="${i===mode}" data-mode="${i}"${i===mode?' autofocus':''}>${text(x)}</button>`).join('')}</div>`);
+}
+$('dlg').addEventListener('click',e=>{
+ const b=e.target.closest('[data-mode]');if(!b)return;
+ mode=+b.dataset.mode;shade();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
+});
 function chooseLang(){
- dialog(`<h2>${esc(L.lang)}</h2><div class="card" role="radiogroup" aria-label="${esc(L.lang)}">${Object.entries(LANGS).map(([k,x])=>`<button type="button" class="item rd" role="radio" aria-checked="${k===lang}" data-lang="${k}" lang="${k}"${k===lang?' autofocus':''}>${text(x.name)}</button>`).join('')}</div>`);
+ dialog(`<h2>${esc(L.lang)}</h2><div class="card" role="radiogroup" aria-label="${esc(L.lang)}">${[['',L.modes[0]],...Object.entries(LANGS).map(([k,x])=>[k,x.name])].map(([k,x])=>`<button type="button" class="item rd" role="radio" aria-checked="${k===picked}" data-lang="${k}" lang="${k||lang}"${k===picked?' autofocus':''}>${text(x)}</button>`).join('')}</div>`);
 }
 $('dlg').addEventListener('click',e=>{
  const b=e.target.closest('[data-lang]');if(!b)return;
- lang=b.dataset.lang;L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
+ picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
 function welcome(){
@@ -469,23 +524,23 @@ function whatsNew(since){
 }
 
 // ---------- обновления приложения
-let U=ls.get('fx-upd')||{},checking=false,updMsg='';
+let U=ls.get('fx-upd')||{},checking=false,updMsg=null;
 const hasUpdate=()=>!!(U.v&&U.url&&newer(U.v,VERSION));
-function updLine(){return updMsg||(hasUpdate()?L.available(U.v):L.version(VERSION)+(U.t?', '+L.checked(when(U.t)):''))}
+function updLine(){return updMsg?updMsg():(hasUpdate()?L.available(U.v):L.version(VERSION)+(U.t?', '+L.checked(when(U.t)):''))}
 function showUpd(){$('gear').classList.toggle('dot',updAuto&&hasUpdate());if(stack.includes('settings'))fill('settings')}
 async function checkUpdate(byHand){
  if(checking)return;
- checking=true;if(byHand){updMsg=L.checking;showUpd()}
+ checking=true;if(byHand){updMsg=()=>L.checking;showUpd()}
  try{
   const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store',headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(8000)});
   if(!r.ok&&r.status!==404)throw 0; // 404 — релизов ещё нет
   const j=r.ok?await r.json():{},a=(j.assets||[]).find(x=>x.name.endsWith('.apk'));
   U={t:Date.now(),skip:U.skip,...(a?{v:j.tag_name.replace(/^v/,''),url:a.browser_download_url,sha:(a.digest||'').replace(/^sha256:/,''),notes:j.body||'',page:j.html_url}:{})};
   ls.set('fx-upd',U);
-  updMsg=byHand&&!hasUpdate()?L.latest:'';
+  updMsg=byHand&&!hasUpdate()?()=>L.latest:null;
   // Сама программа предлагает каждую версию один раз, дальше напоминает только точка на кнопке настроек
   if(hasUpdate()&&(byHand||(U.skip!==U.v&&!$('dlg').open)))offerUpdate(byHand);
- }catch(e){updMsg=byHand?L.updFail:''}
+ }catch(e){updMsg=byHand?()=>L.updFail:null}
  checking=false;showUpd();
 }
 function offerUpdate(byHand){
@@ -608,14 +663,14 @@ async function surprise(name=order[trick++%order.length]){
 if(calm)pose(0,2,0,1);else setInterval(catTick,110);
 
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){taps=0;need=10;return} // ушли из приложения — счёт нажатий с начала
+ if(document.hidden){const a=document.activeElement;if(a&&a.dataset.own)a.blur();taps=0;need=10;return} // ушли из приложения — счёт нажатий с начала
  if(pull()){pick();draw(typing())}
  if(stale())refresh();
  if(updDue())checkUpdate(false);
 });
 
 // ---------- запуск
-dress(document.documentElement,theme);
+shade();dress(document.documentElement,theme);
 pull();pick();build();push();showUpd();
 if(stale())refresh();
 const seen=ls.get('fx-ver');

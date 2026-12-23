@@ -9,7 +9,7 @@ export default {
  pet:'Pet the cat',purr:'purr ♥',wake:'meow?!',
  // settings
  back:'Back',close:'Close',
- gLook:'Appearance',theme:'Color theme',lang:'Language',
+ gLook:'Appearance',theme:'Color theme',share:'Share the app',shareHint:'Link, file or QR code',shareBy:[['Send a link','To the latest version on GitHub'],['Send the APK file','The version you have now'],['Show a QR code','For someone next to you']],qrNote:'Point a phone camera at the code to open the latest version.',shareText:'bangarang exchange, a currency converter with widgets and a cat:',mode:'Light or dark',modes:['Same as device','Light','Dark'],lang:'Language',
  gCur:'Currencies',curs:'Currencies on the main screen',
  gRates:'Rates',auto:'Update rates automatically',autoHint:'When off, rates change only after you tap ↻',own:'Your own rates',ownHint:'For example, from your exchange office',ownOn:'On, auto-update is paused',
  gWidget:'Home screen widget',widget:'Widget settings',widgetHint:'Add to the home screen, currencies, animated cat',

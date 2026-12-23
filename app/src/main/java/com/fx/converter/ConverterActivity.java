@@ -2,7 +2,9 @@ package com.fx.converter;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -11,8 +13,10 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
@@ -49,7 +53,7 @@ public class ConverterActivity extends Activity implements Updater.Screen {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.page_bg));
+        web.setBackgroundColor(createConfigurationContext(Rates.shade(this)).getColor(R.color.page_bg));
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -102,6 +106,13 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         }
     }
 
+    /** Светлую и тёмную тему система меняет на ходу: экран не пересоздаём, чтобы не потерять открытое окно. */
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        applyTheme();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -139,27 +150,26 @@ public class ConverterActivity extends Activity implements Updater.Screen {
 
     private void applyTheme() {
         Rates r = Rates.load(this);
-        int from = band(r.color);
+        int from = r.color;
+        Context shaded = createConfigurationContext(Rates.shade(this));
+        int page = shaded.getColor(R.color.page_bg);
+        if (web != null) web.setBackgroundColor(page);
+        if (Build.VERSION.SDK_INT >= 27) {
+            getWindow().setNavigationBarColor(page);
+            View decor = getWindow().getDecorView();
+            int flag = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int now = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(shaded.getResources().getBoolean(R.bool.light_ui) ? now | flag : now & ~flag);
+        }
         if (r.color2 == null || r.vertical) {
             getWindow().setStatusBarColor(from);
-            getWindow().setBackgroundDrawableResource(R.color.page_bg);
+            getWindow().setBackgroundDrawable(new ColorDrawable(page));
         } else {
             // Содержимое остаётся ниже статус-бара, сквозь прозрачный статус-бар виден фон окна
             getWindow().setStatusBarColor(Color.TRANSPARENT);
             getWindow().setBackgroundDrawable(new BandBackground(
-                    getWindow().getDecorView(), from, band(r.color2), getColor(R.color.page_bg)));
+                    getWindow().getDecorView(), from, r.color2, page));
         }
-    }
-
-    /** Цвет шапки: в тёмной теме страница приглушает его так же, см. --band в стилях. */
-    private int band(int color) {
-        if (getResources().getBoolean(R.bool.light_ui)) return color;
-        return Color.rgb(
-                mix(Color.red(color), 0x0d), mix(Color.green(color), 0x0e), mix(Color.blue(color), 0x18));
-    }
-
-    private static int mix(int color, int dark) {
-        return Math.round(color * .38f + dark * .62f);
     }
 
     /** Горизонтальный градиент на высоту статус-бара, ниже обычный фон страницы. */

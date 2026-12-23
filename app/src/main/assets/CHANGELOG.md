@@ -1,3 +1,37 @@
+## 2.4 — 2026-12-23
+
+### English
+- Share the app by link, file or QR code: the last row in Settings
+- Light or dark mode, or the same as your device: Settings, Light or dark
+- Language can follow your device: Settings, Language. If the app doesn't have it, you get English
+- Settings are saved at once, even if you close the app right away
+- The color theme keeps your sliders, and the dark mode shows the exact color
+- Fixed: a comma typed as a decimal point, amounts drifting between currencies, screens closing when dark mode switches on
+
+### Русский
+- Приложением можно поделиться: ссылка, файл или QR-код внизу настроек
+- Светлый режим, тёмный или как на устройстве: выбор в настройках
+- Язык может быть как на устройстве: выбор в настройках. Если такого языка в приложении нет, будет английский
+- Настройки сохраняются сразу, даже если тут же закрыть приложение
+- Цветовая тема помнит ползунки, а в тёмном режиме цвет точно такой, как выбран
+- Исправлено: запятая в дробных суммах, сдвиг суммы при смене валюты, закрытие экрана при включении тёмного режима
+
+### Հայերեն
+- Հավելվածով կարելի է կիսվել՝ հղում, ֆայլ կամ QR կոդ կարգավորումների վերջում
+- Լուսավոր ռեժիմ, մուգ կամ ինչպես սարքում՝ ընտրեք կարգավորումներում
+- Լեզուն կարող է լինել ինչպես սարքում՝ ընտրեք կարգավորումներում. եթե այդ լեզուն հավելվածում չկա, կլինի անգլերեն
+- Կարգավորումները պահպանվում են անմիջապես, նույնիսկ եթե իսկույն փակեք հավելվածը
+- Գունային թեման հիշում է սահիչների դիրքը, իսկ մուգ ռեժիմում գույնը ճիշտ ընտրվածն է
+- Ուղղվել են սխալներ գումարների և մուգ ռեժիմի հետ կապված
+
+### Français
+- Partagez l’application par lien, fichier ou code QR, en bas des paramètres
+- Mode clair, sombre ou comme sur l’appareil, à choisir dans les paramètres
+- La langue peut suivre celle de l’appareil, à choisir dans les paramètres. Si elle n’existe pas dans l’application, ce sera l’anglais
+- Les réglages sont enregistrés aussitôt, même si vous fermez l’application juste après
+- Le thème garde la position des curseurs, et le mode sombre affiche la couleur exacte
+- Corrigé : la virgule décimale, les montants qui changeaient d’une devise à l’autre, l’écran qui se fermait au passage en mode sombre
+
 ## 2.3 — 2026-12-23
 
 ### English
