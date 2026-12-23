@@ -28,11 +28,24 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Значки на выбор, см. AppIcon. MainActivity — обычный значок; имя прежнее, чтобы ярлыки пережили обновление -->
+        <!-- Значки на выбор, см. AppIcon. MainActivity — основной значок («Мохито»); имя прежнее, чтобы ярлыки пережили обновление -->
         <activity-alias
             android:name=".MainActivity"
             android:enabled="true"
             android:exported="true"
+            android:targetActivity=".ConverterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconClassic"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_classic"
+            android:roundIcon="@mipmap/icon_classic"
             android:targetActivity=".ConverterActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -235,12 +248,13 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Для тех, кто выбрал «Мохито» до 2.6.1, когда он ещё не был основным: без него их ярлык пропал бы -->
         <activity-alias
             android:name=".IconMojito"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/icon_mojito"
-            android:roundIcon="@mipmap/icon_mojito"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".ConverterActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

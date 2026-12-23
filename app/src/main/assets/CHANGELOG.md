@@ -1,3 +1,17 @@
+## 2.6.1 — 2026-12-24
+
+### English
+- The app icon is now Mojito, a lime gradient. The previous one is in the settings as Classic
+
+### Русский
+- Значок приложения теперь «Мохито», с лаймовым градиентом. Прежний остался в настройках под именем «Классический»
+
+### Հայերեն
+- Հավելվածի պատկերակն այժմ «Մոխիտո» է՝ լայմի գրադիենտով։ Նախորդը մնացել է կարգավորումներում՝ «Դասական» անունով
+
+### Français
+- L’icône de l’application est désormais Mojito, en dégradé citron vert. La précédente reste dans les paramètres sous le nom Classique
+
 ## 2.6 — 2026-12-24
 
 ### English

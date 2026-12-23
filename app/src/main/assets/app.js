@@ -235,7 +235,7 @@ function themeName(t){
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
 }
 // Значки приложения в том же порядке, что AppIcon.ALIASES
-const ICONS=['main','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','mojito','peach','lagoon','blue','emerald','cherry','purple','terracotta','graphite','lime','lemon','sky'];
+const ICONS=['classic','armenia','quebec','v1','sunset','ocean','aurora','berries','night','pomegranate','mojito','peach','lagoon','blue','emerald','cherry','purple','terracotta','graphite','lime','lemon','sky'];
 const iconName=i=>[...L.icons,...L.grads,...L.colors][i];
 let other=null; // второй цвет градиента, каким он был до движения ползунка
 let icon=0; // черновик в окне значка
