@@ -32,7 +32,9 @@ export default {
  pairT:'Devises de « 2 devises » et « Un seul taux »',bigT:'Devises de « Toutes les devises » et « 4 devises »',bigHint:'Reprises de l’écran principal de l’application, de haut en bas. Touchez pour les modifier.',
  nth:n=>`Devise ${n}`,anim:'Chat animé',animHint:'Il ne bouge que lorsque l’écran d’accueil est visible',
  // первый запуск и что нового
- hi:'Barev ! Moi, c’est Kotik, je m’occupe des devises.',hiList:['Tape un montant, je le convertis dans les autres devises','Les calculs marchent aussi : 1200+350','J’actualise les taux une fois par jour','Ajoute mon widget à l’écran d’accueil : touche-le et convertis directement là, sans ouvrir l’application'],hiEnd:'Et tu peux me caresser.',hiCur:'Choisir les devises',hiGo:'Commencer',
+ // первый запуск
+ su:{purr:'Ronron',t:'Tape un montant, je le convertis dans les autres devises. Tu peux même le faire sur l’écran d’accueil, dans mon widget.',ask:'On règle l’application à ton goût ?',yes:'Oui, allons-y',skip:'Passer',step:(a,b)=>`Étape ${a} sur ${b}`,color:'Quelle couleur te plaît ?',cur:'De quelles devises as-tu besoin ?',order:'Touches-en au moins deux, dans l’ordre : la première sera en haut.',find:'Trouver ta devise',next:'Suivant',wt:'Un widget sur l’écran d’accueil ?',wx:'Touche-le et convertis directement là, sans ouvrir l’application.',pin:'Ajouter le widget',end:'C’est prêt !',later:'Tout cela se modifie dans les paramètres.',again:'Refaire la configuration initiale'},
+ hi:'Barev ! Moi, c’est Kotik, je m’occupe des devises.',hiTips:['Les calculs marchent aussi : 1200+350','J’actualise les taux une fois par jour'],hiEnd:'Et tu peux me caresser.',hiGo:'Commencer',
  newIn:v=>`Nouveautés de la version ${v}`,ok:'Compris',
  // лицензии и приватность: [название, текст, ссылка]
  legal:[

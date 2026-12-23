@@ -166,6 +166,17 @@ public class RatesWidget extends AppWidgetProvider {
         m.updateAppWidget(id, views);
     }
 
+    /** Образец для системного окна «Добавить виджет»: в цвете темы и с выбранными валютами. */
+    static Bundle preview(Context c, int type) {
+        Rates rates = Rates.load(c);
+        Bundle extras = new Bundle();
+        extras.putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
+                TYPES[type] == SmallWidget.class ? small(c, rates, true)
+                        : TYPES[type] == ColumnWidget.class ? column(c, rates, false)
+                        : line(c, rates, WIDTHS_DP[2], LINES_DP[2], TYPES[type] == RatesWidget.class));
+        return extras;
+    }
+
     /** Один курс: первая валюта пары ко второй. */
     private static RemoteViews small(Context c, Rates rates, boolean tall) {
         String from = rates.pair.get(0);

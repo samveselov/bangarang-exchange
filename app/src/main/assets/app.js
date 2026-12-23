@@ -267,6 +267,8 @@ const PIC={
  legal:'<path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/>',
  privacy:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
  share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.300 10.800l6.400-3.500M8.300 13.200l6.400 3.500"/>',
+ again:'<path d="M4 12a8 8 0 1 0 2.340-5.660"/><path d="M4 4v5h5"/>',
+ find:'<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>',
  file:'<path d="M7 4h7l4 4v12H7zM14 4v4h4"/>',
  qr:'<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2M19 14v5h-3"/>',
  code:'<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
@@ -292,7 +294,7 @@ const SCREENS={
   +(N?group(L.gWidget,go('widget',L.widget,L.widgetHint,'widget')):'')
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'),link(`https://github.com/${REPO}`,L.source,'','code'))
   +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)
-  +(N?`<div class="card" style="margin-top:20px"><button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,L.shareHint,'share')}${ICON.go}</button></div>`:'')},
+  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button>${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,L.shareHint,'share')}${ICON.go}</button>`:''}</div>`},
 
  theme:{title:()=>L.theme,
   open(){draft={...theme};stop=0},
@@ -376,12 +378,12 @@ function back(){
 }
 // Закрытые верхним экраном слои недоступны ни пальцу, ни экранному диктору
 function layers(){
- $('main').inert=stack.length>0;
- document.body.style.overflow=stack.length?'hidden':'';
- stack.forEach((n,i)=>{$('s-'+n).inert=i<stack.length-1});
+ $('main').inert=!!su||stack.length>0;
+ document.body.style.overflow=su||stack.length?'hidden':'';
+ stack.forEach((n,i)=>{$('s-'+n).inert=!!su||i<stack.length-1});
 }
-window.fxOpen=n=>{if(!SCREENS[n]||stack[stack.length-1]===n)return;while(window.fxBack());open(n)};
-window.fxBack=()=>{if($('dlg').open){$('dlg').close();return true}return back()};
+window.fxOpen=n=>{if(su||!SCREENS[n]||stack[stack.length-1]===n)return;while(window.fxBack());open(n)};
+window.fxBack=()=>{if($('dlg').open){$('dlg').close();return true}return su?suBack():back()};
 
 function tracks(){
  const h=+$('sl-h').value,s=+$('sl-s').value,b=+$('sl-l').value,g=a=>`linear-gradient(90deg,${a.join()})`;
@@ -392,10 +394,14 @@ function tracks(){
  dress($('pv'),draft);
 }
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Валюты по коду, знаку или названию на любом языке
+function search(v,skip=[]){
+ const q=norm(v.trim());
+ return Object.keys(R).filter(c=>!skip.includes(c)&&(!q||norm([c,symOf(c),...(CUR[c]||[]).slice(3)].join(' ')).includes(q)))
+  .sort((a,b)=>(norm(b)===q)-(norm(a)===q)||norm(nameOf(b)).startsWith(q)-norm(nameOf(a)).startsWith(q)||nameOf(a).localeCompare(nameOf(b),L.loc));
+}
 function found(){
- const q=norm($('find').value.trim()),have=shown();
- const list=Object.keys(R).filter(c=>!have.includes(c)&&(!q||norm([c,symOf(c),...(CUR[c]||[]).slice(3)].join(' ')).includes(q)))
-  .sort((a,b)=>(norm(b)===q)-(norm(a)===q)||nameOf(a).localeCompare(nameOf(b),L.loc));
+ const list=search($('find').value,shown());
  $('found').innerHTML=list.map(c=>`<button type="button" class="it" data-add="${c}"><span class="plus">+</span><span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span></button>`).join('')||`<p class="note">${L.none}</p>`;
 }
 function setSel(list){sel=list;build();save()}
@@ -411,6 +417,7 @@ $('screens').addEventListener('click',e=>{
  if(b.id==='langRow')chooseLang();
  else if(b.id==='modeRow')chooseMode();
  else if(b.id==='shareRow')shareApp();
+ else if(b.id==='againRow')startSetup(false);
  else if(d.solid){draft={...draft,c1:SOLID[d.solid],c2:null};stop=0;fill('theme')}
  else if(d.grad){[draft.c1,draft.c2]=GRAD[d.grad];stop=0;fill('theme')}
  else if(d.kind){
@@ -515,9 +522,91 @@ $('dlg').addEventListener('click',e=>{
  picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
-function welcome(){
- dialog(`<div class="cat"></div><h2>${esc(L.hi)}</h2>${list(L.hiList)}<p>${esc(L.hiEnd)}</p><div class="bt"><button type="button" class="wide" data-go="currencies">${L.hiCur}</button><button type="button" class="wide fill" data-close autofocus>${L.hiGo}</button></div>`);
+// ---------- начальная настройка: приветствие, цвет, валюты, виджет, готово
+const NEAR=['AMD','RUB','USD','EUR','GEL','TRY','IRR','AED','KZT','IQD']; // Армения и соседи
+const DOTS=[...SOLID.slice(0,6).map(c=>[c,null]),...GRAD.slice(0,6),...SOLID.slice(6).map(c=>[c,null]),...GRAD.slice(6)];
+let su=null; // n — шаг, mine — валюты в порядке нажатий, extra — найденные поиском, find — открыт ли поиск, first — первый ли запуск
+const pins=()=>!!(N&&N.canPin&&N.canPin()); // не всякий главный экран умеет добавлять виджет по кнопке
+const suBar=()=>{const all=pins()?3:2;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<su.n?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(su.n,all))}</span>${su.n<3?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skip)}</button>`:''}</div>`};
+const suFoot=(ok=true)=>`<div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide fill" data-k="next" data-su="next"${ok?'':' disabled'}>${esc(L.su.next)}</button></div></div>`;
+const suName=c=>`<span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span>`;
+const suNum=c=>{const i=su.mine.indexOf(c);return`<i class="num">${i<0?'':i+1}</i>`};
+const suTop=()=>`<div class="su-top" aria-hidden="true"><b class="nm">bangarang exchange</b><i class="cat big"></i></div>`;
+// Кот на «Готово»: по нажатию меняет занятие и мурчит. Ряд на листе и сколько длится круг из шести кадров
+const POSES=[[2,'2.6s'],[0,'.75s'],[4,'4s'],[1,'.55s']];
+let purrT;
+function suPet(){
+ const b=$('suCat'),s=b.firstChild,[row,time]=POSES[su.pose=((su.pose||0)+1)%POSES.length];
+ b.style.backgroundPositionY=-180*row+'px';b.style.animationDuration=time;
+ s.textContent=L.su.purr;clearTimeout(purrT);purrT=setTimeout(()=>{s.textContent=''},1500);
 }
+const STEPS=[
+ ()=>`${suTop()}<div class="su-sheet"><h2 tabindex="-1">${esc(L.hi)}</h2><p>${esc(L.su.t)}</p><p class="ask">${esc(L.su.ask)}</p><button type="button" class="wide fill" data-su="next">${esc(L.su.yes)}</button><button type="button" class="wide" data-su="end">${esc(L.su.skip)}</button></div>`,
+ ()=>{const [a,b]=shown(),v=su.first?1000:quickSums(a)[2];return`<div class="su-live" aria-hidden="true"><b class="nm">bangarang exchange</b><i class="cat"></i></div><div class="wrap su-rows" aria-hidden="true">${[[a,v],[b,v/R[a]*R[b]]].map(([c,x],i)=>`<div class="row${i?'':' on'}">${suName(c)}<span class="v">${fmt(x)}</span></div>`).join('')}</div>
+<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.color)}</h2><div class="dotsg">${DOTS.map(([x,y],i)=>`<button type="button" data-dot="${i}" data-k="dot${i}" aria-label="${esc(themeName({c1:x,c2:y}))}" aria-pressed="${theme.c1===x&&theme.c2===y}" style="--x:${x};--y:${y||x}"></button>`).join('')}</div><p class="pickd">${esc(themeName(theme))}</p>${segment('light',L.modes,mode)}</div>${suFoot()}`},
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.cur)}</h2><p class="note">${esc(L.su.order)}</p><div class="near">${[...NEAR,...su.extra].map(c=>`<button type="button" data-cur="${c}" data-k="cur${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')}</div><button type="button" class="wide su-find" data-k="find" data-su="find">${svg('find')}${esc(L.su.find)}</button></div>${suFoot(su.mine.length>1)}`,
+ ()=>`<div class="wrap su-body su-w">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall" aria-hidden="true"><span class="wg">${widgets()[0][1]}<i class="cat mini"></i></span><span class="apps"><i></i>${face(N.icon())}<i></i><i></i></span></div><button type="button" class="wide fill" data-su="pin">${esc(L.su.pin)}</button><button type="button" class="wide" data-su="next">${esc(L.su.skip)}</button></div>`,
+ ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2><p>${esc(L.su.later)}</p>${list([...L.hiTips,L.hiEnd])}<button type="button" class="wide fill" data-su="go">${esc(L.hiGo)}</button></div>`
+];
+const suFindHtml=()=>`<div class="bar"><div class="wrap"><button type="button" class="bk" data-su="back" aria-label="${esc(L.back)}">${ICON.back}</button><h2>${esc(L.su.find)}</h2></div></div><div class="wrap su-body"><input class="find" id="suFind" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div id="suFound"></div></div>`;
+function suFound(){
+ $('suFound').innerHTML=search($('suFind').value).map(c=>`<button type="button" class="it" data-cur="${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')||`<p class="note">${esc(L.none)}</p>`;
+}
+/** Рисует шаг. same — тот же шаг после нажатия: прокрутка и фокус остаются на месте */
+function suShow(same){
+ const el=$('setup'),k=same&&el.contains(document.activeElement)&&document.activeElement.dataset.k,top=el.scrollTop;
+ el.innerHTML=su.find?suFindHtml():STEPS[su.n]();
+ if(su.find){suFound();$('suFind').focus()}
+ el.scrollTop=same?top:0;
+ const f=k?el.querySelector(`[data-k="${k}"]`):!same&&el.querySelector('h2[tabindex]');
+ if(f)f.focus({preventScroll:true});
+ if(su.first)ls.set('fx-setup',{n:su.n,mine:su.mine,extra:su.extra}); // закрыли на середине — продолжим отсюда
+}
+function startSetup(first,was){
+ const mine=was?was.mine:first?[]:[...shown()];
+ su={first,n:was?was.n:0,mine,extra:was?was.extra:mine.filter(c=>!NEAR.includes(c)),find:false};
+ const el=document.createElement('section');el.id='setup';document.body.append(el);
+ layers();suShow();
+}
+function suGo(n){su.n=n;su.pose=0;suShow()}
+function suBack(){
+ if(su.find){su.find=false;suShow();return true}
+ if(su.n){suGo(su.n===4&&!pins()?2:su.n-1);return true}
+ if(su.first)return false; // с приветствия «Назад» закрывает приложение, в следующий раз оно начнёт отсюда же
+ suEnd();return true;
+}
+function suEnd(){
+ su=null;$('setup').remove();ls.set('fx-setup',null);layers();
+ if(stack.includes('settings'))fill('settings');
+ if(updDue())checkUpdate(false);
+}
+function suPick(c){
+ const at=su.mine.indexOf(c);
+ if(su.find){
+  if(at<0)su.mine.push(c);
+  if(!NEAR.includes(c)&&!su.extra.includes(c))su.extra.push(c);
+  su.find=false;
+ }else if(at<0)su.mine.push(c);else su.mine.splice(at,1);
+ if(su.mine.length>1){
+  if(su.first){act=su.mine[0];amt=act==='AMD'?1000:quickSums(act)[2]}
+  setSel([...su.mine]);
+ }
+}
+document.addEventListener('click',e=>{
+ const b=su&&e.target.closest('#setup button');if(!b)return;
+ const d=b.dataset;
+ if(d.dot){const [c1,c2]=DOTS[d.dot];theme={c1,c2,dir:'right',p:[]};dress(document.documentElement,theme);save();suShow(true)}
+ else if(d.light){mode=+d.light;shade();save();suShow(true)}
+ else if(d.cur){const from=su.find;suPick(d.cur);suShow(!from);if(from)$('setup').querySelector(`[data-cur="${d.cur}"]`).scrollIntoView({block:'center'})}
+ else if(b.id==='suCat')suPet();
+ else if(d.su==='find'){su.find=true;suShow()}
+ else if(d.su==='back')suBack();
+ else if(d.su==='next')suGo(su.n===2&&!pins()?4:su.n+1);
+ else if(d.su==='pin'){N.pinWidget(0);suGo(4)}
+ else if(d.su==='end')suEnd();
+ else if(d.su==='go'){suEnd();while(back());}
+});
+document.addEventListener('input',e=>{if(e.target.id==='suFind')suFound()});
 
 // ---------- что нового: CHANGELOG.md и описание релиза на GitHub в одном виде
 function parseLog(md){
@@ -600,7 +689,7 @@ cat.addEventListener('click',()=>{
 });
 const pose=(k,row,x,f)=>{cat.style.backgroundPosition=`${-60*k}px ${-45*row}px`;cat.style.transform=`translateX(${x}px) scaleX(${f})`};
 function catTick(){
- if(document.hidden||show||stack.length)return;
+ if(document.hidden||show||su||stack.length)return;
  const w=$('yard').clientWidth-60;
  if(pet){pet--;pose(pet>>2&3,2,Math.min(cx,w)+pet%2,flip);return}
  const a=CAT[cs];let end;
@@ -677,7 +766,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){const a=document.activeElement;if(a&&a.dataset.own)a.blur();taps=0;need=10;return} // ушли из приложения — счёт нажатий с начала
  if(pull()){pick();draw(typing())}
  if(stale())refresh();
- if(updDue())checkUpdate(false);
+ if(!su&&updDue())checkUpdate(false);
 });
 
 // ---------- запуск
@@ -686,7 +775,9 @@ pull();pick();build();push();showUpd();
 if(stale())refresh();
 const seen=ls.get('fx-ver');
 ls.set('fx-ver',VERSION);
-if(!saved){save();welcome()}
+const half=ls.get('fx-setup');
+if(!saved){save();startSetup(true)}
+else if(half&&STEPS[half.n])startSetup(true,half);
 else if(seen!==VERSION)whatsNew(seen||'0');
-if(updDue())checkUpdate(false);
-if(SCREENS[location.hash.slice(1)])open(location.hash.slice(1)); // «Настройки» из меню виджета
+if(!su&&updDue())checkUpdate(false);
+if(!su&&SCREENS[location.hash.slice(1)])open(location.hash.slice(1)); // «Настройки» из меню виджета

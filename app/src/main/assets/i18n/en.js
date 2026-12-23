@@ -32,7 +32,9 @@ export default {
  pairT:'Currencies in “2 currencies” and “One rate”',bigT:'Currencies in “All currencies” and “4 currencies”',bigHint:'Taken from the app’s main screen, from the top down. Tap to change them there.',
  nth:n=>`Currency ${n}`,anim:'Animated cat',animHint:'Moves only while the home screen is visible',
  // first launch and what's new
- hi:"Barev! I'm Kotik, I do currencies.",hiList:["Enter an amount and I'll convert it to the rest",'Sums work too: 1200+350','I update rates once a day','Add my widget to the home screen: tap it and convert right there, without opening the app'],hiEnd:'You can pet me, too.',hiCur:'Choose currencies',hiGo:'Start',
+ // первый запуск
+ su:{purr:'Purrr',t:"Enter an amount and I'll convert it to the rest. You can even do it right on your home screen, in my widget.",ask:'Shall we set the app up for you?',yes:"Yes, let's",skip:'Skip',step:(a,b)=>`Step ${a} of ${b}`,color:'Which color do you like?',cur:'Which currencies do you need?',order:'Tap at least two, in order: the first one goes on top.',find:'Find your currency',next:'Next',wt:'Add a widget to your home screen?',wx:'Tap it and convert right there, without opening the app.',pin:'Add the widget',end:'All set!',later:'You can change everything in the settings.',again:'Run the first setup again'},
+ hi:"Barev! I'm Kotik, I do currencies.",hiTips:['Sums work too: 1200+350','I update rates once a day'],hiEnd:'You can pet me, too.',hiGo:'Start',
  newIn:v=>`What's new in ${v}`,ok:'Got it',
  // licenses and privacy: [title, text, link]
  legal:[

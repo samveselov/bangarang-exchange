@@ -3,7 +3,6 @@ package com.fx.converter;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.os.Build;
 import android.webkit.JavascriptInterface;
 
 /** Мост со страницей: в JavaScript доступен как window.FxNative. */
@@ -52,8 +51,7 @@ final class PageBridge {
 
     @JavascriptInterface
     public boolean canPin() {
-        return Build.VERSION.SDK_INT >= 26
-                && AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported();
+        return AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported();
     }
 
     /** Предлагает добавить на главный экран виджет вида {@link RatesWidget#TYPES}[type]. */
@@ -61,7 +59,7 @@ final class PageBridge {
     public void pinWidget(int type) {
         if (canPin() && type >= 0 && type < RatesWidget.TYPES.length) {
             AppWidgetManager.getInstance(context).requestPinAppWidget(
-                    new ComponentName(context, RatesWidget.TYPES[type]), null, null);
+                    new ComponentName(context, RatesWidget.TYPES[type]), RatesWidget.preview(context, type), null);
         }
     }
 

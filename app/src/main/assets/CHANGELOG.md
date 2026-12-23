@@ -1,3 +1,29 @@
+## 2.6 — 2026-12-24
+
+### English
+- First setup on a new phone: color, currencies in your order and the widget
+- Currencies of Armenia and its neighbors are offered first, any other one can be found by name
+- You can run the setup again from the settings
+- Android 8 or newer is now required
+
+### Русский
+- Начальная настройка на новом телефоне: цвет, валюты в вашем порядке и виджет
+- Первыми предлагаются валюты Армении и соседних стран, любую другую можно найти по названию
+- Настройку можно пройти заново из настроек
+- Теперь нужен Android 8 или новее
+
+### Հայերեն
+- Սկզբնական կարգավորում նոր հեռախոսում՝ գույն, արժույթներ ձեր հերթականությամբ և վիջեթ
+- Առաջինը առաջարկվում են Հայաստանի և հարևան երկրների արժույթները, մյուսները կարելի է գտնել անունով
+- Սկզբնական կարգավորումը կարելի է կրկին անցնել կարգավորումներից
+- Այժմ անհրաժեշտ է Android 8 կամ ավելի նոր տարբերակ
+
+### Français
+- Configuration initiale sur un nouveau téléphone : couleur, devises dans votre ordre et widget
+- Les devises de l’Arménie et des pays voisins sont proposées en premier, les autres se trouvent par leur nom
+- La configuration peut être refaite depuis les paramètres
+- Android 8 ou plus récent est désormais nécessaire
+
 ## 2.5.1 — 2026-12-24
 
 ### English

@@ -19,11 +19,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.samveselov.bangarang"
-        minSdk = 24
+        minSdk = 26
         // 34: на 35+ система принудительно включает edge-to-edge и игнорирует цвет статус-бара
         targetSdk = 34
-        versionCode = 10
-        versionName = "2.5.1"
+        versionCode = 11
+        versionName = "2.6"
         buildConfigField("String", "UPDATE_PREFIX", "\"$updatePrefix\"")
     }
 

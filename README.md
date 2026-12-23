@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/samveselov/bangarang-exchange/releases/latest"><img src="https://img.shields.io/github/v/release/samveselov/bangarang-exchange?label=version&color=FF2E8A" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/Android-7.0%2B-0B8A62" alt="Android 7.0 or newer">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-0B8A62" alt="Android 8.0 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5B2BFF" alt="MIT License"></a>
 </p>
 
@@ -43,7 +43,7 @@ A small currency converter for Android with a home screen widget and a cat. You 
 
 ## Install
 
-You need Android 7.0 or newer.
+You need Android 8.0 or newer.
 
 1. On your phone, open the [latest release](https://github.com/samveselov/bangarang-exchange/releases/latest) and download the `.apk` file.
 2. Open the downloaded file. Android will ask you to allow installing apps from your browser: allow it and go back.
@@ -108,7 +108,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 
 Курсы показывают середину рынка и нужны только для справки: в обменниках и банках обычно на 1–3% хуже.
 
-**Установка.** Нужен Android 7.0 или новее. Откройте на телефоне [последний релиз](https://github.com/samveselov/bangarang-exchange/releases/latest), скачайте файл `.apk` и откройте его. Android попросит разрешить установку из браузера: разрешите и нажмите «Установить».
+**Установка.** Нужен Android 8.0 или новее. Откройте на телефоне [последний релиз](https://github.com/samveselov/bangarang-exchange/releases/latest), скачайте файл `.apk` и откройте его. Android попросит разрешить установку из браузера: разрешите и нажмите «Установить».
 
 **Обновления.** Раз в день, когда вы открываете приложение, оно проверяет, нет ли на GitHub новой версии, и предлагает обновиться. Файл скачивается только после нажатия «Обновить», а установку подтверждаете вы. Проверку можно выключить в настройках.
 
