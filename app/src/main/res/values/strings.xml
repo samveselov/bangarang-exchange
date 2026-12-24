@@ -17,15 +17,17 @@
     <string name="refresh">Refresh rates</string>
     <string name="amount">Amount</string>
     <string name="open_app">Open app</string>
+    <string name="share_failed">Couldn\'t prepare the file. Is the phone\'s storage full?</string>
+    <string name="copy">Copy</string>
     <string name="copied">Copied: %s</string>
     <string name="widget_pair">2 currencies</string>
-    <string name="widget_pair_about">Two currencies, the rate in both directions</string>
-    <string name="widget_all">All currencies</string>
-    <string name="widget_all_about">Currencies from the main screen in one row, up to 5</string>
+    <string name="widget_pair_about">The rate between two currencies, both ways</string>
+    <string name="widget_all">Up to 5 currencies</string>
+    <string name="widget_all_about">The first ones from “My currencies” in the app, in a row</string>
     <string name="widget_column">4 currencies in a column</string>
-    <string name="widget_column_about">Four currencies, one under another</string>
+    <string name="widget_column_about">Four currencies, one below the other</string>
     <string name="widget_small">One rate</string>
-    <string name="widget_small_about">One rate in one cell</string>
+    <string name="widget_small_about">One rate in a 1×1 widget</string>
     <string name="widget_pair_title1">100 ֏ =</string>
     <string name="widget_pair_value1">23.1 ₽</string>
     <string name="widget_pair_title2">1 ₽ =</string>

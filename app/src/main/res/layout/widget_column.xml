@@ -209,8 +209,8 @@
                 android:layout_height="wrap_content"
                 android:alpha="0.8"
                 android:ellipsize="end"
-                android:maxWidth="90sp"
-                android:textSize="11sp" />
+                android:maxWidth="90dp"
+                android:textSize="11dp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

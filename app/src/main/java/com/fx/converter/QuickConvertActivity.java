@@ -73,9 +73,11 @@ public class QuickConvertActivity extends Activity {
         rates = Rates.load(this);
         from = savedInstanceState != null
                 ? savedInstanceState.getString(EXTRA_FROM) : getIntent().getStringExtra(EXTRA_FROM);
-        // В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть
-        amount.setFilters(new InputFilter[]{(s, start, end, dest, ds, de) ->
-                rates.english() && end - start == 1 && s.charAt(start) == ',' ? "." : null});
+        // В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть. Вставленное целиком разбирает pasted
+        amount.setFilters(new InputFilter[]{(s, start, end, dest, ds, de) -> {
+            if (end - start > 1) return Rates.pasted(s.subSequence(start, end).toString(), rates.english());
+            return rates.english() && end - start == 1 && s.charAt(start) == ',' ? "." : null;
+        }});
         checkFrom();
         paint();
         amount.addTextChangedListener(new TextWatcher() {
@@ -177,6 +179,7 @@ public class QuickConvertActivity extends Activity {
             // У многих валют своего знака нет, а код уже стоит слева
             String symbol = Rates.symbol(code);
             ((TextView) row.findViewById(R.id.symbol)).setText(symbol.equals(code) ? "" : symbol);
+            row.findViewById(R.id.copy).setContentDescription(rates.text(R.string.copy));
             results.addView(row);
         }
         amount.setHint("0");
@@ -224,6 +227,7 @@ public class QuickConvertActivity extends Activity {
             row.setVisibility(code.equals(from) ? View.GONE : View.VISIBLE);
             boolean valid = !Double.isNaN(sum);
             row.setEnabled(valid);
+            row.findViewById(R.id.copy).setVisibility(valid ? View.VISIBLE : View.INVISIBLE);
             ((TextView) row.findViewById(R.id.value))
                     .setText(valid ? rates.format(rates.convert(sum, from, code)) : "—");
         }

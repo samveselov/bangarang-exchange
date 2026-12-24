@@ -10,19 +10,19 @@ bangarang exchange collects nothing about you. It has no accounts, ads or analyt
 - the language, color theme, widget and update settings;
 - the last downloaded rates, and the time and result of the last update check.
 
-All of this stays on the phone and is deleted together with the app. There is one exception that depends on you: if backup is turned on in your Android settings, Android itself may copy the app's settings to your Google account or to your new phone.
+All of this stays on the phone and is deleted when you uninstall the app. There is one exception that depends on you: if backup is turned on in your Android settings, Android itself may copy the app's settings to your Google account or to your new phone.
 
 ## When the app goes online
 
 | Service | Why | When |
 | --- | --- | --- |
 | open.er-api.com ([Exchange Rate API](https://www.exchangerate-api.com)) | to download exchange rates | when you open the app or the quick window and the saved rates are more than an hour old, every few hours while the widget is on the home screen, and when you tap ↻ |
-| api.github.com | to find out if there is a new version | once a day when you open the app, and when you tap "Check for updates" |
+| api.github.com | to find out if there is a new version | once a day when you open the app, and when you tap "Check now" |
 | github.com and the GitHub file server it redirects to | to download the new version | only after you tap "Update" |
 
 The app sends no amounts, currencies or settings to them. As with any website, these services see your IP address. They handle it under their own rules: [Exchange Rate API terms](https://www.exchangerate-api.com/terms), [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-You can turn off automatic rate updates and the daily update check in the settings. Then the app goes online only when you tap a button.
+You can turn off automatic rate updates and the daily update check in Settings. Then the app goes online only when you tap a button.
 
 ## Permissions
 
@@ -34,7 +34,7 @@ The app has no access to your location, contacts, camera or files.
 
 ## Contact
 
-Write to [GitHub Issues](https://github.com/samveselov/bangarang-exchange/issues). Issues are public, so please do not include personal data.
+Open an issue on [GitHub](https://github.com/samveselov/bangarang-exchange/issues). Issues are public, so please do not include personal data.
 
 ## Русский
 
@@ -52,11 +52,11 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 | Сервис | Зачем | Когда |
 | --- | --- | --- |
-| open.er-api.com ([Exchange Rate API](https://www.exchangerate-api.com)) | скачать курсы валют | когда вы открываете приложение или быстрое окно, а сохранённым курсам больше часа; раз в несколько часов, пока на главном экране стоит виджет; по кнопке ↻ |
-| api.github.com | узнать, есть ли новая версия | раз в день, когда вы открываете приложение, и по кнопке «Проверить обновления» |
+| open.er-api.com ([Exchange Rate API](https://www.exchangerate-api.com)) | скачать курсы валют | когда вы открываете приложение или окно быстрого пересчёта, а сохранённым курсам больше часа; раз в несколько часов, пока на главном экране стоит виджет; по кнопке ↻ |
+| api.github.com | узнать, есть ли новая версия | раз в день, когда вы открываете приложение, и по кнопке «Проверить сейчас» |
 | github.com и файловый сервер GitHub, куда он перенаправляет | скачать новую версию | только после нажатия «Обновить» |
 
-Суммы, валюты и настройки приложение им не передаёт. Как и любой сайт, эти сервисы видят ваш IP-адрес и обращаются с ним по своим правилам: [условия Exchange Rate API](https://www.exchangerate-api.com/terms), [политика GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+Суммы, валюты и настройки приложение им не передаёт. Как и любой сайт, эти сервисы видят ваш IP-адрес и обращаются с ним по своим правилам: [условия Exchange Rate API](https://www.exchangerate-api.com/terms), [политика конфиденциальности GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 Автоматическое обновление курсов и ежедневную проверку обновлений можно выключить в настройках. Тогда приложение выходит в интернет, только когда вы нажимаете кнопку.
 

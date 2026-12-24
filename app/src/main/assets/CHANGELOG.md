@@ -1,42 +1,84 @@
+## 2.7 — 2026-12-24
+
+### English
+- The cat has something new. What exactly is a secret
+- The cat has a lot more to say
+- The setup now offers all four widgets: tap the one you like to add it
+- The cat moves on the welcome screen, and purrs on the last one when you pet it
+- Your own rates are now set against your first currency, for example 1 USD = 365 AMD
+- Clearer buttons and settings, easier to read in large font
+- You can paste amounts like 12,50 € or $1,200
+- Fixed errors in rates, currencies and widgets
+
+### Русский
+- У котика появилось кое-что новое. Что именно, секрет
+- Котик стал разговорчивее
+- В начальной настройке на выбор все четыре виджета: нажмите на нужный, чтобы добавить
+- Котик двигается на экране приветствия, а на последнем мурчит, если его погладить
+- Свои курсы вводятся к первой валюте списка, например 1 USD = 365 AMD
+- Кнопки и настройки стали понятнее, в том числе при крупном шрифте
+- Можно вставлять суммы вроде «12,50 €» и «$1,200»
+- Исправлены ошибки в курсах, валютах и виджетах
+
+### Հայերեն
+- Կատուն նոր բան ունի։ Թե ինչ՝ գաղտնիք է
+- Կատուն ավելի շատ բան ունի ասելու
+- Սկզբնական կարգավորման ժամանակ կարելի է ավելացնել չորս վիջեթներից ցանկացածը՝ սեղմելով դրա վրա
+- Կատուն շարժվում է ողջույնի էկրանին, իսկ վերջին էկրանին մռմռում է, երբ շոյում եք նրան
+- Ձեր փոխարժեքները մուտքագրվում են ցանկի առաջին արժույթի նկատմամբ, օրինակ՝ 1 USD = 365 AMD
+- Կոճակներն ու կարգավորումներն ավելի հասկանալի են, նաև խոշոր տառաչափով
+- Կարելի է տեղադրել «12,50 €» կամ «$1,200» ձևով գրված գումարներ
+- Ուղղվել են փոխարժեքների, արժույթների և վիջեթների սխալները
+
+### Français
+- Le chat a du nouveau. Quoi exactement ? C’est un secret
+- Le chat a bien plus de choses à dire
+- La configuration initiale propose les quatre widgets : touchez celui qui vous plaît pour l’ajouter
+- Le chat bouge sur l’écran d’accueil de la configuration et ronronne sur le dernier quand on le caresse
+- Vos propres taux se saisissent par rapport à votre première devise, par exemple 1 USD = 365 AMD
+- Boutons et paramètres plus clairs, plus lisibles en gros caractères
+- Vous pouvez coller des montants comme « 12,50 € » ou « $1,200 »
+- Corrections dans les taux, les devises et les widgets
+
 ## 2.6.1 — 2026-12-24
 
 ### English
-- The app icon is now Mojito, a lime gradient. The previous one is in the settings as Classic
+- The app icon is now Mojito, with a lime gradient. The old one is still in Settings, as Classic
 
 ### Русский
-- Значок приложения теперь «Мохито», с лаймовым градиентом. Прежний остался в настройках под именем «Классический»
+- Значок приложения теперь «Мохито», с лаймовым градиентом. Прежний остался в настройках под названием «Классический»
 
 ### Հայերեն
-- Հավելվածի պատկերակն այժմ «Մոխիտո» է՝ լայմի գրադիենտով։ Նախորդը մնացել է կարգավորումներում՝ «Դասական» անունով
+- Հավելվածի պատկերակն այժմ «Մոխիտո» է՝ լայմի գույնի գրադիենտով։ Նախորդը մնացել է կարգավորումներում՝ «Դասական» անունով
 
 ### Français
-- L’icône de l’application est désormais Mojito, en dégradé citron vert. La précédente reste dans les paramètres sous le nom Classique
+- L’icône de l’application est désormais « Mojito », en dégradé citron vert. La précédente reste dans les paramètres sous le nom « Classique »
 
 ## 2.6 — 2026-12-24
 
 ### English
-- First setup on a new phone: color, currencies in your order and the widget
-- Currencies of Armenia and its neighbors are offered first, any other one can be found by name
-- You can run the setup again from the settings
+- Setup on a new phone: color, currencies in the order you like, and the widget
+- Currencies of Armenia and its neighbors come first. You can find any other by name
+- You can run setup again from Settings
 - Android 8 or newer is now required
 
 ### Русский
-- Начальная настройка на новом телефоне: цвет, валюты в вашем порядке и виджет
+- Начальная настройка на новом телефоне: цвет, валюты в нужном порядке и виджет
 - Первыми предлагаются валюты Армении и соседних стран, любую другую можно найти по названию
-- Настройку можно пройти заново из настроек
+- Начальную настройку можно пройти заново: пункт внизу настроек
 - Теперь нужен Android 8 или новее
 
 ### Հայերեն
 - Սկզբնական կարգավորում նոր հեռախոսում՝ գույն, արժույթներ ձեր հերթականությամբ և վիջեթ
-- Առաջինը առաջարկվում են Հայաստանի և հարևան երկրների արժույթները, մյուսները կարելի է գտնել անունով
-- Սկզբնական կարգավորումը կարելի է կրկին անցնել կարգավորումներից
+- Սկզբում առաջարկվում են Հայաստանի և հարևան երկրների արժույթները, մյուսները կարելի է գտնել ըստ անվանման
+- Սկզբնական կարգավորումը կարելի է կրկնել կարգավորումներից
 - Այժմ անհրաժեշտ է Android 8 կամ ավելի նոր տարբերակ
 
 ### Français
-- Configuration initiale sur un nouveau téléphone : couleur, devises dans votre ordre et widget
-- Les devises de l’Arménie et des pays voisins sont proposées en premier, les autres se trouvent par leur nom
+- Configuration initiale sur un nouveau téléphone : couleur, devises dans l’ordre de votre choix et widget
+- Les devises de l’Arménie et des pays voisins sont proposées en premier, les autres se recherchent par nom
 - La configuration peut être refaite depuis les paramètres
-- Android 8 ou plus récent est désormais nécessaire
+- Android 8 ou version ultérieure est désormais requis
 
 ## 2.5.1 — 2026-12-24
 

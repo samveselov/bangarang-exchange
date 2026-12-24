@@ -31,6 +31,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Курсы и настройки для виджета и быстрого окна (им localStorage страницы недоступен).
@@ -157,7 +159,8 @@ final class Rates {
 
     /** Основной язык телефона, например "ru". Языки, которых в приложении нет, превращаются в английский. */
     static String deviceLang() {
-        return Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();
+        String lang = Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();
+        return lang.equals("hyw") ? "hy" : lang; // западноармянский
     }
 
     private static Locale locale(String lang) {
@@ -200,6 +203,11 @@ final class Rates {
         }
         prefs(c).edit().putBoolean("failed", true).apply();
         return false;
+    }
+
+    /** Время из будущего (часы телефона переводили) не считается, иначе старые курсы казались бы свежими. */
+    private static long past(long time) {
+        return time <= System.currentTimeMillis() ? time : 0;
     }
 
     /** Пора обновить курсы самим; при выключенном автообновлении — никогда. */
@@ -278,7 +286,7 @@ final class Rates {
         SharedPreferences p = prefs(c);
         JSONObject live = in.optJSONObject("live");
         if (live != null && live.optJSONObject("r") != null
-                && live.optLong("f") > p.getLong("fetched", 0)) {
+                && past(live.optLong("f")) > past(p.getLong("fetched", 0))) {
             saveLive(c, live.optJSONObject("r"), live.optLong("t"), live.optLong("f"));
         }
         SharedPreferences.Editor e = p.edit();
@@ -345,6 +353,42 @@ final class Rates {
         return calculate(english() ? s.replace(",", "") : s.replace(',', '.'));
     }
 
+    private static final String GAP = "\\s\\u00a0\\u202f'’", OP = "[-+−*×/÷]", FREE = "[" + GAP + "¤]*",
+            NUM = "(?:[0-9][0-9" + GAP + ".,]*|[.,][0-9]+)";
+    private static final Pattern NUMBER = Pattern.compile(NUM), SUM = Pattern.compile(
+            OP + "?" + FREE + NUM + "(?:" + FREE + OP + FREE + NUM + ")*(?:" + FREE + OP + "$)?");
+
+    /**
+     * Вставленная сумма: «12,50 €», «$1,200», «1.234,56», арабские цифры. Лишнее убирает, дробь пишет знаком языка
+     * приложения. То же правило на странице: pasted в app.js.
+     */
+    static String pasted(String text, boolean english) {
+        StringBuilder digits = new StringBuilder();
+        for (char ch : text.toCharArray()) {
+            if (ch >= '٠' && ch <= '٩' || ch >= '۰' && ch <= '۹') digits.append((char) ('0' + (ch & 15)));
+            else digits.append(ch == '٫' ? '.' : ch == '٬' ? '\'' : ch);
+        }
+        String s = digits.toString().replaceAll("\\p{L}+\\.?|\\p{Sc}", "¤");
+        Matcher sum = SUM.matcher(s);
+        if (!sum.find()) return "";
+        boolean front = s.matches("(?s)[^0-9.,]*¤.*");
+        Matcher m = NUMBER.matcher(sum.group().replace("¤", ""));
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            String n = m.group().replaceAll("[" + GAP + "]", "");
+            int i = Math.max(n.lastIndexOf(','), n.lastIndexOf('.'));
+            if (i >= 0) {
+                String a = n.substring(0, i), b = n.substring(i + 1);
+                // Знак повторяется — это тысячи. Одна запятая и ровно три цифры («1,500») — тысячи в английском и после знака валюты
+                boolean thousands = a.indexOf(n.charAt(i)) >= 0 || n.charAt(i) == ',' && (english || front)
+                        && a.matches("[1-9][0-9]{0,2}") && b.length() == 3;
+                n = a.replaceAll("[.,]", "") + (thousands ? "" : english ? "." : ",") + b;
+            }
+            m.appendReplacement(out, n);
+        }
+        return m.appendTail(out).toString().replaceAll("[" + GAP + "]", "");
+    }
+
     /** Число из {@link #format} без разделителей тысяч, чтобы его можно было вставить куда угодно. */
     String plain(String formatted) {
         String s = formatted.replaceAll("[\\s\\u00a0\\u202f]", "");
@@ -387,7 +431,9 @@ final class Rates {
     }
 
     private String when() {
-        String pattern = english() ? "MMM d, h:mm a" : "d MMM, HH:mm";
+        // У давнего курса вместо времени год, чтобы он не казался сегодняшним
+        boolean old = System.currentTimeMillis() - time > 60L * 24 * 3600 * 1000;
+        String pattern = english() ? (old ? "MMM d, yyyy" : "MMM d, h:mm a") : (old ? "d MMM yyyy" : "d MMM, HH:mm");
         return new SimpleDateFormat(pattern, locale).format(new Date(time));
     }
 

@@ -16,11 +16,13 @@
     <string name="refresh">Թարմացնել փոխարժեքները</string>
     <string name="amount">Գումար</string>
     <string name="open_app">Բացել հավելվածը</string>
+    <string name="share_failed">Չհաջողվեց պատրաստել ֆայլը։ Հնարավոր է՝ հեռախոսում տեղ չկա</string>
+    <string name="copy">Պատճենել</string>
     <string name="copied">Պատճենվեց՝ %s</string>
     <string name="widget_pair">2 արժույթ</string>
     <string name="widget_pair_about">Երկու արժույթ, փոխարժեքը՝ երկու ուղղությամբ</string>
-    <string name="widget_all">Բոլոր արժույթները</string>
-    <string name="widget_all_about">Հավելվածի գլխավոր էկրանի արժույթները մեկ շարքով, մինչև 5 հատ</string>
+    <string name="widget_all">Մինչև 5 արժույթ</string>
+    <string name="widget_all_about">Հավելվածի «Իմ արժույթները» ցանկի առաջինները՝ մեկ շարքով</string>
     <string name="widget_column">4 արժույթ՝ սյունակով</string>
     <string name="widget_column_about">Չորս արժույթ՝ մեկը մյուսի տակ</string>
     <string name="widget_small">Մեկ փոխարժեք</string>

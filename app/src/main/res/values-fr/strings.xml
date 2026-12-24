@@ -17,11 +17,13 @@
     <string name="amount">Montant</string>
     <string name="open_app">Ouvrir l’application</string>
     <!-- \u202F: узкий неразрывный пробел перед двоеточием -->
+    <string name="share_failed">Impossible de préparer le fichier. La mémoire du téléphone est peut-être pleine</string>
+    <string name="copy">Copier</string>
     <string name="copied">Copié\u202F: %s</string>
     <string name="widget_pair">2 devises</string>
     <string name="widget_pair_about">Deux devises, le taux dans les deux sens</string>
-    <string name="widget_all">Toutes les devises</string>
-    <string name="widget_all_about">Les devises de l’écran principal de l’application sur une ligne, jusqu’à 5</string>
+    <string name="widget_all">Jusqu’à 5 devises</string>
+    <string name="widget_all_about">Les premières de « Mes devises » dans l’application, sur une ligne</string>
     <string name="widget_column">4 devises en colonne</string>
     <string name="widget_column_about">Quatre devises l’une sous l’autre</string>
     <string name="widget_small">Un seul taux</string>

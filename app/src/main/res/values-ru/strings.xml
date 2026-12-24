@@ -16,11 +16,13 @@
     <string name="refresh">Обновить курсы</string>
     <string name="amount">Сумма</string>
     <string name="open_app">Открыть приложение</string>
+    <string name="share_failed">Не удалось подготовить файл. Возможно, в телефоне нет места</string>
+    <string name="copy">Скопировать</string>
     <string name="copied">Скопировано: %s</string>
     <string name="widget_pair">2 валюты</string>
     <string name="widget_pair_about">Две валюты, курс в обе стороны</string>
-    <string name="widget_all">Все валюты</string>
-    <string name="widget_all_about">Валюты с главного экрана приложения в ряд, до 5</string>
+    <string name="widget_all">До 5 валют</string>
+    <string name="widget_all_about">Первые из «Моих валют» в приложении, в ряд</string>
     <string name="widget_column">4 валюты столбиком</string>
     <string name="widget_column_about">Четыре валюты друг под другом</string>
     <string name="widget_small">Один курс</string>

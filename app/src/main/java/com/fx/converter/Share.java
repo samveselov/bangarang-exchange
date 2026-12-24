@@ -4,7 +4,10 @@ import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -36,6 +39,8 @@ final class Share {
             for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
         } catch (IOException e) {
             Log.w("Share", "APK не скопирован", e);
+            new Handler(Looper.getMainLooper()).post(() ->
+                    Toast.makeText(c, Rates.load(c).text(R.string.share_failed), Toast.LENGTH_LONG).show());
             return;
         }
         Uri uri = Uri.parse("content://" + c.getPackageName() + ".share/apk/" + name);

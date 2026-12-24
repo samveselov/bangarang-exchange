@@ -60,6 +60,8 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        // Двумя пальцами страница растягивалась до пустого экрана. Крупный шрифт телефона она учитывает и так
+        settings.setSupportZoom(false);
 
         web.addJavascriptInterface(new PageBridge(this, () -> runOnUiThread(this::applyTheme)), "FxNative");
 
@@ -92,9 +94,14 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         });
 
         setContentView(web);
-        String screen = savedInstanceState == null ? getIntent().getStringExtra(EXTRA_SCREEN) : null;
+        // Из «Недавних» система повторяет старый запуск с настройками виджета, а нужен главный экран
+        boolean again = savedInstanceState != null
+                || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        String screen = again ? null : getIntent().getStringExtra(EXTRA_SCREEN);
         web.loadUrl(screen == null ? START_URL : START_URL + "#" + screen);
         Updater.attach(this);
+        Context app = getApplicationContext();
+        web.postDelayed(() -> new Thread(() -> RatesWidget.revive(app)).start(), 3000);
     }
 
     @Override

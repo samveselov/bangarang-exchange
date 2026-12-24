@@ -82,6 +82,13 @@ public class RatesWidget extends AppWidgetProvider {
         else RatesWorker.cancel(c);
     }
 
+    /** «Остановить» в настройках телефона снимает задания, а вернуть их может только запуск WorkManager. */
+    static void revive(Context c) {
+        if (ids(c, AppWidgetManager.getInstance(c)).isEmpty()) return;
+        schedule(c, Rates.load(c).auto);
+        CatWorker.schedule(c);
+    }
+
     private static List<Integer> ids(Context c, AppWidgetManager m) {
         List<Integer> out = new ArrayList<>();
         for (Class<?> type : TYPES) {
@@ -126,10 +133,17 @@ public class RatesWidget extends AppWidgetProvider {
 
     private void refresh(Context c) {
         PendingResult pending = goAsync();
+        Thread load = new Thread(() -> {
+            Rates.fetch(c);
+            updateAll(c);
+        });
+        load.start();
         new Thread(() -> {
             try {
-                Rates.fetch(c);
-                updateAll(c);
+                load.join(8000); // Android даёт виджету 10 секунд; при Wi-Fi без интернета загрузка дольше
+                if (load.isAlive()) updateAll(c);
+            } catch (InterruptedException ignored) {
+                // Процесс закрывают
             } finally {
                 pending.finish();
             }
