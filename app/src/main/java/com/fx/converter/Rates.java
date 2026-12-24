@@ -44,6 +44,9 @@ final class Rates {
     /** Курсы на сервере меняются раз в сутки, чаще раза в час спрашивать незачем. */
     private static final long FRESH_MS = 60 * 60_000L;
 
+    /** Курсы весят 3 КБ; ответ больше мегабайта не дочитываем. */
+    private static final int MAX_TEXT = 1 << 20;
+
     private static final int DEFAULT_COLOR = 0xFF1D2BD8;
     private static final List<String> DEFAULT_SHOWN = Arrays.asList("AMD", "RUB", "USD", "EUR");
 
@@ -145,11 +148,14 @@ final class Rates {
         }
     }
 
+    /** Коды приходят из сети и попадают в разметку страницы: ничего, кроме трёх латинских букв. */
+    private static final Pattern CODE = Pattern.compile("[A-Z]{3}");
+
     private static void putRates(Map<String, Double> out, JSONObject rates) {
         for (Iterator<String> i = rates.keys(); i.hasNext(); ) {
             String code = i.next();
             double v = rates.optDouble(code);
-            if (v > 0) out.put(code, v);
+            if (v > 0 && !Double.isInfinite(v) && CODE.matcher(code).matches()) out.put(code, v);
         }
     }
 
@@ -248,7 +254,10 @@ final class Rates {
     private static String readText(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
-        for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+        for (int n; (n = in.read(buf)) > 0; ) {
+            out.write(buf, 0, n);
+            if (out.size() > MAX_TEXT) throw new IOException("too long");
+        }
         return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 

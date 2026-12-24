@@ -85,8 +85,9 @@ final class Updater {
         Context app = c.getApplicationContext();
         MAIN.post(() -> {
             if (running) return;
-            if (!allowed(url)) {
-                Log.w(TAG, "url not allowed: " + url);
+            String hash = sha256 == null ? "" : sha256.trim();
+            if (!allowed(url) || !hash.matches("[0-9a-fA-F]{64}")) { // без контрольной суммы не ставим
+                Log.w(TAG, "not allowed: " + url + " " + hash);
                 report("error", 0);
                 return;
             }
@@ -94,7 +95,7 @@ final class Updater {
             current = 0;
             confirm = null;
             report("progress", 0);
-            new Thread(() -> run(app, url, sha256 == null ? "" : sha256.trim()), "updater").start();
+            new Thread(() -> run(app, url, hash), "updater").start();
         });
     }
 
@@ -145,7 +146,7 @@ final class Updater {
 
             try (PackageInstaller.Session session = installer.openSession(id)) {
                 String hash = copy(http, session, total);
-                if (!sha256.isEmpty() && !hash.equalsIgnoreCase(sha256)) {
+                if (!hash.equalsIgnoreCase(sha256)) {
                     throw new IOException("sha256 mismatch: " + hash);
                 }
                 session.commit(statusIntent(app, id).getIntentSender());

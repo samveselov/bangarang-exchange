@@ -1,3 +1,21 @@
+## 2.7.2 — 2026-12-24
+
+### English
+- The lines at the bottom of the main screen are close together again
+- Stricter checks of downloaded rates and updates
+
+### Русский
+- Строки внизу главного экрана снова стоят плотно
+- Курсы и обновления из интернета проверяются строже
+
+### Հայերեն
+- Գլխավոր էկրանի ներքևի տողերը կրկին իրար մոտ են
+- Ներբեռնված փոխարժեքներն ու թարմացումներն ավելի խիստ են ստուգվում
+
+### Français
+- Les lignes en bas de l’écran principal sont de nouveau rapprochées
+- Les taux et les mises à jour téléchargés sont vérifiés plus strictement
+
 ## 2.7.1 — 2026-12-24
 
 ### English

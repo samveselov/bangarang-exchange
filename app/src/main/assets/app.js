@@ -46,7 +46,9 @@ let state='ok',R={};
 const symOf=c=>CUR[c]?CUR[c][1]:c;
 const tag=c=>symOf(c)===c?'':symOf(c);
 const nameOf=c=>CUR[c]?CUR[c][NAME_COL[lang]]:c;
-function pick(){R={...(live&&live.r?live.r:BACKUP),...manual}}
+// Коды валют попадают в разметку, а приходят из сети: берём только три латинские буквы с обычным числом. То же в Rates.putRates
+const clean=r=>Object.fromEntries(Object.entries(r||{}).filter(([c,v])=>/^[A-Z]{3}$/.test(c)&&typeof v==='number'&&v>0&&v<Infinity));
+function pick(){R={...(live&&live.r?clean(live.r):BACKUP),...clean(manual)}}
 const shown=()=>{const s=sel.filter(c=>R[c]>0);return s.length>1?s:DEFAULT};
 pick();
 let act=shown().includes(S.a)?S.a:shown()[0];
@@ -153,15 +155,26 @@ function draw(keep){
 }
 const typing=()=>document.activeElement===$('i-'+act);
 
+// Курсы весят 3 КБ, ответ больше мегабайта не дочитываем
+async function body(r){
+ const from=r.body.getReader(),text=new TextDecoder();
+ for(let s='',n=0;;){
+  const {done,value}=await from.read();
+  if(done)return JSON.parse(s+text.decode());
+  if((n+=value.length)>1<<20){from.cancel();throw 0}
+  s+=text.decode(value,{stream:true});
+ }
+}
+
 let busy=false;
 async function refresh(){
  if(busy||manual)return;
  busy=true;state='loading';$('rf').classList.add('spin');status();
  try{
   const r=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  const j=await r.json();
-  if(j.result!=='success'||!(j.rates.USD>0&&j.rates.EUR>0))throw 0;
-  live={r:Object.fromEntries(Object.entries(j.rates).filter(([,v])=>v>0)),t:(j.time_last_update_unix||Date.now()/1000)*1000,f:Date.now()};
+  const j=await body(r),rates=clean(j.rates);
+  if(j.result!=='success'||!rates.USD||!rates.EUR)throw 0;
+  live={r:rates,t:(j.time_last_update_unix||Date.now()/1000)*1000,f:Date.now()};
   ls.set('fx-live',live);state='ok';
  }catch(e){state='fail'}
  busy=false;$('rf').classList.remove('spin');

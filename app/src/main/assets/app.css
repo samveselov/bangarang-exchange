@@ -64,8 +64,10 @@ small{font-size:13px;color:var(--mute);line-height:1.25}
 #quick [aria-pressed=true]{background:var(--soft);border-color:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--acc);font-weight:600}
 #quick #clr{flex:0 0 44px;margin-left:8px;padding:0;background:transparent;color:var(--mute);display:grid;place-items:center}
 footer{padding-top:28px;padding-bottom:24px;font-size:12px;color:var(--mute);text-align:center}
-footer a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;text-decoration:none}
-#made{display:flex;justify-content:center;align-items:end;gap:4px;height:26px}
+footer p{line-height:2.34}
+footer a{display:inline-block;padding:0 12px;text-decoration:none}
+#made{display:flex;justify-content:center;align-items:end;gap:4px}
+#made .mini{margin-bottom:4px}
 .heart{color:#e0315b}
 .mini{width:32px;height:24px;background-size:192px 120px;background-position:0 -48px;animation-name:framesmini;animation-duration:2.6s}
 @keyframes framesmini{from{background-position-x:0}to{background-position-x:-192px}}

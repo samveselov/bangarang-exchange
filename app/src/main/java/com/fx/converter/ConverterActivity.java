@@ -31,6 +31,8 @@ import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+
 /** Главный экран. Запускается через значки из {@link AppIcon}. */
 public class ConverterActivity extends Activity implements Updater.Screen {
 
@@ -68,15 +70,18 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // Отправку формы shouldOverrideUrlLoading не видит. Чужой странице мост не нужен: 204 оставляет на своей
+                if (request.isForMainFrame() && !own(request.getUrl())) {
+                    return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", null,
+                            new ByteArrayInputStream(new byte[0]));
+                }
                 return assets.shouldInterceptRequest(request.getUrl());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                if (WebViewAssetLoader.DEFAULT_DOMAIN.equals(url.getHost())) {
-                    return false;
-                }
+                if (own(url)) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, url));
                 } catch (ActivityNotFoundException ignored) {
@@ -102,6 +107,11 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         Updater.attach(this);
         Context app = getApplicationContext();
         web.postDelayed(() -> new Thread(() -> RatesWidget.revive(app)).start(), 3000);
+    }
+
+    /** Страница самого приложения, а не из сети. */
+    private static boolean own(Uri url) {
+        return url.toString().startsWith("https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/");
     }
 
     @Override
