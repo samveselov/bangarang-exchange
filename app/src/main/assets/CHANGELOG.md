@@ -1,3 +1,21 @@
+## 2.7.1 — 2026-12-24
+
+### English
+- Same app as 2.7. The number is new so that early test versions get the update too
+- New since 2.6.1: clearer buttons, all four widgets in the setup, your own rates against your first currency, and a secret from the cat
+
+### Русский
+- То же приложение, что и 2.7. Номер новый, чтобы обновились и ранние тестовые версии
+- Новое после 2.6.1: понятные кнопки, все четыре виджета в начальной настройке, свои курсы к первой валюте списка и секрет от котика
+
+### Հայերեն
+- Նույն հավելվածն է, ինչ 2.7-ը։ Համարը նոր է, որպեսզի թարմացվեն նաև վաղ փորձնական տարբերակները
+- Նորը 2.6.1-ից հետո՝ ավելի հասկանալի կոճակներ, չորս վիջեթները սկզբնական կարգավորման մեջ, ձեր փոխարժեքները ցանկի առաջին արժույթի նկատմամբ և կատվի գաղտնիքը
+
+### Français
+- La même application que la 2.7. Le numéro change pour que les premières versions de test se mettent aussi à jour
+- Nouveau depuis la 2.6.1 : boutons plus clairs, les quatre widgets dans la configuration initiale, vos propres taux par rapport à votre première devise, et un secret du chat
+
 ## 2.7 — 2026-12-24
 
 ### English
