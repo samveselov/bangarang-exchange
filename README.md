@@ -11,12 +11,16 @@
 <h3 align="center">
   <a href="https://github.com/samveselov/bangarang-exchange/releases/latest/download/bangarang-exchange.apk">⬇ Download the APK</a>
   &nbsp;·&nbsp;
+  <a href="https://samveselov.github.io/bangarang-exchange/">Open in a browser</a>
+  &nbsp;·&nbsp;
   <a href="#русский">Русский</a>
 </h3>
 
 A small currency converter for Android with home screen widgets and a cat. Enter an amount in one currency and see it in all the others at once. At an exchange booth, type in the rates from the board and see how much you would lose compared with the market. No account, no ads, no analytics.
 
 To install it, download the APK on your phone, open the file and tap Install. [Step by step](#install)
+
+No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) opens in any modern browser and works offline after the first visit. It has no widgets.
 
 <p align="center">
   <img src="docs/screenshots/main.png" width="31%" alt="Main screen: one amount in several currencies at once">
@@ -128,6 +132,8 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 Небольшой конвертер валют для Android с виджетами и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. У обменника впишите курсы с табло и увидите, сколько потеряете по сравнению с рыночным курсом. Без аккаунтов, рекламы и аналитики.
 
 Чтобы установить, скачайте APK на телефон, откройте файл и нажмите «Установить». [По шагам](#установка)
+
+Нет Android? [Веб-версия](https://samveselov.github.io/bangarang-exchange/) открывается в любом современном браузере и после первого раза работает без интернета. Виджетов в ней нет.
 
 ### Возможности
 
