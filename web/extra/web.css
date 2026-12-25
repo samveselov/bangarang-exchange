@@ -36,3 +36,12 @@ dialog{margin-bottom:var(--kb)}
 #tip a{display:inline-block;padding:11px 0}
 .weblink{margin:10px 0 0;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
 .note:empty{display:none}
+
+/* Вышла новая версия: полоса вверху, всё остальное сдвигается под неё и ничего не закрыто. Лежит выше экранов и начальной настройки */
+#fresh{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:env(safe-area-inset-top,0px);background:var(--ink);color:var(--bg);font-size:15px;line-height:1.35}
+#fresh .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px;padding-bottom:6px}
+#fresh p{margin:0;min-width:0}
+#fresh button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--c);color:var(--on);font:inherit;font-weight:600}
+:root[data-new]{--sat:0px;scroll-padding-top:var(--up,0px)}
+:root[data-new] body{padding-top:var(--up,0px)}
+:root[data-new] :is(.screen,#setup){top:var(--up,0px)}

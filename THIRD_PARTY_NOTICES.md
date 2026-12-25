@@ -1,6 +1,6 @@
 # Third-party notices
 
-bangarang exchange itself is under the [MIT License](LICENSE). It uses the works below, which keep their own licenses.
+bangarang exchange itself is under the [MIT License](LICENSE). It uses the works below, which keep their own licenses. The [web version](https://samveselov.github.io/bangarang-exchange/) has the same pictures, currency names and rates, but none of the libraries.
 
 ## Libraries in the app
 
@@ -42,6 +42,7 @@ AndroidX WebKit contains the `org.chromium.support_lib_boundary` interfaces from
 
 - The cat in the app and in its icon is based on [Cat sprites](https://opengameart.org/content/cat-sprites) by Shepardskin from OpenGameArt, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sprites were modified for this app.
 - The Armenia and Quebec versions of the icon were drawn for this app. The Quebec one is a pattern of our own pixel lilies on blue; it is not an official emblem and does not mean any connection with the Government of Quebec or its approval.
+- All other pictures and icons were drawn for this app.
 
 ## Currency names and symbols
 
@@ -49,8 +50,8 @@ The names in four languages and the symbols in `app/src/main/assets/currencies.j
 
 ## Exchange rates
 
-- [Rates By Exchange Rate API](https://www.exchangerate-api.com). The app uses the [open access endpoint](https://www.exchangerate-api.com/docs/free): attribution is required, caching is allowed, redistributing the data is not. The service has its own [terms](https://www.exchangerate-api.com/terms). The rates are downloaded by each phone and are not part of this repository.
-- Second source and the rate chart: [Frankfurter](https://frankfurter.dev), a daily blend of rates from central banks and other official sources. It is free to use, and a credit is welcome but not required. The rates are downloaded by each phone and are not part of this repository.
+- [Rates By Exchange Rate API](https://www.exchangerate-api.com). The app uses the [open access endpoint](https://www.exchangerate-api.com/docs/free): attribution is required, caching is allowed, redistributing the data is not. The service has its own [terms](https://www.exchangerate-api.com/terms). The rates are downloaded by each phone or browser and are not part of this repository.
+- Second source and the rate chart: [Frankfurter](https://frankfurter.dev), a daily blend of rates from central banks and other official sources. It is free to use, and a credit is welcome but not required. The rates are downloaded by each phone or browser and are not part of this repository.
 - Optional add-ons: [bangarang-banks](https://github.com/samveselov/bangarang-banks), rates collected from the banks' own websites. The rates belong to the banks that publish them, and the code of that repository is under the MIT License. The app downloads the list when you open the Add-ons screen, or Bank rates before you have added the add-on, and the rates only after you add it. They are not part of this repository.
 - The backup rates in `app/src/main/assets/currencies.json` come from [exchange-api](https://github.com/fawazahmed0/exchange-api) by fawazahmed0, CC0 1.0.
 

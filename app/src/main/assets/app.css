@@ -121,7 +121,7 @@ h3{font-size:14px;font-weight:600;color:var(--mute);margin:22px 4px 8px}
 input.tg{appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--L,#757a87) var(--D,#757a9a);position:relative;margin:0;transition:background .15s}
 input.tg::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
 input.tg:checked{background:var(--acc)}
-input.tg:checked::before{transform:translateX(20px)}
+input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var(--D,#14141f)}
 .note{font-size:14px;color:var(--mute);margin:10px 4px}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin-top:10px;border-radius:14px;background:var(--card)}
 .seg button{flex:1 1 0;min-width:min-content;min-height:44px;border:0;border-radius:11px;background:transparent;padding:4px 6px;line-height:1.2;font-size:15px}
@@ -290,7 +290,8 @@ input.tg:checked::before{transform:translateX(20px)}
 .plug .duo2{padding:2px 14px 14px}
 .duo2{display:flex;flex-wrap:wrap;gap:8px}
 .duo2 .wide{flex:1 1 0;min-width:min-content;margin:0;padding:0 8px}
-.duo2 a{display:grid;place-items:center;text-align:center;text-decoration:none}
+.duo2 a{display:grid;place-content:center;text-align:center;text-decoration:none;line-height:1.25}
+.site small{font-weight:400}
 /* Над списком один ряд: сумма с валютой и вид курса. Не помещаются, встают в два */
 .sumr{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .fld{flex:999 1 20ch;display:flex;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}

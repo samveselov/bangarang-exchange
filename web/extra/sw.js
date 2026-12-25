@@ -11,13 +11,20 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await self.skipWaiting();
  }catch(x){await caches.delete(CACHE);throw x}
 })()));
+// Новая версия готова: говорим об этом всем открытым страницам, они покажут кнопку «Обновить»
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true}))c.postMessage({fresh:V});
+})()));
 self.addEventListener('message',e=>{
- // 'go' присылали страницы до 26.12.2026. Своё имя версии присылает открывшаяся страница: если она одна, прежние копии больше не нужны
- if(e.data==='go')self.skipWaiting();
- if(e.data===V)e.waitUntil((async()=>{
+ // 'go' присылали страницы до 26.12.2026. Своё имя версии присылает открытая страница. Если она одна и новая, прежние копии больше не нужны.
+ // Если прежняя, отвечаем, что вышла новая: первое сообщение она могла пропустить, пока спала. {only}: страница пришла не из копии, ей не отвечаем
+ const d=e.data,v=d&&d.only||d;
+ if(d==='go')self.skipWaiting();
+ if(v===V)e.waitUntil((async()=>{
   if((await self.clients.matchAll({type:'window',includeUncontrolled:true})).length>1)return;
   for(const k of await caches.keys())if(k.startsWith('fx-')&&k!==CACHE)await caches.delete(k);
  })());
+ else if(typeof d==='string'&&/^v-[0-9a-f]{10}$/.test(d)&&e.source)e.source.postMessage({fresh:V});
 });
 // Курсы идут мимо: их берёт и хранит сама страница
 self.addEventListener('fetch',e=>{

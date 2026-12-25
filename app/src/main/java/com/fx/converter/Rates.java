@@ -463,6 +463,7 @@ final class Rates {
      * приложения. То же правило на странице: pasted в app.js.
      */
     static String pasted(String text, boolean english) {
+        if (text.length() > 200) text = text.substring(0, 200); // длиннее сумм не бывает
         StringBuilder digits = new StringBuilder();
         for (char ch : text.toCharArray()) {
             if (ch >= '٠' && ch <= '٩' || ch >= '۰' && ch <= '۹') digits.append((char) ('0' + (ch & 15)));
