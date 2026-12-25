@@ -1,21 +1,25 @@
 ## 2.8.8 — 2026-12-26
 
 ### English
+- The default color is now Mojito, the same as the app icon. If you already have the app, your color stays
 - Setup has a new step with an example of the bank list. It comes right before the chart
 - Bank rates: the Chart button at the top opens the chart of all banks for the same currency
 - The Canadian dollar is now in the bank list too. A currency appears there once at least two banks have it
 
 ### Русский
+- Цвет по умолчанию теперь «Мохито», как у значка. Если приложение уже стоит, ваш цвет не изменится
 - В начальной настройке новый шаг: пример списка банков, он стоит перед графиком
 - Курсы банков: кнопка «График» вверху открывает график всех банков по той же валюте
 - Канадский доллар появился и в списке банков. Валюта попадает туда, когда она есть хотя бы у двух банков
 
 ### Հայերեն
+- Լռելյայն գույնը հիմա «Մոխիտո» է, ինչպես պատկերակինը։ Եթե հավելվածն արդեն տեղադրված է, ձեր գույնը չի փոխվի
 - Սկզբնական կարգավորման մեջ նոր քայլ կա՝ բանկերի ցանկի օրինակով, այն գրաֆիկից առաջ է
 - Բանկերի փոխարժեքները. վերևի «Գրաֆիկ» կոճակը բացում է բոլոր բանկերի գրաֆիկը նույն արժույթով
 - Կանադական դոլարը հիմա նաև բանկերի ցանկում է։ Արժույթը հայտնվում է այնտեղ, երբ այն ունի առնվազն երկու բանկ
 
 ### Français
+- La couleur par défaut est maintenant Mojito, comme l’icône. Si l’application est déjà installée, votre couleur ne change pas
 - La configuration initiale a une nouvelle étape : un exemple de la liste des banques, juste avant la courbe
 - Taux des banques : le bouton « Courbe » en haut ouvre la courbe de toutes les banques pour la même devise
 - Le dollar canadien est maintenant aussi dans la liste des banques. Une devise y apparaît dès qu’au moins deux banques la proposent

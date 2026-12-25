@@ -54,7 +54,9 @@ final class Rates {
     /** Курсы весят 3 КБ; ответ больше мегабайта не дочитываем. */
     private static final int MAX_TEXT = 1 << 20;
 
-    private static final int DEFAULT_COLOR = 0xFF1D2BD8;
+    /** Пока страница не прислала своё, цвет «Мохито», как в app.js. */
+    private static final int DEFAULT_COLOR = 0xFFB6F000;
+    private static final int DEFAULT_COLOR2 = 0xFF4FD68A;
     private static final List<String> DEFAULT_SHOWN = Arrays.asList("AMD", "RUB", "USD", "EUR");
 
     /** Из currencies.json, читается один раз: знаки, запасные курсы и дата, на которую они взяты. */
@@ -136,9 +138,9 @@ final class Rates {
         Integer main = color(page.optString("color"));
         color = main != null ? main : DEFAULT_COLOR;
         Integer readable = color(page.optString("accent"));
-        accent = readable != null ? readable : color;
-        darkText = page.optBoolean("ink");
-        color2 = page.isNull("color2") ? null : color(page.optString("color2"));
+        accent = readable != null ? readable : main != null ? color : c.getColor(R.color.accent);
+        darkText = page.optBoolean("ink", main == null);
+        color2 = main == null ? (Integer) DEFAULT_COLOR2 : page.isNull("color2") ? null : color(page.optString("color2"));
         vertical = "down".equals(page.optString("dir"));
     }
 

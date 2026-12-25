@@ -186,8 +186,7 @@ function tip(){
  p.innerHTML=`<p>${k==='android'?`<a href="${APK}">${esc(T().android)}</a>`:esc(T().tip).replace(/\{(\w+)\}/g,(_,w)=>words[w])}</p><button type="button" aria-label="${esc(A.L.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 }
 
-// ---------- цвет, пока человек не выбрал свой: «Мохито», как у значка. До запуска тот же цвет даёт web.css
-const theme=()=>({c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]});
+// ---------- цвет по умолчанию, «Мохито», стоит в app.js, до запуска его даёт web.css
 // Первая сборка сайта (25.12.2026) сама записывала синий всем, кто её открыл. Один раз его убираем
 if(!ls.get('fx-color')){
  const f=ls.get('fx'),t=f&&f.theme;
@@ -220,7 +219,7 @@ async function offline(){
 /** Ушёл меньше часа назад, а страницу за это время выгрузила система: app.js откроет прежнее место. В приложении об этом знает Java */
 const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
-window.FxWeb={calc,share,again,theme,start(app){
+window.FxWeb={calc,share,again,start(app){
  A=app;retext();keyboard();backs();paint();
  new MutationObserver(()=>{paint();tip()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась

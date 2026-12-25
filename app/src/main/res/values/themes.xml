@@ -3,10 +3,10 @@
     <style name="Platform.Fx" parent="android:Theme.Material.Light.NoActionBar" />
 
     <style name="Base.Fx" parent="Platform.Fx">
-        <item name="android:colorAccent">@color/brand</item>
+        <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/page_bg</item>
         <item name="android:statusBarColor">@color/brand</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.Fx" parent="Base.Fx" />
@@ -23,7 +23,7 @@
     </style>
 
     <style name="WidgetText">
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/on_light</item>
         <item name="android:maxLines">1</item>
         <!-- Знак ֏ берётся из другого шрифта; без этого строка с ним становится выше -->
         <item name="android:fallbackLineSpacing" tools:targetApi="28">false</item>

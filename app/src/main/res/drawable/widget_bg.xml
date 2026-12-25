@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/brand" />
+    <!-- Переход виден только на образце в списке виджетов: на самом виджете цвет ставит setColorFilter -->
+    <gradient
+        android:angle="0"
+        android:endColor="@color/brand_end"
+        android:startColor="@color/brand" />
     <corners android:radius="@dimen/widget_radius" />
 </shape>
