@@ -88,7 +88,7 @@ def main(assets, out, extra, live):
     page = page.replace('<script src="old.js"></script>\n', '')  # в приложении он просит обновить Android System WebView
     about = 'Currency converter that also works offline, with a pixel cat'
     page = one(page, '<link rel="stylesheet" href="app.css">\n', f'''<meta name="description" content="{about}">
-<meta name="theme-color" content="#1d2bd8">
+<meta name="theme-color" content="#83e345">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="bangarang">

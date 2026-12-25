@@ -1,4 +1,5 @@
 /* Веб-версия: дополняет app.css и подключается после него. В приложение для Android не попадает */
+:root{--c:#b6f000;--c2:#4fd68a;--on:#0d0c0b;--dot:#d3122e} /* «Мохито», пока app.js не поставит цвет человека */
 :root{--kb:0px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)} /* --kb: сколько снизу закрыла клавиатура, ставит web.js */
 :root[data-kb]{--sab:0px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}

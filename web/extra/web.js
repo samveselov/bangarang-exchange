@@ -146,7 +146,7 @@ function keyboard(){
 // ---------- «Назад» браузера закрывает то, что открыто, а не страницу
 // Сколько открыто слоёв, столько и записей в истории. Записи добавляются сразу за нажатием: созданные без него Safari и Chrome при «Назад» пропускают
 let have=(history.state&&history.state.fx)|0,going=false;
-const depth=()=>{const su=A.su;return($('dlg').open?1:0)+A.stack.length+(su?[0,1,2,3,3,4,5][su.n]+(su.find?1:0)+(su.first?0:1):0)};
+const depth=()=>{const su=A.su;return($('dlg').open?1:0)+A.stack.length+(su?[0,1,2,3,3,4,5,6][su.n]+(su.find?1:0)+(su.first?0:1):0)};
 function sync(){
  if(going)return;
  const want=depth(),touched=navigator.userActivation;
@@ -186,6 +186,15 @@ function tip(){
  p.innerHTML=`<p>${k==='android'?`<a href="${APK}">${esc(T().android)}</a>`:esc(T().tip).replace(/\{(\w+)\}/g,(_,w)=>words[w])}</p><button type="button" aria-label="${esc(A.L.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 }
 
+// ---------- цвет, пока человек не выбрал свой: «Мохито», как у значка. До запуска тот же цвет даёт web.css
+const theme=()=>({c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]});
+// Первая сборка сайта (25.12.2026) сама записывала синий всем, кто её открыл. Один раз его убираем
+if(!ls.get('fx-color')){
+ const f=ls.get('fx'),t=f&&f.theme;
+ if(t&&t.c1==='#1d2bd8'&&!t.c2){delete f.theme;ls.set('fx',f)}
+ ls.set('fx-color',1);
+}
+
 // ---------- цвет полосы под часами: её красит сам телефон, сплошным цветом, поэтому у перехода берём середину
 const mid=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
 function paint(){
@@ -211,7 +220,7 @@ async function offline(){
 /** Ушёл меньше часа назад, а страницу за это время выгрузила система: app.js откроет прежнее место. В приложении об этом знает Java */
 const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
-window.FxWeb={calc,share,again,start(app){
+window.FxWeb={calc,share,again,theme,start(app){
  A=app;retext();keyboard();backs();paint();
  new MutationObserver(()=>{paint();tip()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась

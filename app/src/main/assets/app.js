@@ -815,10 +815,10 @@ const neat=x=>{const n=Math.abs(x);return+x.toFixed(n>=1000?0:n>=1?2:4)||x};
 const usual=c=>c===act&&amt>0?neat(amt):R[c]>0?quickSums(c)[3]:100; // сумма с главного экрана, если валюта та же
 const sumOf=c=>c in sums?sums[c]:usual(c);
 const kindsOf=b=>KINDS.filter(k=>(b?[b]:Object.values(add.b)).some(x=>x.rates[k]));
-/** Валюты вида: рубль, доллар и евро, потом те, что есть хотя бы у трёх банков. Уже выбранная остаётся, даже если банков меньше */
+/** Валюты вида: рубль, доллар и евро, потом те, что есть хотя бы у двух банков, то есть сравнить уже можно. Уже выбранная остаётся, даже если банков меньше */
 function cursOf(kind,b){
  const n={};for(const x of b?[b]:Object.values(add.b))for(const c of Object.keys(x.rates[kind]||{}))n[c]=(n[c]||0)+1;
- return[...MAIN.filter(c=>n[c]),...Object.keys(n).filter(c=>!MAIN.includes(c)&&(b||n[c]>2||c===P.cur)).sort()];
+ return[...MAIN.filter(c=>n[c]),...Object.keys(n).filter(c=>!MAIN.includes(c)&&(b||n[c]>1||c===P.cur)).sort()];
 }
 /** Вид и валюта могли пропасть из данных */
 function aim(){
@@ -884,6 +884,7 @@ function bankTap(b,d){
  else if(b.id==='bankOff'){P.on=null;toMain()}
  else if(b.id==='oUse'){P.on={k:one.k,kind:one.kind};manual=null;pick();save();toMain();if(stale())refresh()}
  else if(b.id==='oSwap'){const g=oneGet();one.side=1-one.side;one.v=g>0?neat(g):NaN;fill('bank')}
+ else if(b.id==='toChart'){P.tab=3;keepP();loadYear();open('chart')}
  else if(b.id==='oHist'){Object.assign(P,{tab:1,one:one.k,kind:one.kind,cur:one.cur});keepP();loadYear();open('chart')}
  else if(d.better){open('banks');Object.assign(P,{kind:'cash',cur:hand.a,side:+d.better});keepP();sums=amount()>0?{[hand.a]:amount()}:{};fill('banks')}
  else if(d.bank){const c=P.cur,v=sumOf(c),x=bankAt(d.bank).rates[P.kind][c],home=add.e.currency;one={k:d.bank,kind:P.kind,cur:c,side:P.side,v:!P.side?v:c in sums||act!==home||!(amt>0)?neat(v*x[1]):usual(home)};open('bank')}
@@ -1250,6 +1251,7 @@ ${menuNote()}
 <p class="note">${esc(L.ad.why)}</p><p class="note">${esc(L.ad.from)}</p>`}},
  // Дополнения ещё нет: экран предлагает его включить и сразу после этого показывает курсы
  banks:{title:()=>add?inLang(add.e.title):L.bn.title,
+  side:()=>add&&add.e.history?`<button type="button" id="toChart" data-k="toChart" aria-label="${esc(L.chart)}">${svg('chart')}<span>${esc(L.ch.go)}</span></button>`:'',
   // Открыли с главного экрана с другой валютой: показываем её же, иначе то, на чём остановились
   open(){
    if(!add){loadMenu();return}
@@ -1301,6 +1303,7 @@ function fill(n){
  const s=SCREENS[n],el=$('s-'+n),k=el.contains(document.activeElement)&&document.activeElement.dataset.k,top=el.scrollTop;
  el.querySelector('h2').textContent=s.title();
  el.querySelector('.bk').setAttribute('aria-label',L.back);
+ if(s.side)el.querySelector('.bs').innerHTML=s.side();
  el.querySelector('.body').innerHTML=s.html();
  if(s.foot)el.querySelector('.foot .wrap').innerHTML=s.foot();
  el.style.setProperty('--bar',el.firstChild.offsetHeight+'px'); // под крупным шрифтом заголовок занимает две строки
@@ -1317,7 +1320,7 @@ function open(n){
  settle();if(rawSum)foldSum();
  const s=SCREENS[n],el=document.createElement('section');
  el.className='screen';el.id='s-'+n;el.style.zIndex=10+stack.length;
- el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2></div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
+ el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2>${s.side?'<span class="bs"></span>':''}</div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
  el.from=document.activeElement;
  if(s.open)s.open();
  $('screens').append(el);stack.push(n);
@@ -1508,12 +1511,12 @@ $('dlg').addEventListener('click',e=>{
  picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
-// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, банки и график, готово
+// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, список банков, график, готово
 const NEAR=['AMD','RUB','USD','EUR','GEL','TRY','IRR','AED','KZT','IQD']; // Армения и соседи
 const DOTS=[...SOLID.slice(0,6).map(c=>[c,null]),...GRAD.slice(0,6),...SOLID.slice(6).map(c=>[c,null]),...GRAD.slice(6)];
 let su=null; // n — шаг, mine — валюты в порядке нажатий, extra — найденные поиском, find — открыт ли поиск, first — первый ли запуск
 const pins=()=>!!(N&&N.canPin&&N.canPin()); // не всякий главный экран умеет добавлять виджет по кнопке
-const suBar=()=>{const p=pins(),all=p?5:4,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
+const suBar=()=>{const p=pins(),all=p?6:5,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
 const suFoot=(why='')=>`<div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide fill" data-k="next" data-su="next"${why?' disabled':''}>${esc(why||L.su.next)}</button></div></div>`;
 const suName=c=>`<span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span>`;
 const suNum=c=>{const i=su.mine.indexOf(c);return`<i class="num">${i<0?'':i+1}</i>`};
@@ -1528,13 +1531,24 @@ function suPet(){
 /** Пункты со значками теми же, что потом на кнопках: [значок, имя, пояснение] */
 const suList=a=>`<ul class="su-list">${a.map(([ic,t,h])=>`<li>${text(t,h,ic)}</li>`).join('')}</ul>`;
 const suEndFoot=(...b)=>`<div class="foot"><div class="wrap">${b.map(([to,t,fill])=>`<button type="button" class="wide${fill?' fill':''}" data-k="${to}" data-su="${to}">${esc(t)}</button>`).join('')}</div></div>`;
-/** Образец табло: первая из выбранных валют к местной, курсы чуть хуже рынка, как в жизни */
+/** Валюты для образцов: первая из выбранных a к местной b, рыночный курс p и круглая сумма v */
+function suPair(){
+ const l=su.mine.length>1?su.mine:shown(),m=market(),b=['AMD','GEL','TRY','AED'].find(c=>l.includes(c))||l[0],a=l.filter(c=>c!==b).sort((x,y)=>m[x]-m[y])[0];
+ return{a,b,p:m[b]/m[a],v:quickSums(a)[2]};
+}
+const near3=x=>+x.toPrecision(3);
+/** Образец табло: курсы чуть хуже рынка, как в жизни */
 function suBoard(){
- const l=su.mine.length>1?su.mine:shown(),m=market(),b=['AMD','GEL','TRY','AED'].find(c=>l.includes(c))||l[0],a=l.filter(c=>c!==b).sort((x,y)=>m[x]-m[y])[0],p=m[b]/m[a];
- const near=x=>+x.toPrecision(3),k=[near(p*.985),near(p*1.02)],v=quickSums(a)[2],lost=near(v*(p-k[0]));
+ const {a,b,p,v}=suPair(),k=[near3(p*.985),near3(p*1.02)],lost=near3(v*(p-k[0]));
  return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="bd"><div class="hd"><b>${esc(tag(b)||b)}</b>${[0,1].map(i=>`<b>${COLS[i]}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>
 <div class="bdl"><span class="sxc"><i>${flag(a)}</i>${a}</span>${k.map(x=>`<span class="sxn">${tab(x)}<small>${percent(x/p-1,1,'exceptZero')}</small></span>`).join('')}</div></div>
 <div class="res"><b>${esc(L.getFor(cash(v,a),cash(v*k[0],b)))}</b><small class="less">${esc(L.lose(cash(lost,b),percent(1-k[0]/p)))}</small></div></div>`;
+}
+/** Образец списка банков: тот же вид, что на экране «Курсы банков», а названия и курсы выдуманы */
+function suBanks(){
+ const {a,b,p,v}=suPair(),num=(x,on)=>`<b${on?' class="on"':''}>${tab(x)}<small>${esc(cash(v*x,b))}</small></b>`;
+ return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="fld"><b>${fmt(v)}</b><b>${a} ${esc(tag(a))}</b></div>
+<div class="card brs"><div class="br bhd"><span class="bn">${esc(L.bn.bank)}</span>${COLS.map((c,i)=>`<b aria-pressed="${!i}">${c}${i?'':'\u00a0↓'}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>${[[.99,1.02],[.98,1.015],[.965,1.03]].map((k,i)=>`<div class="br${i?'':' win'}"><span class="bn">${esc(L.su.ab[i])}</span>${num(near3(p*k[0]),1)}${num(near3(p*k[1]))}</div>`).join('')}</div></div>`;
 }
 // Образец графика: числа выдуманы, поэтому подписан «Пример» и без настоящих названий
 const SX=[['var(--mute)',' chm',[26,22,25,18,20,14,17,12,15,10]],['var(--good)','',[52,47,50,42,45,36,40,34,33,28]],['var(--L,#257de0) var(--D,#338ced)','',[70,72,64,66,58,63,56,60,54,55]]];
@@ -1546,6 +1560,7 @@ const STEPS=[
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.cur)}</h2><p class="note">${esc(L.su.order)}</p><div class="near">${[...NEAR,...su.extra].map(c=>`<button type="button" data-cur="${c}" data-k="cur${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')}</div><button type="button" class="wide su-find" data-k="find" data-su="find">${svg('find')}${esc(L.su.find)}</button></div>${suFoot([L.su.need,L.su.more][su.mine.length])}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall">${wTiles()}</div></div><div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide${su.added?' fill':''}" data-su="next">${esc(su.added?L.su.next:L.su.skip)}</button></div></div>`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.bt)}</h2><p>${esc(L.su.bx)}</p>${suBoard()}${suList([['hand',L.hand,L.su.at[0]],['log',L.booths,L.su.bh]])}</div>${suFoot()}`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.lt)}</h2><p>${esc(L.su.lx)}</p>${suBanks()}<p class="note">${esc(L.su.ln)}</p></div>${suFoot()}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','bank','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
  ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].map((x,i)=>[...x,L.su.at[i]]))}</div>${suEndFoot(['go',L.hiGo,1])}`
 ];

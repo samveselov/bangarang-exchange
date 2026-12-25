@@ -9,6 +9,9 @@ EDITS = [
   "const N=window.FxNative; // мост с Android; в обычном браузере его нет, и страница работает без него\n",
   "const N=window.FxNative; // мост с Android; в обычном браузере его нет, и страница работает без него\n"
   "const W=window.FxWeb;    // веб-версия: счёт, «Поделиться» и всё, чего нет в приложении, лежит в web/extra/web.js; в приложении пусто\n")]),
+ ('цвет при первом открытии', [(
+  ":{c1:'#1d2bd8',c2:null,dir:'right',p:[]};\n",
+  ":W?W.theme():{c1:'#1d2bd8',c2:null,dir:'right',p:[]};\n")]),
  ('счёт в поле суммы', [(
   "if(isExpr(s))return N&&N.calc?N.calc(s):NaN;",
   "if(isExpr(s))return N&&N.calc?N.calc(s):W?W.calc(s):NaN;")]),
