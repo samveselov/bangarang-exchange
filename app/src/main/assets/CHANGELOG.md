@@ -1,3 +1,33 @@
+## 2.8.7 — 2026-12-25
+
+### English
+- Setup now shows two more things: how to check a booth’s rate, and bank rates with a chart, including how to turn them on. To see it again: menu, Run setup again
+- Rate chart, All: a compact list opens under the chart with every bank’s rate on the chosen day. Before, there was a count of days, and it was mostly zeros
+- The tabs above the chart are easier to notice
+- The Canadian dollar is in the bank charts, where the bank has a rate for it
+- When you come back from another app, the screen is woken up again: on some phones it stayed black until you touched it
+
+### Русский
+- В начальной настройке два новых шага: как сверить курс обменника и курсы банков с графиком, там же сказано, как их включить. Посмотреть снова: меню, «Пройти начальную настройку заново»
+- График курса, «Все»: под графиком раскрывается короткий список, в нём курс каждого банка в выбранный день. Раньше там был счёт дней, почти одни нули
+- Вкладки над графиком стали заметнее
+- В графиках банков есть канадский доллар, если у банка есть его курс
+- Когда возвращаетесь из другого приложения, экран запускается заново: на некоторых телефонах он оставался чёрным до касания
+
+### Հայերեն
+- Սկզբնական կարգավորման մեջ երկու նոր քայլ կա. ինչպես ստուգել փոխանակման կետը, և բանկերի փոխարժեքները գրաֆիկով, այնտեղ էլ գրված է, թե ինչպես միացնել դրանք։ Նորից տեսնելու համար՝ մենյու, «Կրկնել սկզբնական կարգավորումը»
+- Փոխարժեքի գրաֆիկ, «Բոլորը». գրաֆիկի տակ բացվում է կարճ ցանկ՝ ընտրված օրվա բոլոր բանկերի փոխարժեքներով։ Նախկինում այնտեղ օրերի հաշվարկ էր, գրեթե միայն զրոներ
+- Գրաֆիկի վերևի ներդիրներն ավելի նկատելի են
+- Բանկերի գրաֆիկներում կա կանադական դոլար, եթե բանկն ունի դրա փոխարժեքը
+- Երբ վերադառնում եք այլ հավելվածից, էկրանը նորից է գործարկվում. որոշ հեռախոսներում այն սև էր մնում, մինչև հպվեիք
+
+### Français
+- Deux nouvelles étapes dans la configuration initiale : comment vérifier un bureau de change, et les taux des banques avec leur courbe, avec la façon de les activer. Pour la revoir : menu, « Refaire la configuration initiale »
+- Courbe du taux, « Toutes » : une liste courte s’ouvre sous la courbe avec le taux de chaque banque pour le jour choisi. Avant, on y voyait un nombre de jours, presque toujours zéro
+- Les onglets au-dessus de la courbe se remarquent mieux
+- Le dollar canadien est dans les courbes des banques, si la banque a un taux pour lui
+- Au retour d’une autre application, l’écran est relancé : sur certains téléphones, il restait noir jusqu’au premier toucher
+
 ## 2.8.6 — 2026-12-25
 
 ### English

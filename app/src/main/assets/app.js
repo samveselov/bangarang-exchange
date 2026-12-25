@@ -694,10 +694,10 @@ function readAdd(s){
 let add=readAdd(ls.get('fx-add'));
 const bankAt=k=>add&&has(add.b,k)?add.b[k]:null;
 /** Что выбрано на экранах банков: вид, наличные или безнал, валюта, направление (0 сдать, 1 купить), a — валюта главного экрана в тот раз;
- on — банк для главного экрана {k,kind}; для графика: cmp — банки сравнения по местам, hl — выделенный, one — банк на своей вкладке, tab — вкладка */
+ on — банк для главного экрана {k,kind}; для графика: cmp — банки сравнения по местам, hl — выделенный, one — банк на своей вкладке, tab — вкладка, open — раскрыт ли список всех банков */
 const P=(s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'RUB',side:+(s.side===1),a:isCur(s.a)?s.a:'',
  on:s.on&&isKey(s.on.k)&&KINDS.includes(s.on.kind)?{k:s.on.k,kind:s.on.kind}:null,
- cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0}))(ls.get('fx-bank')||{});
+ cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0,open:s.open===true}))(ls.get('fx-bank')||{});
 const keepP=()=>ls.set('fx-bank',P);
 /** Банк, по которому считает главный экран, или null. Свои курсы важнее */
 const chosen=()=>{const b=!manual&&add&&P.on&&bankAt(P.on.k),r=b&&b.rates[P.on.kind];return r?{b,r}:null};
@@ -1046,6 +1046,14 @@ function column(rates,fair=0){
  const d=Math.max(0,...rates.map(own),fair?2-Math.floor(Math.log10(fair)):0);
  return v=>v.toLocaleString(L.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 }
+/** Вкладка «Все»: под таблицей раскрывается мелкий список всех банков с курсом выбранного дня, нажатый выделяется на поле.
+ Порядок по последнему дню: палец ведёт по графику, а строки стоят на месте. Лучший за день зелёный */
+function allBanks(i){
+ const {all,lines,last}=drawn,on=lines[lines.length-1],num=column(all.map(o=>o.v[i])),x=all.map(o=>o.v[i]).filter(v=>v!==null),top=P.side?Math.min(...x):Math.max(...x),same=x.every(v=>v===x[0]);
+ const rank=o=>o.v[last]===null?Infinity:P.side?o.v[last]:-o.v[last],l=[...all].sort((p,q)=>rank(p)-rank(q)||0);
+ return`<button type="button" class="mbt" data-k="allOpen" data-allopen="1" aria-expanded="${P.open}"><span>${esc(L.ch.all)} <small>${all.length}</small></span>${ICON.go}</button>`
+  +(P.open?`<div class="mbs">${l.map(o=>`<button type="button" data-chl="${esc(o.k)}" data-k="chl-${esc(o.k)}" aria-pressed="${o.k===on.k}"><i class="chk"${o.k===on.k?` style="--p:${on.c}"`:''}></i><span>${esc(bankName(o.k))}</span><b${!same&&o.v[i]===top?' class="top1"':''}>${o.v[i]===null?'–':num(o.v[i])}</b></button>`).join('')}</div>`:'');
+}
 /** Курсы выбранного дня. В сравнении лучший первым */
 function dayRows(i){
  const {t,days,lines,cur}=drawn,home=add.e.currency,m=lines.find(l=>l.mk),fair=m&&m.v[i],own=lines.filter(l=>l!==m).map(l=>({...l,x:l.v[i]}));
@@ -1058,7 +1066,8 @@ function dayRows(i){
  return`<div class="chh"><b id="pday">${esc(dayShort(days[i]))}</b><span>${esc(tag(home)||home)}</span>${m?`<span>${esc(L.ch.vs)}</span>`:''}</div>`
   +(m?`<div class="chr">${chRow(m,fair===null?'–':num(fair),'')}</div>`:'')
   +own.map(l=>`<div class="chr">${chRow(name(l),l.x===null?'–':num(l.x),m?l.x!==null&&fair?off(l.x):'':null,t===2?`<button type="button" class="chx" data-cdrop="${l.place}" data-k="cdrop${l.place}" aria-label="${esc(L.ch.drop(l.name))}">${ICON.x}</button>`:'')}</div>`).join('')
-  +(free?`<button type="button" class="cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)}</button>`:'');
+  +(free?`<button type="button" class="cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)}</button>`:'')
+  +(t===3&&drawn.all.length?allBanks(i):'');
 }
 /** Выбранный день: черта, точки на линиях и числа; без выбора — последний */
 function plotAt(){
@@ -1119,9 +1128,11 @@ function chartFoot(){
   return`<div class="ex">${[[L.over[span],percent(v[v.length-1]/v[0]-1,1,'exceptZero'),''],[L.high,num(v[hi]),hi],[L.low,num(v[lo]),lo]].map(([a,x,i])=>`<div class="chr"><span class="chn">${esc(a)}${i===''?'':`<small>${esc(dayText(days[i]))}</small>`}</span><b>${esc(x)}</b></div>`).join('')}</div>
 <p class="note">${esc(L.chartTip)}</p><p class="note">${esc(L.chartSrc)}</p>`;
  }
- return`${note?`<p class="note chi">${esc(note)}</p>`:''}<div class="chw${t===2?' c5':''}" id="chday"></div>`
-  +(t===3&&all.length?`<div class="chh chb"><b>${esc(L.ch.best)}</b>${n?`<span>${esc(L.ch.of(n))}</span>`:''}</div><div class="chw">${all.map(o=>{const on=o.k===lines[lines.length-1].k,s=bankShort(o.k),nm=bankName(o.k);return`<button type="button" class="chr" data-chl="${esc(o.k)}" data-k="chl-${esc(o.k)}" aria-pressed="${on}"><i class="chk"${on?` style="--p:${lines[lines.length-1].c}"`:''}></i><span class="chn">${esc(nm)}<small>${esc([s===nm?'':s,on?L.ch.on:''].filter(Boolean).join(', '))}</small></span><b${o.won&&o.won===all[0].won?' class="top1"':''}>${n?o.won:''}</b></button>`}).join('')}</div>`:'')
-  +`<p class="note">${esc((t===3?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
+ // Кто чаще был лучшим: одна строка, и только когда есть за неделю. В первые дни счёт ничего не говорит
+ const first=t===3&&n>6?all.filter(o=>o.won&&o.won===all[0].won):[],say=note?`<p class="note chi">${esc(note)}</p>`:'';
+ return`${t===3?'':say}<div class="chw${t===2?' c5':''}" id="chday"></div>${t===3?say:''}`
+  +(first.length&&first.length<4?`<p class="note chi" id="often">${esc(L.ch.wins(first.map(o=>bankName(o.k)).join(', '),first[0].won,n))}</p>`:'')
+  +`<p class="note">${esc((t===3&&P.open?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
 }
 /** Нажатия на экране графика; false — кнопка не отсюда */
 function chartTap(b,d){
@@ -1130,7 +1141,8 @@ function chartTap(b,d){
  else if(b.id==='again')loadChart();
  else if(b.id==='cadd')chooseBank();
  else if(d.cdrop){const p=places();settle();p[d.cdrop]=null;P.cmp=p;keepP();fill('chart');if($('cadd'))$('cadd').focus({preventScroll:true})}
- else if(d.chl){P.hl=d.chl;keepP();fill('chart');$('s-chart').scrollTo({top:0,behavior:calm?'auto':'smooth'})} // список длинный, а линия наверху
+ else if(d.allopen){P.open=!P.open;keepP();plotAt();const l=document.querySelector('.mbs');if(l)l.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+ else if(d.chl){P.hl=d.chl;keepP();fill('chart')}
  else return false;
  return true;
 }
@@ -1496,12 +1508,12 @@ $('dlg').addEventListener('click',e=>{
  picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
-// ---------- начальная настройка: приветствие, цвет, валюты, виджет, готово
+// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, банки и график, готово
 const NEAR=['AMD','RUB','USD','EUR','GEL','TRY','IRR','AED','KZT','IQD']; // Армения и соседи
 const DOTS=[...SOLID.slice(0,6).map(c=>[c,null]),...GRAD.slice(0,6),...SOLID.slice(6).map(c=>[c,null]),...GRAD.slice(6)];
 let su=null; // n — шаг, mine — валюты в порядке нажатий, extra — найденные поиском, find — открыт ли поиск, first — первый ли запуск
 const pins=()=>!!(N&&N.canPin&&N.canPin()); // не всякий главный экран умеет добавлять виджет по кнопке
-const suBar=()=>{const all=pins()?3:2;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<su.n?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(su.n,all))}</span>${su.n<3?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
+const suBar=()=>{const p=pins(),all=p?5:4,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
 const suFoot=(why='')=>`<div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide fill" data-k="next" data-su="next"${why?' disabled':''}>${esc(why||L.su.next)}</button></div></div>`;
 const suName=c=>`<span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span>`;
 const suNum=c=>{const i=su.mine.indexOf(c);return`<i class="num">${i<0?'':i+1}</i>`};
@@ -1516,12 +1528,25 @@ function suPet(){
 /** Пункты со значками теми же, что потом на кнопках: [значок, имя, пояснение] */
 const suList=a=>`<ul class="su-list">${a.map(([ic,t,h])=>`<li>${text(t,h,ic)}</li>`).join('')}</ul>`;
 const suEndFoot=(...b)=>`<div class="foot"><div class="wrap">${b.map(([to,t,fill])=>`<button type="button" class="wide${fill?' fill':''}" data-k="${to}" data-su="${to}">${esc(t)}</button>`).join('')}</div></div>`;
+/** Образец табло: первая из выбранных валют к местной, курсы чуть хуже рынка, как в жизни */
+function suBoard(){
+ const l=su.mine.length>1?su.mine:shown(),m=market(),b=['AMD','GEL','TRY','AED'].find(c=>l.includes(c))||l[0],a=l.filter(c=>c!==b).sort((x,y)=>m[x]-m[y])[0],p=m[b]/m[a];
+ const near=x=>+x.toPrecision(3),k=[near(p*.985),near(p*1.02)],v=quickSums(a)[2],lost=near(v*(p-k[0]));
+ return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="bd"><div class="hd"><b>${esc(tag(b)||b)}</b>${[0,1].map(i=>`<b>${COLS[i]}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>
+<div class="bdl"><span class="sxc"><i>${flag(a)}</i>${a}</span>${k.map(x=>`<span class="sxn">${tab(x)}<small>${percent(x/p-1,1,'exceptZero')}</small></span>`).join('')}</div></div>
+<div class="res"><b>${esc(L.getFor(cash(v,a),cash(v*k[0],b)))}</b><small class="less">${esc(L.lose(cash(lost,b),percent(1-k[0]/p)))}</small></div></div>`;
+}
+// Образец графика: числа выдуманы, поэтому подписан «Пример» и без настоящих названий
+const SX=[['var(--mute)',' chm',[26,22,25,18,20,14,17,12,15,10]],['var(--good)','',[52,47,50,42,45,36,40,34,33,28]],['var(--L,#257de0) var(--D,#338ced)','',[70,72,64,66,58,63,56,60,54,55]]];
+const suChart=()=>`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="card"><div class="chg"><div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="gl" d="M0 25H100M0 50H100M0 75H100"/>${SX.map(([c,k,y])=>`<path class="ln${k}" style="--p:${c}" d="M${y.map((v,i)=>(i*100/9).toFixed(1)+' '+v).join('L')}"/>`).join('')}</svg></div><div class="chl">${SX.map(([c,,y],i)=>`<span style="--p:${c};top:calc(var(--ph)*${y[9]/100})">${esc([L.ch.tabs[0],...L.su.ab][i])}</span>`).join('')}</div></div><div class="chp">${L.spans.map((s,i)=>`<b aria-pressed="${i===1}"><span>${esc(s)}</span></b>`).join('')}</div></div></div>`;
 const STEPS=[
  ()=>`${suTop()}<div class="su-sheet"><h2 tabindex="-1">${esc(L.hi)}</h2>${suList(['cur','hand','bank'].map((ic,i)=>[ic,...L.su.can[i]]))}<p class="ask">${esc(L.su.ask)}</p></div>${suEndFoot(['end',L.su.skip],['next',L.su.yes,1])}`,
  ()=>{const [a,b]=shown(),v=su.first?1000:quickSums(a)[2];return`<div class="su-live" aria-hidden="true"><b class="nm">bangarang exchange</b><i class="cat"></i></div><div class="wrap su-rows" aria-hidden="true">${[[a,v],[b,v/R[a]*R[b]]].map(([c,x],i)=>`<div class="row${i?'':' on'}">${suName(c)}<span class="v">${fmt(x)}</span></div>`).join('')}</div>
 <div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.color)}</h2><div class="dotsg">${DOTS.map(([x,y],i)=>`<button type="button" data-dot="${i}" data-k="dot${i}" aria-label="${esc(themeName({c1:x,c2:y}))}" aria-pressed="${theme.c1===x&&theme.c2===y}" style="--x:${x};--y:${y||x}"></button>`).join('')}</div><p class="pickd">${esc(themeName(theme))}</p>${segment('light',L.modes,mode)}</div>${suFoot()}`},
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.cur)}</h2><p class="note">${esc(L.su.order)}</p><div class="near">${[...NEAR,...su.extra].map(c=>`<button type="button" data-cur="${c}" data-k="cur${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')}</div><button type="button" class="wide su-find" data-k="find" data-su="find">${svg('find')}${esc(L.su.find)}</button></div>${suFoot([L.su.need,L.su.more][su.mine.length])}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall">${wTiles()}</div></div><div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide${su.added?' fill':''}" data-su="next">${esc(su.added?L.su.next:L.su.skip)}</button></div></div>`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.bt)}</h2><p>${esc(L.su.bx)}</p>${suBoard()}${suList([['hand',L.hand,L.su.at[0]],['log',L.booths,L.su.bh]])}</div>${suFoot()}`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','bank','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
  ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].map((x,i)=>[...x,L.su.at[i]]))}</div>${suEndFoot(['go',L.hiGo,1])}`
 ];
 const suFindHtml=()=>`<div class="bar"><div class="wrap"><button type="button" class="bk" data-su="back" aria-label="${esc(L.back)}">${ICON.back}</button><h2>${esc(L.su.find)}</h2></div></div><div class="wrap su-body"><input class="find" id="suFind" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div id="suFound"></div></div>`;
@@ -1548,7 +1573,7 @@ function startSetup(first,was){
 function suGo(n){su.n=n;suShow()}
 function suBack(){
  if(su.find){su.find=false;suShow();return true}
- if(su.n){suGo(su.n===4&&!pins()?2:su.n-1);return true}
+ if(su.n){suGo(su.n===4&&!pins()?2:su.n-1);return true} // виджет без поддержки пропускаем
  if(su.first)return false; // с приветствия «Назад» закрывает приложение, в следующий раз оно начнёт отсюда же
  suEnd();return true;
 }

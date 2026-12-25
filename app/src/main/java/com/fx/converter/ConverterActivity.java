@@ -42,7 +42,13 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     /** Экран настроек, который открыть сразу. */
     static final String EXTRA_SCREEN = "screen";
 
+    /** Сколько ждать страницу после возвращения, прежде чем будить её ещё раз. */
+    private static final long WAKE_MS = 700;
+
     private WebView web;
+    private boolean front; // экран перед человеком
+    private long drawn; // номер возвращения, после которого страница уже нарисована
+    private long back; // номер последнего возвращения
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -139,13 +145,39 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     @Override
     protected void onResume() {
         super.onResume();
+        front = true;
+        web.onResume();
         Updater.setVisible(true);
+        wake();
     }
 
     @Override
     protected void onPause() {
+        front = false;
+        web.onPause();
         Updater.setVisible(false);
         super.onPause();
+    }
+
+    /**
+     * На телефоне после возвращения из другого приложения бывал пустой экран до первого касания: WebView не рисовал
+     * новый кадр. Перерисовка его не будит, а пауза и продолжение будят. Если страница за {@link #WAKE_MS} сама
+     * не нарисовалась, делаем это ещё раз.
+     */
+    private void wake() {
+        long now = ++back;
+        web.postVisualStateCallback(now, new WebView.VisualStateCallback() {
+            @Override
+            public void onComplete(long id) {
+                drawn = Math.max(drawn, id);
+            }
+        });
+        web.postDelayed(() -> {
+            if (!front || now != back || drawn >= now) return;
+            web.onPause();
+            web.onResume();
+            web.invalidate();
+        }, WAKE_MS);
     }
 
     @Override

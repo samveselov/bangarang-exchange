@@ -56,7 +56,7 @@ Add-ons are extra data that not everyone needs. The app works without them and d
 
 - Color themes for the app and the widgets: solid colors, gradients or your own. Light or dark mode.
 - App icons in different colors.
-- A quick setup on first launch: color, currencies and a widget.
+- A quick setup on first launch: color, currencies, a widget and a short look at the booth check, bank rates and the chart.
 - English, Russian, Armenian and French. The app follows the phone language, or you can pick one in the menu.
 - A cat that you can pet.
 

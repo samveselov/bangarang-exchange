@@ -47,7 +47,7 @@ export default {
   more:(s,d)=>`At a bank you’d get ${s}, ${d} more`,less:(s,d)=>`At a bank you’d pay ${s}, ${d} less`,etc:(l,n)=>`${l} and ${n} more`},
  // chart
  chart:'Rate chart',spans:['Week','Month','6 months','Year'],over:['Over a week','Over a month','Over 6 months','Over a year'],high:'Highest',low:'Lowest',chartTip:'Slide your finger along the chart to see the rate on any day.',chartSrc:'Market rate, data from Frankfurter. Booths usually give less.',
- ch:{tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'bank',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,best:'Most often the best rate',of:n=>`days out of ${n}`,on:'on the chart',tip:'Tap a bank to highlight its line.',
+ ch:{tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'bank',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,all:'All banks',wins:(b,w,n)=>`Most often the best rate: ${b}, ${w} of ${n} days.`,tip:'Tap a bank to highlight its line.',
   none:'No history for this bank yet.',since:d=>`This bank’s history starts on ${d} and grows every day.`,sinceOf:(b,d)=>`${b}: history starts on ${d} and grows every day.`,sinceMost:d=>`For most banks, history starts on ${d} and grows every day.`,src:'Market data from Frankfurter, bank rates from the banks’ websites, bangarang-banks project.'},
  wait:'Loading…',noHist:'No history for this pair of currencies',histFail:'Couldn’t load the chart. Check your connection.',retry:'Try again',
  // widget
@@ -60,6 +60,7 @@ export default {
  su:{purr:'Purrr',ask:'Want to set up the app together?',yes:'Let’s do it',skip:'Skip',skipAll:'Skip all',need:'Pick two currencies',more:'Pick one more',step:(a,b)=>`Step ${a} of ${b}`,color:'Which color do you like?',cur:'Which currencies do you need?',order:'Tap at least two. The first one you tap goes on top.',find:'Find your currency',next:'Next',wt:'Which widget would you like?',wx:'Tap one to add it to your home screen. You can convert right there, without opening the app.',end:'All set!',again:'Run setup again',
   can:[['I convert any amount','Into all your currencies, even in a widget'],['I check the booth’s rate','See what you’d lose before you exchange'],['I know bank rates','If you want them, not for every country yet']],
   at:['The button at the bottom','The button with this icon, just above','The gear at the top right','There too, under the gear'],
+  ex:'Example',bt:'Changing money at a booth?',bx:'Copy the rate from the board, and I’ll tell you how much you lose compared with the market.',bh:'Save a few, and today’s best one goes on top',kt:'Bank rates and the chart',kx:'See who has the better rate today and how it changed over a week, a month or a year.',ab:['Bank A','Bank B'],on:'How to turn on the banks',how:['Tap the gear at the top right','Open the “Bank rates” tile and tap “Turn on”','Their history appears in “Rate chart”'],kn:'The market chart works right away. Bank rates are not available for every country yet.',
   rest:'Widgets and settings'},
  hi:'Barev! I’m Kotik, the currency cat.',hiGo:'Start converting',
  newIn:v=>`What's new in ${v}`,ok:'Got it',

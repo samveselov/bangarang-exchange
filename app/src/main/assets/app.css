@@ -344,11 +344,15 @@ input.tg:checked::before{transform:translateX(20px)}
    вкладки и периоды текстом с чертой под выбранным, остальное списками. Цвета --p0…--p2 закреплены за местами линий */
 #s-chart{--ph:clamp(200px,40vh,340px);--p0:var(--L,#257de0) var(--D,#338ced);--p1:var(--L,#f47230) var(--D,#e76624);--p2:var(--L,#00b894) var(--D,#00a888)}
 .cht,.chp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-.cht{margin-top:2px}
+/* Вкладки: общая дорожка, выбранная приподнята. Залито слабее, чем кнопки, чтобы не спорить с графиком */
+.cht{margin-top:8px;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
 .cht button,.chp button{flex:1 0 auto;min-height:36px;padding:0;border:0;background:transparent;font-size:15px;line-height:1.2;color:var(--mute)}
 .chp button{font-size:14px;flex-basis:0;min-width:min-content}
-.cht span,.chp span{display:inline-block;white-space:nowrap;padding:4px 2px;border-bottom:2px solid transparent}
+.cht button{padding:0 5px;border-radius:10px}
+.cht span,.chp span{display:inline-block;white-space:nowrap}
+.chp span{padding:4px 2px;border-bottom:2px solid transparent}
 .cht [aria-pressed=true],.chp [aria-pressed=true]{color:var(--ink);font-weight:600}
+.cht [aria-pressed=true]{background:color-mix(in srgb,var(--acc) 24%,var(--soft));box-shadow:inset 0 0 0 1.5px var(--acc)}
 [aria-pressed=true]>span:only-child{border-color:var(--acc)}
 .chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chs select{flex:1 1 auto;width:auto;field-sizing:content;min-height:36px;margin:0;padding:0 20px 0 8px;border-radius:10px;font-size:15px;appearance:none;text-overflow:ellipsis;
@@ -408,6 +412,17 @@ button.chr{width:100%;min-height:48px}
 .chx{display:grid;place-items:center end;width:36px;height:34px;margin:0 0 0 -8px;padding:0;border:0;background:transparent;color:var(--mute)}
 .chx svg{width:16px;height:16px}
 .cha{grid-column:1/-1;justify-self:start;min-height:40px;padding:0 12px 0 0;border:0;background:transparent;color:var(--acc);font-weight:600}
+/* Все банки: раскрывается прямо в таблице, мелко и в два столбца, чтобы вместе с графиком быть на одном экране */
+.mbt{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-weight:600}
+.mbt small{margin-left:4px;font-size:14px;font-weight:400}
+.mbt .go{color:var(--acc);transform:rotate(90deg)}
+.mbt[aria-expanded=true] .go{transform:rotate(-90deg)}
+.mbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding-bottom:4px}
+.mbs button{display:flex;align-items:center;gap:5px;min-height:34px;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:14px;line-height:1.15}
+.mbs .chk{flex:none;width:7px;height:7px;border-radius:50%}
+.mbs span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mbs [aria-pressed=true]{background:var(--soft);box-shadow:0 0 0 4px var(--soft)}
+.mbs b{font-weight:600;font-size:15px}
 #s-chart .note{margin-left:0;margin-right:0}
 #s-chart .chi{margin:6px 0 0}
 .wait{margin:40px 4px;text-align:center}
@@ -448,13 +463,30 @@ select{display:block;width:100%;margin-top:8px;min-height:48px;padding:0 10px;bo
 .su-bar{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--mute)}
 .su-bar button{margin-left:auto;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--acc);font-weight:600}
 .dots{display:flex;gap:5px}
-.dots i{width:20px;height:6px;border-radius:3px;background:var(--line)}
+.dots i{width:14px;height:6px;border-radius:3px;background:var(--line)}
 .dots .on{background:var(--acc)}
 .dotsg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;justify-items:center;margin-top:10px}
 .dotsg button{width:44px;height:44px;padding:0;border:3px solid var(--bg);border-radius:50%;background:linear-gradient(90deg,var(--x),var(--y))}
 .dotsg [aria-pressed=true]{outline:3px solid var(--ink)}
 .pickd{margin-top:8px;text-align:center;font-weight:600}
 #setup .note{margin:0}
+/* Обменники, банки и график: образец сверху, под ним где это включить */
+.sux{margin-top:8px;--ph:clamp(96px,17vh,150px)}
+.ext{display:block;margin:0 2px 4px;text-align:right;font-size:13px}
+.sux .bd,.sux .res{margin:0}
+.sux .res{margin-top:8px}
+.sux .res b{font-size:17px}
+.sux .bdl>*{padding:8px 4px;text-align:center;line-height:1.25}
+.sxc,.sxn{align-self:center;font-size:17px;font-weight:600}
+.sxn{font-size:20px}
+.sux .card{padding:14px 12px 6px}
+.sux .plot{cursor:auto}
+.sux .chp b{flex:1 1 0;text-align:center;font-size:13px;font-weight:400;color:var(--mute)}
+.su-body .su-list{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none;hyphens:manual}
+#setup h3{margin:16px 0 0}
+.how{display:grid;gap:8px;margin:8px 0 12px;padding:0;list-style:none}
+.how li{display:flex;align-items:center;gap:12px;line-height:1.3;font-size:15px}
+.how .ic{flex:none;width:24px;height:24px}
 .near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .near button{display:flex;align-items:center;gap:6px;min-height:60px;padding:5px 10px 5px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;overflow-wrap:anywhere}
 .near .n{flex:1}
@@ -543,8 +575,8 @@ h1,#setup h2,.wide,.seg button,.su-bar button{hyphens:manual}
 .bh>:first-child,.bdl>button,.hd>label{grid-column:1/-1}
 .bdl>button~*,.hd>label~*{border-top:1px solid var(--line)}
 .bdl>button+*,.hd>label+*{border-left:0}
-.chg{grid-template-columns:minmax(0,1fr)}
-.chl{display:none}
+.chg,.mbs{grid-template-columns:minmax(0,1fr)}
+.chl,.sux .chp{display:none}
 .chw,.ex{display:block!important}
 .chw .chr{grid-template-columns:auto minmax(0,1fr) auto auto;width:100%}
 .chw .chn{grid-column:2/-1}
