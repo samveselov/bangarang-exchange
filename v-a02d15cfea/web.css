@@ -1,0 +1,38 @@
+/* Веб-версия: дополняет app.css и подключается после него. В приложение для Android не попадает */
+:root{--c:#b6f000;--c2:#4fd68a;--on:#0d0c0b;--dot:#d3122e} /* «Мохито», пока app.js не поставит цвет человека */
+:root{--kb:0px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)} /* --kb: сколько снизу закрыла клавиатура, ставит web.js */
+:root[data-kb]{--sab:0px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Масштаб двумя пальцами выключен, как в приложении: запрет в viewport айфон не слушает. Частые касания котика страницу тоже не увеличивают */
+html,body,button{touch-action:pan-x pan-y}
+button,.cat,.plot,.ic{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input[type=search]{-webkit-appearance:none;appearance:none}
+@supports not (height:1lh){#st{min-height:19.5px}}          /* Safari до 16.4 */
+@supports not (overflow:clip){body{overflow-x:hidden}}      /* Safari до 16 */
+
+/* Вырез и полоска внизу экрана. На обычном экране отступы нулевые, и высота шапки та же */
+header{padding-top:calc(14px + var(--sat))}
+.bar{padding-top:var(--sat)}
+.su-top{padding-top:var(--sat)}
+.su-live{padding-top:calc(12px + var(--sat))}
+footer.wrap{padding-bottom:var(--sab)}
+.foot,dialog{padding-bottom:var(--sab)}
+.body:last-child{padding-bottom:calc(32px + var(--sab))}
+.su-body:last-child{padding-bottom:calc(14px + var(--sab))}
+
+/* Клавиатура лежит поверх страницы: полоска, экраны и окна кончаются над ней */
+#kb{bottom:var(--kb);padding-bottom:calc(6px + var(--sab));padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+:root[data-low] #kb #quick{display:none} /* в app.css это правило смотрит на высоту страницы, а на айфоне клавиатура её не меняет */
+.screen,#setup{bottom:var(--kb)}
+dialog{margin-bottom:var(--kb)}
+
+/* Строка внизу главного экрана */
+#tip{display:flex;align-items:center;gap:4px;margin:10px -8px 0 0;font-size:14px;line-height:1.45;color:var(--mute)}
+#tip p{flex:1;padding-left:4px}
+#tip b{font-weight:600;color:var(--ink)}
+#tip span{white-space:nowrap}
+#tip span svg{vertical-align:-3px;color:var(--acc)}
+#tip button{flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;border-radius:50%}
+#tip a{display:inline-block;padding:11px 0}
+.weblink{margin:10px 0 0;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+.note:empty{display:none}

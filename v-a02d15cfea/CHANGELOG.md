@@ -1,0 +1,97 @@
+## 2.8.8 — 2026-12-26
+
+### English
+- Setup has a new step with an example of the bank list. It comes right before the chart
+- Bank rates: the Chart button at the top opens the chart of all banks for the same currency
+- The Canadian dollar is now in the bank list too. A currency appears there once at least two banks have it
+
+### Русский
+- В начальной настройке новый шаг: пример списка банков, он стоит перед графиком
+- Курсы банков: кнопка «График» вверху открывает график всех банков по той же валюте
+- Канадский доллар появился и в списке банков. Валюта попадает туда, когда она есть хотя бы у двух банков
+
+### Հայերեն
+- Սկզբնական կարգավորման մեջ նոր քայլ կա՝ բանկերի ցանկի օրինակով, այն գրաֆիկից առաջ է
+- Բանկերի փոխարժեքները. վերևի «Գրաֆիկ» կոճակը բացում է բոլոր բանկերի գրաֆիկը նույն արժույթով
+- Կանադական դոլարը հիմա նաև բանկերի ցանկում է։ Արժույթը հայտնվում է այնտեղ, երբ այն ունի առնվազն երկու բանկ
+
+### Français
+- La configuration initiale a une nouvelle étape : un exemple de la liste des banques, juste avant la courbe
+- Taux des banques : le bouton « Courbe » en haut ouvre la courbe de toutes les banques pour la même devise
+- Le dollar canadien est maintenant aussi dans la liste des banques. Une devise y apparaît dès qu’au moins deux banques la proposent
+
+## 2.8.7 — 2026-12-25
+
+### English
+- Setup now shows two more things: how to check a booth’s rate, and bank rates with a chart, including how to turn them on. To see it again: menu, Run setup again
+- Rate chart, All: a compact list opens under the chart with every bank’s rate on the chosen day. Before, there was a count of days, and it was mostly zeros
+- The tabs above the chart are easier to notice
+- The Canadian dollar is in the bank charts, where the bank has a rate for it
+
+### Русский
+- В начальной настройке два новых шага: как сверить курс обменника и курсы банков с графиком, там же сказано, как их включить. Посмотреть снова: меню, «Пройти начальную настройку заново»
+- График курса, «Все»: под графиком раскрывается короткий список, в нём курс каждого банка в выбранный день. Раньше там был счёт дней, почти одни нули
+- Вкладки над графиком стали заметнее
+- В графиках банков есть канадский доллар, если у банка есть его курс
+
+### Հայերեն
+- Սկզբնական կարգավորման մեջ երկու նոր քայլ կա. ինչպես ստուգել փոխանակման կետը, և բանկերի փոխարժեքները գրաֆիկով, այնտեղ էլ գրված է, թե ինչպես միացնել դրանք։ Նորից տեսնելու համար՝ մենյու, «Կրկնել սկզբնական կարգավորումը»
+- Փոխարժեքի գրաֆիկ, «Բոլորը». գրաֆիկի տակ բացվում է կարճ ցանկ՝ ընտրված օրվա բոլոր բանկերի փոխարժեքներով։ Նախկինում այնտեղ օրերի հաշվարկ էր, գրեթե միայն զրոներ
+- Գրաֆիկի վերևի ներդիրներն ավելի նկատելի են
+- Բանկերի գրաֆիկներում կա կանադական դոլար, եթե բանկն ունի դրա փոխարժեքը
+
+### Français
+- Deux nouvelles étapes dans la configuration initiale : comment vérifier un bureau de change, et les taux des banques avec leur courbe, avec la façon de les activer. Pour la revoir : menu, « Refaire la configuration initiale »
+- Courbe du taux, « Toutes » : une liste courte s’ouvre sous la courbe avec le taux de chaque banque pour le jour choisi. Avant, on y voyait un nombre de jours, presque toujours zéro
+- Les onglets au-dessus de la courbe se remarquent mieux
+- Le dollar canadien est dans les courbes des banques, si la banque a un taux pour lui
+
+## 2.8.6 — 2026-12-25
+
+### English
+- Booth rate check: a screen that looks like the board at an exchange booth. Copy the rates and see how much you’d lose before you exchange. The button is at the bottom of the main screen
+- Booth history: save the booths you pass, add a comment, and the best rate of the day comes first
+- Rate chart for a week, a month, six months and a year, with the Georgian lari, the Turkish lira and the Iranian rial. Slide your finger to see any day
+- A menu instead of settings: everything the app can do is at the top, the settings are below as before
+- An add-on with bank rates: turn it on in the menu, Bank rates. See which bank is better for your amount, convert at its rate, look at its chart and compare banks. Not for every country yet
+- Switch to another app and come back: your calculation stays where it was
+- A second source of rates. If one stops responding or drops a currency, the other steps in. If they disagree, the app warns you
+- If no new rates arrive for over three days, the app warns you. The header is cleaner: tap ↻ to see when the rates were updated
+- A “000” key and percent: 12000−30%
+- Large phone fonts no longer cut off buttons and text
+
+### Русский
+- «Сверить курс обменника»: экран как табло у обменника. Впишите курсы и до обмена увидите, сколько потеряете. Кнопка внизу главного экрана
+- История обменников: записывайте их по дороге с комментарием, лучший курс за день будет первым
+- График курса за неделю, месяц, полгода и год, есть лари, лира и иранский риал. Ведите пальцем, чтобы увидеть любой день
+- Меню вместо настроек: сверху всё, что умеет приложение, ниже прежние настройки
+- Дополнение с курсами банков: включается в меню, «Курсы банков». Видно, где лучше для вашей суммы, можно считать по курсу банка, смотреть его график и сравнивать банки. Пока есть не для всех стран
+- Можно уйти в другое приложение и вернуться: расчёт останется на месте
+- Второй источник курсов. Если один не отвечает или убрал валюту, выручит другой. Если они расходятся, приложение предупредит
+- Если новый курс не приходит больше трёх дней, приложение предупредит. В шапке стало спокойнее: когда обновлён курс, видно по кнопке ↻
+- Кнопка «000» и проценты: 12000−30%
+- При крупном шрифте телефона кнопки и надписи больше не обрезаются
+
+### Հայերեն
+- «Ստուգել փոխանակման կետը». էկրանը նման է փոխանակման կետի ցուցատախտակին։ Գրեք փոխարժեքները և դեռ չփոխանակած կտեսնեք, թե որքան կկորցնեք։ Կոճակը գլխավոր էկրանի ներքևում է
+- Փոխանակման կետերի պատմություն. ճանապարհին պահեք կետերը մեկնաբանությամբ, և օրվա լավագույն փոխարժեքը կլինի առաջինը
+- Փոխարժեքի գրաֆիկ մեկ շաբաթվա, մեկ ամսվա, վեց ամսվա և մեկ տարվա համար, կան նաև լարին, լիրան և իրանական ռիալը։ Մատը տարեք՝ ցանկացած օրը տեսնելու համար
+- Մենյու կարգավորումների փոխարեն. վերևում այն ամենն է, ինչ կարող է հավելվածը, ներքևում նախկին կարգավորումներն են
+- Բանկերի փոխարժեքների հավելում. միացվում է մենյուում՝ «Բանկերի փոխարժեքները»։ Կտեսնեք, թե որ բանկն է ձեռնտու ձեր գումարի համար, կհաշվեք նրա փոխարժեքով, կնայեք գրաֆիկը և կհամեմատեք բանկերը։ Դեռ ոչ բոլոր երկրների համար է
+- Կարող եք անցնել այլ հավելված և վերադառնալ. հաշվարկը կմնա իր տեղում
+- Փոխարժեքների երկրորդ աղբյուր։ Եթե մեկը չի պատասխանում կամ հանել է արժույթը, կօգնի մյուսը։ Եթե դրանք տարբերվում են, հավելվածը կզգուշացնի
+- Եթե երեք օրից ավելի նոր փոխարժեք չի գալիս, հավելվածը կզգուշացնի։ Էկրանի վերևում ավելորդ գրություն չկա. թարմացման ժամը կտեսնեք ↻ կոճակով
+- «000» կոճակ և տոկոսներ՝ 12000−30%
+- Հեռախոսի խոշոր տառաչափի դեպքում կոճակներն ու գրություններն այլևս չեն կտրվում
+
+### Français
+- « Vérifier le bureau de change » : un écran qui imite le tableau des taux d’un bureau de change. Recopiez les taux et voyez avant de changer combien vous perdriez. Le bouton est en bas de l’écran principal
+- Historique des bureaux de change : enregistrez avec un commentaire ceux que vous croisez, le meilleur taux du jour sera en tête
+- Courbe du taux sur une semaine, un mois, six mois et un an, avec le lari géorgien, la livre turque et le rial iranien. Faites glisser le doigt pour voir n’importe quel jour
+- Un menu à la place des paramètres : en haut, tout ce que l’application sait faire ; en dessous, les paramètres comme avant
+- Un complément avec les taux des banques : activez-le dans le menu, « Taux des banques ». Voyez quelle banque convient le mieux à votre montant, calculez à son taux, regardez sa courbe et comparez les banques. Pas encore pour tous les pays
+- Passez à une autre application et revenez : votre calcul reste en place
+- Une seconde source de taux. Si l’une ne répond plus ou retire une devise, l’autre prend le relais. Si elles divergent, l’application vous prévient
+- Si aucun nouveau taux n’arrive pendant plus de trois jours, l’application vous prévient. L’en-tête est plus sobre : touchez ↻ pour voir quand les taux ont été mis à jour
+- Une touche « 000 » et les pourcentages : 12000−30 %
+- Avec une grande police système, les boutons et les textes ne sont plus coupés
