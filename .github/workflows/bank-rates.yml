@@ -1,0 +1,17 @@
+# Проверка: открываются ли страницы курсов банков с серверов GitHub.
+# Запускается только при изменении этого файла или вручную, ничего не сохраняет и не меняет.
+name: Bank rates check
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/bank-rates.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" .
+          python3 tools/banks.py
