@@ -202,16 +202,28 @@ function paint(){
 }
 
 // ---------- копия для работы без сети
+/* Новая версия включается сама. Страницу только открыли и ещё не трогали: перезагружаем её сразу. Уже трогали: не мешаем, новая откроется
+   в следующий раз или при обновлении страницы. Сама страница перезагружается не чаще раза в минуту: сразу после выкладки сервер отдаёт то новое, то старое */
+let used=false; // страницу уже трогали
+for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 async function offline(){
  const sw=navigator.serviceWorker;if(!sw)return;
+ let away=0;const had=!!sw.controller;
+ sw.addEventListener('controllerchange',()=>{
+  if(!had||used)return;
+  try{if(Date.now()-(+sessionStorage.getItem('fx-new')||0)<6e4)return;sessionStorage.setItem('fx-new',Date.now())}catch(e){return}
+  location.reload();
+ });
  try{
-  const r=await sw.register('sw.js');
-  if(r.waiting&&sw.controller){ // новая версия скачалась в прошлый раз, а страницу не закрывали, а перезагрузили
-   let once=false;sw.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}});
-   r.waiting.postMessage('go');
-  }
+  const r=await sw.register('sw.js'),me=[...document.scripts].map(x=>(x.src.match(/\/(v-[0-9a-f]{10})\//)||[])[1]).find(Boolean);
+  if(r.waiting)r.waiting.postMessage('go');
+  if(sw.controller&&me)sw.controller.postMessage(me);
   let at=Date.now();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>36e5){at=Date.now();r.update().catch(()=>{})}});
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){away=Date.now();return}
+   if(Date.now()-away>36e5)used=false; // вернулись через час и больше: приложение и так начинает заново
+   if(Date.now()-at>36e5){at=Date.now();r.update().catch(()=>{})}
+  });
  }catch(e){}
  if(HOMED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
