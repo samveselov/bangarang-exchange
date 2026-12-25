@@ -23,7 +23,7 @@
   p.style.cssText='min-height:100vh;box-sizing:border-box;padding:48px 24px;padding:calc(48px + env(safe-area-inset-top,0px)) 24px 24px;font:18px/1.5 -apple-system,sans-serif;color:#14110f;background:#fff';
   if(button){
    b=document.createElement('button');b.type='button';b.appendChild(document.createTextNode(button));
-   b.style.cssText='display:block;margin:24px 0 0;min-height:48px;padding:0 24px;border:0;border-radius:24px;font:600 17px -apple-system,sans-serif;color:#fff;background:#1d2bd8';
+   b.style.cssText='display:block;margin:24px 0 0;min-height:48px;padding:0 24px;border:0;border-radius:24px;font:600 17px -apple-system,sans-serif;color:#14110f;background:#b6f000';
    b.onclick=function(){location.reload()};p.appendChild(b);
   }
   document.body.innerHTML='';document.body.style.overflow='';document.body.appendChild(p);

@@ -28,10 +28,10 @@ const ls={
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-2efaed38cf/currencies.json')).json();
+const db=await(await fetch('v-9f14c4dbc3/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-2efaed38cf/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-9f14c4dbc3/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -44,7 +44,7 @@ let L=LANGS[lang];
 let sel=Array.isArray(S.sel)?S.sel.filter((c,i,a)=>typeof c==='string'&&a.indexOf(c)===i):[...DEFAULT];
 let manual=S.manual&&typeof S.manual==='object'?S.manual:null;
 let pair=Array.isArray(S.pair)?S.pair:[];        // выбранная пара для виджетов «2 валюты» и 1×1
-let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:{c1:'#1d2bd8',c2:null,dir:'right',p:[]};
+let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:{c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]}; // «Мохито», как у значка; то же в Rates.java и colors.xml
 let auto=S.auto!==false,updAuto=S.upd!==false,anim=S.anim!==false;
 let mode=[1,2].includes(S.mode)?S.mode:0; // 0 как на устройстве, 1 светлый, 2 тёмный
 const shade=()=>{const d=document.documentElement;d.style.colorScheme=d.dataset.mode=['','light','dark'][mode]};
@@ -73,7 +73,7 @@ const duo=()=>[...new Set([...pair.filter(c=>shown().includes(c)),...shown()])].
 let pushed='';
 function push(){
  if(!N)return;
- const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:fit(theme.c1,false),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
+ const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:inked(theme.c1),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
  if(s!==pushed){pushed=s;N.push(s)}
 }
 // Время из будущего (часы телефона переводили) не считается, иначе старые курсы казались бы свежими
@@ -434,16 +434,18 @@ const GRAD=[['#c2410c','#8b1a6b'],['#1d2bd8','#0b7285'],['#0b6b4f','#5b21b6'],['
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0')).join('')}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;
  return[Math.round(60*(d?M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4:0))%360,Math.round(100*(d?d/(1-Math.abs(2*l-1)):0)),Math.round(l*100)]}
+// Цвет темы для мелкого текста: с запасом, потому что подложка бывает не белой, а сероватой или в тон темы
+const inked=c=>fit(c,false,4.9);
 const lum=c=>{const q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
 const INK='#0d0c0b';
 // На светлом цвете темы текст тёмный, на тёмном белый: берём тот, что контрастнее
 const light=c=>(lum(c)+.05)**2>1.05*(lum(INK)+.05);
 // Самая большая светлота, при которой белый текст ещё читается (контраст 4,5)
-function topL(h,s){for(let l=60;;l--)if(1.05/(lum(hsl(h,s,l))+.05)>=4.5||l<=12)return l}
+function topL(h,s,k=4.5){for(let l=60;;l--)if(1.05/(lum(hsl(h,s,l))+.05)>=k||l<=12)return l}
 // Тот же оттенок, но темнее или светлее ровно настолько, чтобы подошёл нужный текст
-function fit(c,lit){
+function fit(c,lit,k){
  if(light(c)===lit)return c;
- const [h,s]=toHsl(c);let l=topL(h,s);
+ const [h,s]=toHsl(c);let l=topL(h,s,k);
  if(lit)while(l<88&&!light(hsl(h,s,l)))l++;
  return hsl(h,s,l);
 }
@@ -453,7 +455,7 @@ function sliders(c){const [h,s,l]=toHsl(c);return[h,s,Math.max(0,Math.min(100,Ma
 const knobs=()=>{const i=stop&&draft.c2?1:0,p=draft.p[i],c=draftColor();return Array.isArray(p)&&mixed(...p)===c?p:sliders(c)};
 /** Цвет a, разбавленный цветом b: доля p. То же, что color-mix(in srgb), но понятно и старому WebView */
 const blend=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
-function dress(el,t){const ca=blend(t.c1,'#ffffff',.45),cd=fit(t.c1,false);for(const [k,v] of [['--ca',ca],['--el',cd+'59'],['--ed',ca+'59'],['--sl',blend(t.c1,'#ffffff',.08)],['--sd',blend(t.c1,'#10111d',.18)],['--c',t.c1],['--c2',t.c2||t.c1],['--cd',cd],['--on',light(t.c1)?INK:'#fff'],['--dot',light(t.c1)?'#d3122e':'#ffd43b'],['--dir',t.dir==='down'?'180deg':'90deg']])el.style.setProperty(k,v)}
+function dress(el,t){const ca=blend(t.c1,'#ffffff',.45),cd=inked(t.c1);for(const [k,v] of [['--ca',ca],['--el',cd+'59'],['--ed',ca+'59'],['--sl',blend(t.c1,'#ffffff',.08)],['--sd',blend(t.c1,'#10111d',.18)],['--c',t.c1],['--c2',t.c2||t.c1],['--cd',cd],['--on',light(t.c1)?INK:'#fff'],['--dot',light(t.c1)?'#d3122e':'#ffd43b'],['--dir',t.dir==='down'?'180deg':'90deg']])el.style.setProperty(k,v)}
 function themeName(t){
  const i=t.c2?GRAD.findIndex(g=>g[0]===t.c1&&g[1]===t.c2):SOLID.indexOf(t.c1);
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
@@ -816,10 +818,10 @@ const neat=x=>{const n=Math.abs(x);return+x.toFixed(n>=1000?0:n>=1?2:4)||x};
 const usual=c=>c===act&&amt>0?neat(amt):R[c]>0?quickSums(c)[3]:100; // сумма с главного экрана, если валюта та же
 const sumOf=c=>c in sums?sums[c]:usual(c);
 const kindsOf=b=>KINDS.filter(k=>(b?[b]:Object.values(add.b)).some(x=>x.rates[k]));
-/** Валюты вида: рубль, доллар и евро, потом те, что есть хотя бы у трёх банков. Уже выбранная остаётся, даже если банков меньше */
+/** Валюты вида: рубль, доллар и евро, потом те, что есть хотя бы у двух банков, то есть сравнить уже можно. Уже выбранная остаётся, даже если банков меньше */
 function cursOf(kind,b){
  const n={};for(const x of b?[b]:Object.values(add.b))for(const c of Object.keys(x.rates[kind]||{}))n[c]=(n[c]||0)+1;
- return[...MAIN.filter(c=>n[c]),...Object.keys(n).filter(c=>!MAIN.includes(c)&&(b||n[c]>2||c===P.cur)).sort()];
+ return[...MAIN.filter(c=>n[c]),...Object.keys(n).filter(c=>!MAIN.includes(c)&&(b||n[c]>1||c===P.cur)).sort()];
 }
 /** Вид и валюта могли пропасть из данных */
 function aim(){
@@ -885,6 +887,7 @@ function bankTap(b,d){
  else if(b.id==='bankOff'){P.on=null;toMain()}
  else if(b.id==='oUse'){P.on={k:one.k,kind:one.kind};manual=null;pick();save();toMain();if(stale())refresh()}
  else if(b.id==='oSwap'){const g=oneGet();one.side=1-one.side;one.v=g>0?neat(g):NaN;fill('bank')}
+ else if(b.id==='toChart'){P.tab=3;keepP();loadYear();open('chart')}
  else if(b.id==='oHist'){Object.assign(P,{tab:1,one:one.k,kind:one.kind,cur:one.cur});keepP();loadYear();open('chart')}
  else if(d.better){open('banks');Object.assign(P,{kind:'cash',cur:hand.a,side:+d.better});keepP();sums=amount()>0?{[hand.a]:amount()}:{};fill('banks')}
  else if(d.bank){const c=P.cur,v=sumOf(c),x=bankAt(d.bank).rates[P.kind][c],home=add.e.currency;one={k:d.bank,kind:P.kind,cur:c,side:P.side,v:!P.side?v:c in sums||act!==home||!(amt>0)?neat(v*x[1]):usual(home)};open('bank')}
@@ -1251,6 +1254,7 @@ ${menuNote()}
 <p class="note">${esc(L.ad.why)}</p><p class="note">${esc(L.ad.from)}</p>`}},
  // Дополнения ещё нет: экран предлагает его включить и сразу после этого показывает курсы
  banks:{title:()=>add?inLang(add.e.title):L.bn.title,
+  side:()=>add&&add.e.history?`<button type="button" id="toChart" data-k="toChart" aria-label="${esc(L.chart)}">${svg('chart')}<span>${esc(L.ch.go)}</span></button>`:'',
   // Открыли с главного экрана с другой валютой: показываем её же, иначе то, на чём остановились
   open(){
    if(!add){loadMenu();return}
@@ -1302,6 +1306,7 @@ function fill(n){
  const s=SCREENS[n],el=$('s-'+n),k=el.contains(document.activeElement)&&document.activeElement.dataset.k,top=el.scrollTop;
  el.querySelector('h2').textContent=s.title();
  el.querySelector('.bk').setAttribute('aria-label',L.back);
+ if(s.side)el.querySelector('.bs').innerHTML=s.side();
  el.querySelector('.body').innerHTML=s.html();
  if(s.foot)el.querySelector('.foot .wrap').innerHTML=s.foot();
  el.style.setProperty('--bar',el.firstChild.offsetHeight+'px'); // под крупным шрифтом заголовок занимает две строки
@@ -1318,7 +1323,7 @@ function open(n){
  settle();if(rawSum)foldSum();
  const s=SCREENS[n],el=document.createElement('section');
  el.className='screen';el.id='s-'+n;el.style.zIndex=10+stack.length;
- el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2></div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
+ el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2>${s.side?'<span class="bs"></span>':''}</div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
  el.from=document.activeElement;
  if(s.open)s.open();
  $('screens').append(el);stack.push(n);
@@ -1510,12 +1515,12 @@ $('dlg').addEventListener('click',e=>{
  picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
-// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, банки и график, готово
+// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, список банков, график, готово
 const NEAR=['AMD','RUB','USD','EUR','GEL','TRY','IRR','AED','KZT','IQD']; // Армения и соседи
 const DOTS=[...SOLID.slice(0,6).map(c=>[c,null]),...GRAD.slice(0,6),...SOLID.slice(6).map(c=>[c,null]),...GRAD.slice(6)];
 let su=null; // n — шаг, mine — валюты в порядке нажатий, extra — найденные поиском, find — открыт ли поиск, first — первый ли запуск
 const pins=()=>!!(N&&N.canPin&&N.canPin()); // не всякий главный экран умеет добавлять виджет по кнопке
-const suBar=()=>{const p=pins(),all=p?5:4,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
+const suBar=()=>{const p=pins(),all=p?6:5,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
 const suFoot=(why='')=>`<div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide fill" data-k="next" data-su="next"${why?' disabled':''}>${esc(why||L.su.next)}</button></div></div>`;
 const suName=c=>`<span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span>`;
 const suNum=c=>{const i=su.mine.indexOf(c);return`<i class="num">${i<0?'':i+1}</i>`};
@@ -1530,13 +1535,24 @@ function suPet(){
 /** Пункты со значками теми же, что потом на кнопках: [значок, имя, пояснение] */
 const suList=a=>`<ul class="su-list">${a.map(([ic,t,h])=>`<li>${text(t,h,ic)}</li>`).join('')}</ul>`;
 const suEndFoot=(...b)=>`<div class="foot"><div class="wrap">${b.map(([to,t,fill])=>`<button type="button" class="wide${fill?' fill':''}" data-k="${to}" data-su="${to}">${esc(t)}</button>`).join('')}</div></div>`;
-/** Образец табло: первая из выбранных валют к местной, курсы чуть хуже рынка, как в жизни */
+/** Валюты для образцов: первая из выбранных a к местной b, рыночный курс p и круглая сумма v */
+function suPair(){
+ const l=su.mine.length>1?su.mine:shown(),m=market(),b=['AMD','GEL','TRY','AED'].find(c=>l.includes(c))||l[0],a=l.filter(c=>c!==b).sort((x,y)=>m[x]-m[y])[0];
+ return{a,b,p:m[b]/m[a],v:quickSums(a)[2]};
+}
+const near3=x=>+x.toPrecision(3);
+/** Образец табло: курсы чуть хуже рынка, как в жизни */
 function suBoard(){
- const l=su.mine.length>1?su.mine:shown(),m=market(),b=['AMD','GEL','TRY','AED'].find(c=>l.includes(c))||l[0],a=l.filter(c=>c!==b).sort((x,y)=>m[x]-m[y])[0],p=m[b]/m[a];
- const near=x=>+x.toPrecision(3),k=[near(p*.985),near(p*1.02)],v=quickSums(a)[2],lost=near(v*(p-k[0]));
+ const {a,b,p,v}=suPair(),k=[near3(p*.985),near3(p*1.02)],lost=near3(v*(p-k[0]));
  return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="bd"><div class="hd"><b>${esc(tag(b)||b)}</b>${[0,1].map(i=>`<b>${COLS[i]}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>
 <div class="bdl"><span class="sxc"><i>${flag(a)}</i>${a}</span>${k.map(x=>`<span class="sxn">${tab(x)}<small>${percent(x/p-1,1,'exceptZero')}</small></span>`).join('')}</div></div>
 <div class="res"><b>${esc(L.getFor(cash(v,a),cash(v*k[0],b)))}</b><small class="less">${esc(L.lose(cash(lost,b),percent(1-k[0]/p)))}</small></div></div>`;
+}
+/** Образец списка банков: тот же вид, что на экране «Курсы банков», а названия и курсы выдуманы */
+function suBanks(){
+ const {a,b,p,v}=suPair(),num=(x,on)=>`<b${on?' class="on"':''}>${tab(x)}<small>${esc(cash(v*x,b))}</small></b>`;
+ return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="fld"><b>${fmt(v)}</b><b>${a} ${esc(tag(a))}</b></div>
+<div class="card brs"><div class="br bhd"><span class="bn">${esc(L.bn.bank)}</span>${COLS.map((c,i)=>`<b aria-pressed="${!i}">${c}${i?'':'\u00a0↓'}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>${[[.99,1.02],[.98,1.015],[.965,1.03]].map((k,i)=>`<div class="br${i?'':' win'}"><span class="bn">${esc(L.su.ab[i])}</span>${num(near3(p*k[0]),1)}${num(near3(p*k[1]))}</div>`).join('')}</div></div>`;
 }
 // Образец графика: числа выдуманы, поэтому подписан «Пример» и без настоящих названий
 const SX=[['var(--mute)',' chm',[26,22,25,18,20,14,17,12,15,10]],['var(--good)','',[52,47,50,42,45,36,40,34,33,28]],['var(--L,#257de0) var(--D,#338ced)','',[70,72,64,66,58,63,56,60,54,55]]];
@@ -1548,6 +1564,7 @@ const STEPS=[
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.cur)}</h2><p class="note">${esc(L.su.order)}</p><div class="near">${[...NEAR,...su.extra].map(c=>`<button type="button" data-cur="${c}" data-k="cur${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')}</div><button type="button" class="wide su-find" data-k="find" data-su="find">${svg('find')}${esc(L.su.find)}</button></div>${suFoot([L.su.need,L.su.more][su.mine.length])}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall">${wTiles()}</div></div><div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide${su.added?' fill':''}" data-su="next">${esc(su.added?L.su.next:L.su.skip)}</button></div></div>`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.bt)}</h2><p>${esc(L.su.bx)}</p>${suBoard()}${suList([['hand',L.hand,L.su.at[0]],['log',L.booths,L.su.bh]])}</div>${suFoot()}`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.lt)}</h2><p>${esc(L.su.lx)}</p>${suBanks()}<p class="note">${esc(L.su.ln)}</p></div>${suFoot()}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','bank','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
  ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].map((x,i)=>[...x,L.su.at[i]]))}</div>${suEndFoot(['go',L.hiGo,1])}`
 ];
@@ -1726,7 +1743,7 @@ const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRec
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
 const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5]},SHEET=542;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-2efaed38cf/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-9f14c4dbc3/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};

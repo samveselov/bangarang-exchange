@@ -1,6 +1,6 @@
 // Копия страницы для работы без сети. Имя версии и список файлов вписывает build.py.
 // Версия берётся целиком: новая складывается рядом и начинает работать со следующего открытия, поэтому старое с новым не смешивается.
-const V='v-a02d15cfea',CACHE='fx-'+V,FILES=["./", "manifest.webmanifest", "icon-32.png", "icon-180.png", "icon-192.png", "v-a02d15cfea/CHANGELOG.md", "v-a02d15cfea/app.css", "v-a02d15cfea/app.js", "v-a02d15cfea/cat.png", "v-a02d15cfea/currencies.json", "v-a02d15cfea/fun.png", "v-a02d15cfea/i18n/en.js", "v-a02d15cfea/i18n/fr.js", "v-a02d15cfea/i18n/hy.js", "v-a02d15cfea/i18n/ru.js", "v-a02d15cfea/old.js", "v-a02d15cfea/other-licenses.txt", "v-a02d15cfea/web.css", "v-a02d15cfea/web.js"];
+const V='v-9f14c4dbc3',CACHE='fx-'+V,FILES=["./", "manifest.webmanifest", "icon-32.png", "icon-180.png", "icon-192.png", "v-9f14c4dbc3/CHANGELOG.md", "v-9f14c4dbc3/app.css", "v-9f14c4dbc3/app.js", "v-9f14c4dbc3/cat.png", "v-9f14c4dbc3/currencies.json", "v-9f14c4dbc3/fun.png", "v-9f14c4dbc3/i18n/en.js", "v-9f14c4dbc3/i18n/fr.js", "v-9f14c4dbc3/i18n/hy.js", "v-9f14c4dbc3/i18n/ru.js", "v-9f14c4dbc3/old.js", "v-9f14c4dbc3/other-licenses.txt", "v-9f14c4dbc3/web.css", "v-9f14c4dbc3/web.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  try{
