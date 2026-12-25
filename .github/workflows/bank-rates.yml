@@ -1,17 +1,35 @@
-# Проверка: открываются ли страницы курсов банков с серверов GitHub.
-# Запускается только при изменении этого файла или вручную, ничего не сохраняет и не меняет.
-name: Bank rates check
+# Два раза в день читает открытые страницы курсов банков и сохраняет один файл banks.json в ветку bank-rates.
+# Приложение этот файл пока не использует.
+name: Bank rates
 on:
+  schedule:
+    - cron: '17 7,12 * * *' # 11:17 и 16:17 в Ереване, GitHub может запустить позже
   push:
     branches: [main]
     paths: [.github/workflows/bank-rates.yml]
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: write
 jobs:
-  check:
+  collect:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" .
-          python3 tools/banks.py
+      - name: Read the banks
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" code
+          python3 code/tools/banks.py --json banks.json
+      - name: Save to the bank-rates branch
+        env:
+          REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          git clone --quiet --depth 1 --branch bank-rates "$REPO" data || {
+            git init --quiet data
+            git -C data checkout --quiet --orphan bank-rates
+            git -C data remote add origin "$REPO"
+          }
+          cp banks.json data/
+          cd data
+          git add banks.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m "$(date -u +%FT%RZ)"
+          git push --quiet origin bank-rates

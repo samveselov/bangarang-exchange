@@ -154,6 +154,8 @@ def main():
             json.dump({'time': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'banks': banks}, f, ensure_ascii=False, indent=1)
     if os.environ.get('GITHUB_ACTIONS'):  # итог виден на странице запуска
         print('::notice title=%s::%s' % (head, '%0A'.join(lines)))
+    if ok < len(banks) / 2:
+        sys.exit('слишком мало банков, прошлый файл остаётся')
 
 
 if __name__ == '__main__':
