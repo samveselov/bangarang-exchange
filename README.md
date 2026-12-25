@@ -14,50 +14,73 @@
   <a href="#русский">Русский</a>
 </h3>
 
-A small currency converter for Android with a home screen widget and a cat. Enter an amount in one currency and see it in all the others at once. No account, no ads, no analytics.
+A small currency converter for Android with home screen widgets and a cat. Enter an amount in one currency and see it in all the others at once. At an exchange booth, type in the rates from the board and see how much you would lose compared with the market. No account, no ads, no analytics.
+
+To install it, download the APK on your phone, open the file and tap Install. [Step by step](#install)
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="31%" alt="Main screen">
-  <img src="docs/screenshots/widget.png" width="31%" alt="Four home screen widgets">
-  <img src="docs/screenshots/themes.png" width="31%" alt="Color themes">
+  <img src="docs/screenshots/main.png" width="31%" alt="Main screen: one amount in several currencies at once">
+  <img src="docs/screenshots/booth.png" width="31%" alt="Booth rate check: rates from the board next to the market rate, and how much you would lose">
+  <img src="docs/screenshots/chart.png" width="31%" alt="Rate chart for six months">
+  <img src="docs/screenshots/widget.png" width="31%" alt="Four kinds of widgets on the home screen">
+  <img src="docs/screenshots/themes.png" width="31%" alt="Color themes: solid colors and gradients with a preview">
   <img src="docs/screenshots/welcome.png" width="31%" alt="First launch: the cat offers to set up the app">
-  <img src="docs/screenshots/currencies.png" width="31%" alt="Choosing currencies on first launch">
-  <img src="docs/screenshots/widgets.png" width="31%" alt="Choosing a widget on first launch">
 </p>
 
 ## Features
 
-- **More than 160 currencies** with search. You choose which ones to show and in what order.
-- **Sums** in the amount field: `1200+350`.
-- **Works offline** with the last saved rates. Built-in backup rates cover a first launch without a connection.
-- **Your own rates** instead of the automatic ones, for example, from a currency exchange.
-- **Four home screen widgets** to choose from right in the Android widget list: 2 currencies, all currencies in a row (up to five), 4 currencies in a column, and one rate in a single cell.
-- Tapping the widget opens a small window for a quick conversion. Tap a result there to copy it.
-- **Color themes** for the app and the widget: solid colors, gradients or your own.
-- **App icons in different colors**, to choose from in Settings.
-- **A quick setup** on first launch: color, currencies and a widget.
-- English, Russian, Armenian and French. The app follows the device language, or you can pick one in Settings.
-- **A cat** that you can pet.
+### Converting
+
+- More than 160 currencies with search. You choose which ones to show and in what order.
+- Sums and percent right in the amount field: `1200+350`, `12000−30%`.
+- Two sources of rates. If one stops responding or drops a currency, the other steps in. If they differ by more than 5%, the app warns you.
+- Works offline with the last saved rates, and warns you if they are more than three days old. Built-in backup rates cover a first launch without a connection.
+- Your own rates instead of the automatic ones, for example, from an exchange booth.
+
+### Exchange booths and chart
+
+- **Booth rate check.** Copy the rates from the board of an exchange booth. Before you exchange, you see how much you would lose compared with the market rate.
+- **Booth history.** Save the booths you pass and add a comment. The best rate of the day comes first.
+- **Rate chart** for a week, a month, six months or a year. Slide your finger along it to see the rate on any day.
+
+### Add-ons
+
+Add-ons are extra data that not everyone needs. The app works without them and downloads their data only after you add them. For example, with bank rates you can compare banks with the market rate, convert at the rate of the bank you choose and see how its rate changed. Bank rates are not available for every country yet.
+
+### Widgets
+
+- Four kinds to choose from right in the Android widget list: 2 currencies, up to 5 currencies in a row, 4 currencies in a column, and one rate in a single cell.
+- Tap a widget to convert in a small window without opening the app. Tap a result there to copy it.
+
+### Looks
+
+- Color themes for the app and the widgets: solid colors, gradients or your own. Light or dark mode.
+- App icons in different colors.
+- A quick setup on first launch: color, currencies and a widget.
+- English, Russian, Armenian and French. The app follows the phone language, or you can pick one in the menu.
+- A cat that you can pet.
 
 <p align="center">
   <img src="docs/icons.png" width="720" alt="App icons in different colors">
 </p>
 
-> Rates are mid-market and for information only: currency exchanges and banks usually give 1–3% less.
+> Rates are for information only. The market rate is halfway between buying and selling, so banks and exchange booths usually give less.
 
 ## Install
 
-You need Android 8.0 or newer.
+You need Android 8.0 or newer. The file is smaller than 1&nbsp;MB. If the screens look broken, update Android System WebView in Google Play.
 
-1. On your phone, open the [latest release](https://github.com/samveselov/bangarang-exchange/releases/latest) and download the `.apk` file.
+1. On your phone, download [bangarang-exchange.apk](https://github.com/samveselov/bangarang-exchange/releases/latest/download/bangarang-exchange.apk).
 2. Open the downloaded file. Android will ask you to allow installing apps from your browser: allow it and go back.
 3. Tap Install.
+
+What is new in each version is on the [releases page](https://github.com/samveselov/bangarang-exchange/releases).
 
 ## Updates
 
 Once a day, when you open the app, it asks GitHub whether there is a newer release. If there is one, the app shows what is new and offers to update. The file is downloaded only after you tap Update, its SHA-256 checksum is compared with the one GitHub publishes, and Android asks you to confirm the installation. The first time, Android will also ask you to allow this app to install updates.
 
-You can turn off the daily check in Settings and check manually instead.
+You can turn off the daily check in the menu and check manually instead.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -70,15 +93,15 @@ You need JDK 17 or newer and the Android SDK with platform 37. The easiest way i
 
 On Windows use `gradlew.bat assembleDebug`. The result is `app/build/outputs/apk/debug/app-debug.apk`.
 
-The main screen is a web page in `app/src/main/assets`, shown in a WebView. The widgets, the quick conversion window and the updater are written in Java, in `app/src/main/java`.
+The screens of the app are one web page in `app/src/main/assets`, shown in a WebView. The widgets, the quick conversion window and the updater are written in Java, in `app/src/main/java`.
 
 ### Release checklist
 
 1. Raise `versionCode` and `versionName` in [app/build.gradle.kts](app/build.gradle.kts).
-2. Add a section at the top of [CHANGELOG.md](app/src/main/assets/CHANGELOG.md) in all four languages. The app reads this file, so keep the format: `## X.Y — YYYY-MM-DD`, then `### English`, `### Русский`, `### Հայերեն`, `### Français` with `- ` bullets in plain text.
+2. Add a section at the top of [CHANGELOG.md](app/src/main/assets/CHANGELOG.md) in all four languages. The app reads this file, so keep the format: `## X.Y.Z — YYYY-MM-DD`, then `### English`, `### Русский`, `### Հայերեն`, `### Français` with `- ` bullets in plain text.
 3. Check that `../signing/keystore.properties` is in place. It is stored next to the repository folder, never inside it, and contains `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Always sign with the same key: Android refuses an update signed with a different one.
 4. Run `./gradlew assembleRelease`. The result is `app/build/outputs/apk/release/app-release.apk`.
-5. Create a GitHub release with the tag `vX.Y`. It must not be a draft or a pre-release.
+5. Create a GitHub release with the tag `vX.Y.Z`. It must not be a draft or a pre-release.
 6. Attach the APK. Name it `bangarang-exchange.apk`, without the version, so that the permanent download link keeps working. It must be the only `.apk` file in the release.
 7. Paste the new changelog section into the release description.
 
@@ -89,8 +112,10 @@ The app reads `releases/latest` from the GitHub API and takes the version from t
 ## Data sources
 
 - [Rates By Exchange Rate API](https://www.exchangerate-api.com), updated once a day.
-- Backup rates from [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
-- Currency names and symbols from [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
+- Second source and rate chart: [Frankfurter](https://frankfurter.dev), a daily blend of rates from central banks and other official sources.
+- Optional add-ons: [bangarang-banks](https://github.com/samveselov/bangarang-banks), downloaded only if you add them.
+- Backup rates: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
+- Currency names and symbols: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
 
 ## License
 
@@ -100,24 +125,83 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 
 ## Русский
 
-Небольшой конвертер валют для Android с виджетом и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. Без аккаунтов, рекламы и аналитики.
+Небольшой конвертер валют для Android с виджетами и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. У обменника впишите курсы с табло и увидите, сколько потеряете по сравнению с рыночным курсом. Без аккаунтов, рекламы и аналитики.
 
-- Больше 160 валют с поиском, список и порядок выбираете сами.
-- В поле суммы можно считать: `1200+350`.
-- Работает без сети по последним сохранённым курсам. Можно задать свои курсы.
-- Четыре виджета, вид выбирается прямо в списке виджетов Android: 2 валюты, все валюты в ряд, 4 столбиком и один курс 1×1. Нажатие открывает окно быстрого пересчёта.
-- Цветовые темы для приложения и виджета, в том числе градиенты и своя.
-- Значки приложения разных цветов на выбор.
+Чтобы установить, скачайте APK на телефон, откройте файл и нажмите «Установить». [По шагам](#установка)
+
+### Возможности
+
+#### Пересчёт
+
+- Больше 160 валют с поиском. Какие показывать и в каком порядке, выбираете вы.
+- Суммы и проценты прямо в поле суммы: `1200+350`, `12000−30%`.
+- Два источника курсов. Если один не отвечает или убрал валюту, выручит другой. Если они расходятся больше чем на 5%, приложение предупредит.
+- Работает без сети по последним сохранённым курсам и предупреждает, если им больше трёх дней. Для первого запуска без сети есть встроенные запасные курсы.
+- Свои курсы вместо автоматических, например из обменника.
+
+#### Обменники и график
+
+- **Сверить курс обменника.** Впишите курсы с табло и ещё до обмена увидите, сколько потеряете по сравнению с рыночным курсом.
+- **История обменников.** Записывайте обменники по дороге и добавляйте комментарий. Лучший курс дня будет первым.
+- **График курса** за неделю, месяц, полгода или год. Ведите по нему пальцем, чтобы увидеть курс на любой день.
+
+#### Дополнения
+
+Дополнения приносят данные, которые нужны не всем. Приложение работает и без них, а скачивает эти данные, только когда вы добавите дополнение. Например, с курсами банков можно сравнить банки с рыночным курсом, считать по курсу выбранного банка и посмотреть, как он менялся. Курсы банков есть пока не для всех стран.
+
+#### Виджеты
+
+- Четыре вида на выбор прямо в списке виджетов Android: 2 валюты, до 5 валют в ряд, 4 валюты столбиком и один курс в одной клетке.
+- Нажмите на виджет, чтобы пересчитать сумму в маленьком окне, не открывая приложение. Нажатие на результат там копирует его.
+
+#### Внешний вид
+
+- Цветовые темы для приложения и виджетов: однотонные, градиенты или своя. Светлый или тёмный режим.
+- Значки приложения разных цветов.
 - Быстрая настройка при первом запуске: цвет, валюты и виджет.
-- Английский, русский, армянский и французский языки. Язык берётся с устройства (если его нет в списке, будет английский) или выбирается в настройках.
+- Английский, русский, армянский и французский. Язык берётся с телефона, или его можно выбрать в меню.
+- Кот, которого можно погладить.
 
-Курсы среднерыночные и нужны только для справки: в обменниках и банках курс обычно на 1–3% хуже.
+> Курсы нужны только для справки. Рыночный курс лежит посередине между покупкой и продажей, поэтому в банках и обменниках обычно дают меньше.
 
-**Установка.** Нужен Android 8.0 или новее. Откройте на телефоне [последний релиз](https://github.com/samveselov/bangarang-exchange/releases/latest), скачайте файл `.apk` и откройте его. Android попросит разрешить установку из браузера: разрешите и нажмите «Установить».
+### Установка
 
-**Обновления.** Раз в день, когда вы открываете приложение, оно проверяет, нет ли на GitHub новой версии, и предлагает обновиться. Файл скачивается только после нажатия «Обновить», а установку подтверждаете вы. Проверку можно выключить в настройках.
+Нужен Android 8.0 или новее. Файл меньше 1&nbsp;МБ. Если экраны выглядят сломанными, обновите Android System WebView в Google Play.
 
-**Данные и лицензии.** Курсы: [Exchange Rate API](https://www.exchangerate-api.com), запасные курсы: [exchange-api](https://github.com/fawazahmed0/exchange-api), названия валют: [Unicode CLDR](https://cldr.unicode.org). Код под лицензией [MIT](LICENSE), остальное перечислено в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). О данных на телефоне и в сети: [PRIVACY.md](PRIVACY.md#русский).
+1. Скачайте на телефон [bangarang-exchange.apk](https://github.com/samveselov/bangarang-exchange/releases/latest/download/bangarang-exchange.apk).
+2. Откройте скачанный файл. Android попросит разрешить установку приложений из браузера: разрешите и вернитесь назад.
+3. Нажмите «Установить».
+
+Что нового в каждой версии, написано на [странице релизов](https://github.com/samveselov/bangarang-exchange/releases).
+
+### Обновления
+
+Раз в день, когда вы открываете приложение, оно спрашивает у GitHub, нет ли новой версии. Если она есть, приложение показывает, что нового, и предлагает обновиться. Файл скачивается только после нажатия «Обновить», его контрольная сумма SHA-256 сверяется с той, которую публикует GitHub, а установку подтверждаете вы. В первый раз Android ещё попросит разрешить этому приложению устанавливать обновления.
+
+Ежедневную проверку можно выключить в меню и проверять вручную.
+
+<details>
+<summary><b>Собрать самому</b></summary>
+
+Нужны JDK 17 или новее и Android SDK с платформой 37. Проще всего открыть проект в [Android Studio](https://developer.android.com/studio). Из командной строки: `./gradlew assembleDebug`, в Windows `gradlew.bat assembleDebug`. Результат: `app/build/outputs/apk/debug/app-debug.apk`.
+
+Все экраны приложения собраны на одной веб-странице в `app/src/main/assets`, её показывает WebView. Виджеты, окно быстрого пересчёта и обновление написаны на Java, в `app/src/main/java`. Порядок выпуска версии описан выше по-английски, в разделе Release checklist.
+
+</details>
+
+### Источники данных
+
+- [Rates By Exchange Rate API](https://www.exchangerate-api.com), курсы обновляются раз в день.
+- Второй источник и график курса: [Frankfurter](https://frankfurter.dev), ежедневная смесь курсов центробанков и других официальных источников.
+- Необязательные дополнения: [bangarang-banks](https://github.com/samveselov/bangarang-banks), скачиваются, только если вы их добавили.
+- Запасные курсы: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
+- Названия и знаки валют: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
+
+### Лицензия
+
+Код под лицензией [MIT](LICENSE). У библиотек, картинок и данных свои условия, они перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Что приложение хранит и отправляет, описано в [PRIVACY.md](PRIVACY.md#русский).
+
+Сделано с помощью [Claude Code](https://claude.com/claude-code).
 
 ---
 

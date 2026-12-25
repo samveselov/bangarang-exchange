@@ -1,3 +1,57 @@
+## 2.8.6 — 2026-12-25
+
+### English
+- Booth rate check: a screen that looks like the board at an exchange booth. Copy the rates and see how much you’d lose before you exchange. The button is at the bottom of the main screen
+- Booth history: save the booths you pass, add a comment, and the best rate of the day comes first
+- Rate chart for a week, a month, six months and a year, with the Georgian lari, the Turkish lira and the Iranian rial. Slide your finger to see any day
+- A menu instead of settings: everything the app can do is at the top, the settings are below as before
+- An add-on with bank rates: turn it on in the menu, Bank rates. See which bank is better for your amount, convert at its rate, look at its chart and compare banks. Not for every country yet
+- Switch to another app and come back: your calculation stays where it was
+- Screens are no longer see-through on phones with an old Android System WebView
+- A second source of rates. If one stops responding or drops a currency, the other steps in. If they disagree, the app warns you
+- If no new rates arrive for over three days, the app warns you. The header is cleaner: tap ↻ to see when the rates were updated
+- A “000” key and percent: 12000−30%
+- Large phone fonts no longer cut off buttons and text
+
+### Русский
+- «Сверить курс обменника»: экран как табло у обменника. Впишите курсы и до обмена увидите, сколько потеряете. Кнопка внизу главного экрана
+- История обменников: записывайте их по дороге с комментарием, лучший курс за день будет первым
+- График курса за неделю, месяц, полгода и год, есть лари, лира и иранский риал. Ведите пальцем, чтобы увидеть любой день
+- Меню вместо настроек: сверху всё, что умеет приложение, ниже прежние настройки
+- Дополнение с курсами банков: включается в меню, «Курсы банков». Видно, где лучше для вашей суммы, можно считать по курсу банка, смотреть его график и сравнивать банки. Пока есть не для всех стран
+- Можно уйти в другое приложение и вернуться: расчёт останется на месте
+- На телефонах со старым Android System WebView экраны больше не просвечивают
+- Второй источник курсов. Если один не отвечает или убрал валюту, выручит другой. Если они расходятся, приложение предупредит
+- Если новый курс не приходит больше трёх дней, приложение предупредит. В шапке стало спокойнее: когда обновлён курс, видно по кнопке ↻
+- Кнопка «000» и проценты: 12000−30%
+- При крупном шрифте телефона кнопки и надписи больше не обрезаются
+
+### Հայերեն
+- «Ստուգել փոխանակման կետը». էկրանը նման է փոխանակման կետի ցուցատախտակին։ Գրեք փոխարժեքները և դեռ չփոխանակած կտեսնեք, թե որքան կկորցնեք։ Կոճակը գլխավոր էկրանի ներքևում է
+- Փոխանակման կետերի պատմություն. ճանապարհին պահեք կետերը մեկնաբանությամբ, և օրվա լավագույն փոխարժեքը կլինի առաջինը
+- Փոխարժեքի գրաֆիկ մեկ շաբաթվա, մեկ ամսվա, վեց ամսվա և մեկ տարվա համար, կան նաև լարին, լիրան և իրանական ռիալը։ Մատը տարեք՝ ցանկացած օրը տեսնելու համար
+- Մենյու կարգավորումների փոխարեն. վերևում այն ամենն է, ինչ կարող է հավելվածը, ներքևում նախկին կարգավորումներն են
+- Բանկերի փոխարժեքների հավելում. միացվում է մենյուում՝ «Բանկերի փոխարժեքները»։ Կտեսնեք, թե որ բանկն է ձեռնտու ձեր գումարի համար, կհաշվեք նրա փոխարժեքով, կնայեք գրաֆիկը և կհամեմատեք բանկերը։ Դեռ ոչ բոլոր երկրների համար է
+- Կարող եք անցնել այլ հավելված և վերադառնալ. հաշվարկը կմնա իր տեղում
+- Հին Android System WebView ունեցող հեռախոսներում էկրաններն այլևս թափանցիկ չեն
+- Փոխարժեքների երկրորդ աղբյուր։ Եթե մեկը չի պատասխանում կամ հանել է արժույթը, կօգնի մյուսը։ Եթե դրանք տարբերվում են, հավելվածը կզգուշացնի
+- Եթե երեք օրից ավելի նոր փոխարժեք չի գալիս, հավելվածը կզգուշացնի։ Էկրանի վերևում ավելորդ գրություն չկա. թարմացման ժամը կտեսնեք ↻ կոճակով
+- «000» կոճակ և տոկոսներ՝ 12000−30%
+- Հեռախոսի խոշոր տառաչափի դեպքում կոճակներն ու գրություններն այլևս չեն կտրվում
+
+### Français
+- « Vérifier le bureau de change » : un écran qui imite le tableau des taux d’un bureau de change. Recopiez les taux et voyez avant de changer combien vous perdriez. Le bouton est en bas de l’écran principal
+- Historique des bureaux de change : enregistrez avec un commentaire ceux que vous croisez, le meilleur taux du jour sera en tête
+- Courbe du taux sur une semaine, un mois, six mois et un an, avec le lari géorgien, la livre turque et le rial iranien. Faites glisser le doigt pour voir n’importe quel jour
+- Un menu à la place des paramètres : en haut, tout ce que l’application sait faire ; en dessous, les paramètres comme avant
+- Un complément avec les taux des banques : activez-le dans le menu, « Taux des banques ». Voyez quelle banque convient le mieux à votre montant, calculez à son taux, regardez sa courbe et comparez les banques. Pas encore pour tous les pays
+- Passez à une autre application et revenez : votre calcul reste en place
+- Les écrans ne sont plus transparents sur les téléphones avec un ancien Android System WebView
+- Une seconde source de taux. Si l’une ne répond plus ou retire une devise, l’autre prend le relais. Si elles divergent, l’application vous prévient
+- Si aucun nouveau taux n’arrive pendant plus de trois jours, l’application vous prévient. L’en-tête est plus sobre : touchez ↻ pour voir quand les taux ont été mis à jour
+- Une touche « 000 » et les pourcentages : 12000−30 %
+- Avec une grande police système, les boutons et les textes ne sont plus coupés
+
 ## 2.7.2 — 2026-12-24
 
 ### English

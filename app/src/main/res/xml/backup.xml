@@ -3,4 +3,5 @@
 <full-backup-content>
     <include domain="sharedpref" path="." />
     <include domain="root" path="app_webview" />
+    <exclude domain="sharedpref" path="quick.xml" />
 </full-backup-content>

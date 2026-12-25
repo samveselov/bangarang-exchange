@@ -6,7 +6,10 @@
     <string name="op_minus">минус</string>
     <string name="op_times">умножить</string>
     <string name="op_divide">разделить</string>
-    <string name="status_live">Курс на %s</string>
+    <string name="op_percent">процент</string>
+    <string name="op_zeros">три нуля</string>
+    <string name="status_live">Рыночный курс на %s</string>
+    <string name="status_aged">Курс старый, на %s</string>
     <string name="status_offline">Нет сети, курс на %s</string>
     <string name="status_backup">Нет сети, запасной курс на %s</string>
     <string name="status_manual">Свои курсы</string>

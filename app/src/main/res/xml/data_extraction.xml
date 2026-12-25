@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Только настройки: страница хранит их в localStorage (app_webview), виджеты в sharedpref -->
+<!-- Только настройки: страница хранит их в localStorage (app_webview), виджеты в sharedpref.
+     quick.xml не копируется: это расчёт быстрого окна, он нужен час и только на этом телефоне -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="." />
         <include domain="root" path="app_webview" />
+        <exclude domain="sharedpref" path="quick.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
         <include domain="root" path="app_webview" />
+        <exclude domain="sharedpref" path="quick.xml" />
     </device-transfer>
 </data-extraction-rules>

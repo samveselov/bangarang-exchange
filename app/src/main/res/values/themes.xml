@@ -46,5 +46,11 @@
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">22sp</item>
+        <!-- При крупном шрифте знак не должен вылезать из кружка -->
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">22sp</item>
     </style>
 </resources>

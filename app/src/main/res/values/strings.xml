@@ -7,7 +7,10 @@
     <string name="op_minus">minus</string>
     <string name="op_times">times</string>
     <string name="op_divide">divided by</string>
-    <string name="status_live">Rates as of %s</string>
+    <string name="op_percent">percent</string>
+    <string name="op_zeros">three zeros</string>
+    <string name="status_live">Market rate, %s</string>
+    <string name="status_aged">Old rates, as of %s</string>
     <string name="status_offline">Offline, rates as of %s</string>
     <string name="status_backup">Offline, backup rates as of %s</string>
     <string name="status_manual">Your own rates</string>

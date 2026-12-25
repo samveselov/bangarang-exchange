@@ -41,6 +41,13 @@ import java.util.regex.Pattern;
 final class Rates {
 
     private static final String API = "https://open.er-api.com/v6/latest/EUR";
+    /** Второй источник, смесь курсов центробанков: на случай, если первый не ответил, завис или потерял валюту. */
+    private static final String API2 = "https://api.frankfurter.dev/v2/rates?base=EUR";
+    private static final long DAY_MS = 24 * 60 * 60_000L;
+    /** Курс старше трёх суток считается застрявшим. */
+    private static final long AGED_MS = 3 * DAY_MS;
+    /** Первый источник обновляется раз в сутки; пока его курс моложе, на второй не переходим. */
+    private static final long LAG_MS = 36 * 60 * 60_000L;
     /** Курсы на сервере меняются раз в сутки, чаще раза в час спрашивать незачем. */
     private static final long FRESH_MS = 60 * 60_000L;
 
@@ -64,6 +71,8 @@ final class Rates {
     final boolean manual;
     /** Время курса на сервере; 0 — работаем на запасных курсах. */
     final long time;
+    /** Курсы из второго источника: у него известен только день, без часов. */
+    final boolean second;
     /** Последняя попытка обновления не удалась. */
     final boolean failed;
     /** Обновлять курсы самостоятельно, а не только по кнопке. */
@@ -95,6 +104,7 @@ final class Rates {
         JSONObject live = parse(p.getString("live", null));
         manual = own != null;
         time = live != null ? p.getLong("time", 0) : 0;
+        second = live != null && p.getBoolean("second", false);
         failed = p.getBoolean("failed", false);
         auto = p.getBoolean("auto", true);
         if (live != null) putRates(perEur, live);
@@ -132,7 +142,7 @@ final class Rates {
         vertical = "down".equals(page.optString("dir"));
     }
 
-    private static void readCurrencies(Context c) {
+    private static synchronized void readCurrencies(Context c) {
         if (backupDate != null) return;
         try (InputStream in = c.getAssets().open("currencies.json")) {
             JSONObject json = new JSONObject(readText(in));
@@ -196,19 +206,95 @@ final class Rates {
 
     // ---- обновление
 
-    /** Скачивает курсы. Вызывать не из главного потока. */
+    /** Скачивает курсы. Вызывать не из главного потока. Правила те же, что в refresh() на странице. */
     static boolean fetch(Context c) {
+        readCurrencies(c);
+        List<String> need = new ArrayList<>(); // валюты с экрана
+        JSONObject page = parse(prefs(c).getString("page", null));
+        JSONArray list = page == null ? null : page.optJSONArray("shown");
+        for (int i = 0; list != null && i < list.length(); i++) need.add(list.optString(i));
+        if (need.isEmpty()) need.addAll(DEFAULT_SHOWN);
+
+        long now = System.currentTimeMillis(), time = 0;
+        Map<String, Double> first = null;
         try {
-            JSONObject json = new JSONObject(download());
+            JSONObject json = new JSONObject(download(API));
             if (!"success".equals(json.optString("result"))) throw new IOException("bad result");
-            long now = System.currentTimeMillis();
-            long time = json.optLong("time_last_update_unix") * 1000;
-            if (saveLive(c, json.getJSONObject("rates"), time > 0 ? time : now, now)) return true;
+            Map<String, Double> got = new HashMap<>();
+            putRates(got, json.getJSONObject("rates"));
+            if (!usable(got)) throw new IOException("bad rates");
+            time = json.optLong("time_last_update_unix") * 1000;
+            if (time <= 0) time = now;
+            first = got;
         } catch (IOException | JSONException ignored) {
-            // Ниже запоминаем, что обновить не удалось
+            // Пробуем второй источник
+        }
+        JSONObject live = parse(prefs(c).getString("live", null));
+        long kept = live == null ? 0 : prefs(c).getLong("time", 0);
+        if (kept > now + DAY_MS) kept = 0;
+        // Отстал и тот, кто отдаёт курс заметно старше уже сохранённого: назад не откатываемся
+        boolean behind = first != null && kept - time > LAG_MS, stuck = behind || first != null && now - time > AGED_MS;
+        if (first != null && !stuck && first.keySet().containsAll(need)) {
+            return saveLive(c, new JSONObject(first), time, now, false);
+        }
+
+        Map<String, Double> spare = new HashMap<>();
+        long day = second(spare, need);
+        boolean near = day > 0 && now - day < AGED_MS + DAY_MS;
+        if (first != null) {
+            if (near && stuck && day > time && day >= kept) {
+                first.putAll(spare);
+                return saveLive(c, new JSONObject(first), day, now, true);
+            }
+            if (behind) return keepLive(c, now);
+            if (near) for (Map.Entry<String, Double> e : spare.entrySet()) first.putIfAbsent(e.getKey(), e.getValue());
+            return saveLive(c, new JSONObject(first), time, now, false);
+        }
+        if (day > 0) {
+            if (near && (live == null || now - kept > LAG_MS && day > kept)) {
+                Map<String, Double> all = new HashMap<>(); // чего нет во втором источнике, остаётся прежним
+                if (live != null) putRates(all, live);
+                all.putAll(spare);
+                return saveLive(c, new JSONObject(all), day, now, true);
+            }
+            if (live != null) return keepLive(c, now);
         }
         prefs(c).edit().putBoolean("failed", true).apply();
         return false;
+    }
+
+    /** Сеть есть, а сохранённые курсы новее или ещё свежие: запоминаем только, что проверили. */
+    private static boolean keepLive(Context c, long now) {
+        prefs(c).edit().putLong("fetched", now).putBoolean("failed", false).apply();
+        return true;
+    }
+
+    /** Второй источник: курсы складывает в out, возвращает самый старый день среди нужных валют или 0, если не вышло. */
+    private static long second(Map<String, Double> out, List<String> need) {
+        try {
+            JSONArray list = new JSONArray(download(API2));
+            SimpleDateFormat days = new SimpleDateFormat("yyyy-MM-dd HH:mm Z", Locale.US);
+            long oldest = Long.MAX_VALUE, now = System.currentTimeMillis();
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject item = list.getJSONObject(i);
+                String code = item.optString("quote");
+                double v = item.optDouble("rate");
+                long day = days.parse(item.optString("date") + " 12:00 +0000").getTime();
+                // Кроме валют там есть криптовалюты и давно закрытые ряды
+                if (!SYMBOLS.containsKey(code) || !(v > 0) || Double.isInfinite(v) || now - day > 30 * DAY_MS) continue;
+                out.put(code, v);
+                if (need.contains(code)) oldest = Math.min(oldest, day);
+            }
+            out.put("EUR", 1.0);
+            return usable(out) && oldest < Long.MAX_VALUE ? oldest : 0;
+        } catch (IOException | JSONException | ParseException e) {
+            return 0;
+        }
+    }
+
+    /** Без них ответ считаем испорченным: курсы идут к евро, а в списке по умолчанию нужны хотя бы две валюты. */
+    private static boolean usable(Map<String, Double> rates) {
+        return rates.containsKey("EUR") && rates.containsKey("USD");
     }
 
     /** Время из будущего (часы телефона переводили) не считается, иначе старые курсы казались бы свежими. */
@@ -225,22 +311,23 @@ final class Rates {
     }
 
     /** Сохраняет все валюты, которые прислал сервер. */
-    private static synchronized boolean saveLive(Context c, JSONObject live, long time, long fetched) {
+    private static synchronized boolean saveLive(Context c, JSONObject live, long time, long fetched,
+                                                 boolean second) {
         Map<String, Double> rates = new HashMap<>();
         putRates(rates, live);
-        // Без них ответ считаем испорченным: курсы идут к евро, а в списке по умолчанию нужны хотя бы две валюты
-        if (!rates.containsKey("EUR") || !rates.containsKey("USD")) return false;
+        if (!usable(rates)) return false;
         prefs(c).edit()
                 .putString("live", new JSONObject(rates).toString())
                 .putLong("time", time)
                 .putLong("fetched", fetched)
+                .putBoolean("second", second)
                 .putBoolean("failed", false)
                 .apply();
         return true;
     }
 
-    private static String download() throws IOException {
-        HttpURLConnection http = (HttpURLConnection) new URL(API).openConnection();
+    private static String download(String url) throws IOException {
+        HttpURLConnection http = (HttpURLConnection) new URL(url).openConnection();
         http.setConnectTimeout(4000);
         http.setReadTimeout(4000);
         http.setUseCaches(false);
@@ -263,7 +350,7 @@ final class Rates {
 
     // ---- обмен со страницей
 
-    /** {r: курсы, t: время курса, f: когда скачали} — в том же виде, в каком их хранит страница. */
+    /** {r: курсы, t: время курса, f: когда скачали, s: 1 для второго источника} — как хранит страница. */
     static synchronized String liveForPage(Context c) {
         SharedPreferences p = prefs(c);
         JSONObject live = parse(p.getString("live", null));
@@ -271,7 +358,8 @@ final class Rates {
         try {
             return new JSONObject().put("r", live)
                     .put("t", p.getLong("time", 0))
-                    .put("f", p.getLong("fetched", 0)).toString();
+                    .put("f", p.getLong("fetched", 0))
+                    .put("s", p.getBoolean("second", false) ? 1 : 0).toString();
         } catch (JSONException e) {
             return "null";
         }
@@ -296,7 +384,8 @@ final class Rates {
         JSONObject live = in.optJSONObject("live");
         if (live != null && live.optJSONObject("r") != null
                 && past(live.optLong("f")) > past(p.getLong("fetched", 0))) {
-            saveLive(c, live.optJSONObject("r"), live.optLong("t"), live.optLong("f"));
+            saveLive(c, live.optJSONObject("r"), live.optLong("t"), live.optLong("f"),
+                    live.optInt("s") == 1);
         }
         SharedPreferences.Editor e = p.edit();
         JSONObject own = in.optJSONObject("manual");
@@ -363,9 +452,9 @@ final class Rates {
     }
 
     private static final String GAP = "\\s\\u00a0\\u202f'’", OP = "[-+−*×/÷]", FREE = "[" + GAP + "¤]*",
-            NUM = "(?:[0-9][0-9" + GAP + ".,]*|[.,][0-9]+)";
+            NUM = "(?:[0-9][0-9" + GAP + ".,]*|[.,][0-9]+)", ONE = NUM + "(?:" + FREE + "%)?";
     private static final Pattern NUMBER = Pattern.compile(NUM), SUM = Pattern.compile(
-            OP + "?" + FREE + NUM + "(?:" + FREE + OP + FREE + NUM + ")*(?:" + FREE + OP + "$)?");
+            OP + "?" + FREE + ONE + "(?:" + FREE + OP + FREE + ONE + ")*(?:" + FREE + OP + "$)?");
 
     /**
      * Вставленная сумма: «12,50 €», «$1,200», «1.234,56», арабские цифры. Лишнее убирает, дробь пишет знаком языка
@@ -409,13 +498,39 @@ final class Rates {
     }
 
     static boolean isExpression(String s) {
-        return s.matches(".*[+\\-−*×/÷].*");
+        return s.matches(".*[+\\-−*×/÷%].*");
+    }
+
+    /** Знак действия; процент сюда не входит, он часть числа. */
+    static boolean isSign(char c) {
+        return "+-−*×/÷".indexOf(c) >= 0;
+    }
+
+    /** Сумма кончается целым числом, к которому можно дописать три нуля: к «0» и «1,5» нельзя. */
+    boolean takesZeros(String s) {
+        String n = s.replaceAll(english() ? "[\\s\\u00a0\\u202f,]" : "[\\s\\u00a0\\u202f]", "").replaceAll(".*[+\\-−*×/÷%]", "");
+        return n.matches("[0-9]{1,12}") && n.matches(".*[1-9].*");
+    }
+
+    private static final Pattern PART =
+            Pattern.compile("(?<=[0-9.%)])([+\\-])([0-9]+\\.?[0-9]*|\\.[0-9]+)%(?=[+\\-]|$)");
+
+    /** Как на обычном калькуляторе: 200+10% прибавляет десятую часть от всего, что слева, а 200×10% это 20. */
+    private static String percents(String s) {
+        for (Matcher m; (m = PART.matcher(s)).find(); ) {
+            s = "(" + s.substring(0, m.start()) + ")*(1" + m.group(1) + m.group(2) + "/100)" + s.substring(m.end());
+        }
+        return s.replaceAll("([0-9.]+)%", "($1/100)");
     }
 
     /** Число или пример вроде «1200+350»; недописанный знак в конце не мешает. NaN, если посчитать нельзя. */
     static double calculate(String s) {
         s = s.replace('×', '*').replace('÷', '/').replace('−', '-').replaceAll("[+\\-*/]+\\.?$", "");
-        if (!s.matches("[0-9.+\\-*/]+")) return Double.NaN;
+        if (!s.matches("[0-9.+\\-*/%]+")) return Double.NaN;
+        if (s.indexOf('%') >= 0) {
+            if (s.matches(".*%[0-9.%].*")) return Double.NaN;
+            s = percents(s);
+        }
         try {
             if (!isExpression(s)) return Double.parseDouble(s);
             double v = new ExpressionBuilder(s).build().evaluate();
@@ -429,7 +544,9 @@ final class Rates {
     String status() {
         if (manual) return text(R.string.status_manual);
         if (time == 0) return text(R.string.status_backup, backupDay());
-        return text(failed ? R.string.status_offline : R.string.status_live, when());
+        // Второй источник сообщает только день, ему на сутки больше. То же правило в outdated на странице
+        boolean aged = System.currentTimeMillis() - time > AGED_MS + (second ? DAY_MS : 0);
+        return text(aged ? R.string.status_aged : failed ? R.string.status_offline : R.string.status_live, when());
     }
 
     /** Короткая подпись для виджета. */
@@ -441,8 +558,9 @@ final class Rates {
 
     private String when() {
         // У давнего курса вместо времени год, чтобы он не казался сегодняшним
-        boolean old = System.currentTimeMillis() - time > 60L * 24 * 3600 * 1000;
-        String pattern = english() ? (old ? "MMM d, yyyy" : "MMM d, h:mm a") : (old ? "d MMM yyyy" : "d MMM, HH:mm");
+        boolean old = System.currentTimeMillis() - time > 60 * DAY_MS;
+        String pattern = english() ? (old ? "MMM d, yyyy" : second ? "MMM d" : "MMM d, h:mm a")
+                : (old ? "d MMM yyyy" : second ? "d MMM" : "d MMM, HH:mm");
         return new SimpleDateFormat(pattern, locale).format(new Date(time));
     }
 

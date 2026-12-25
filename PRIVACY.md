@@ -6,29 +6,61 @@ bangarang exchange collects nothing about you. It has no accounts, ads or analyt
 
 ## What is stored on your phone
 
-- the last amount, the chosen currencies and their order, and your own rates if you entered them;
-- the language, color theme, widget and update settings;
-- the last downloaded rates, and the time and result of the last update check.
+- what you typed last, the chosen currencies and their order, and your own rates if you entered them;
+- the language, color theme, light or dark mode, app icon, widget and update settings;
+- the exchange booth rates you entered, the booth history with your comments and the last charts you opened;
+- the last downloaded rates, and the time and result of the last update check;
+- if you added an add-on: its data and what you chose on its screens;
+- a few marks for the app itself, for example, which version you opened last.
 
-All of this stays on the phone and is deleted when you uninstall the app. There is one exception that depends on you: if backup is turned on in your Android settings, Android itself may copy the app's settings to your Google account or to your new phone.
+All of this stays on the phone and is deleted when you uninstall the app. You can also delete a saved booth or the whole booth history in the app, and removing an add-on deletes its data.
+
+There is one exception that depends on you: if backup is turned on in your Android settings, Android itself may copy this data to your Google account or to your new phone.
 
 ## When the app goes online
 
-| Service | Why | When |
-| --- | --- | --- |
-| open.er-api.com ([Exchange Rate API](https://www.exchangerate-api.com)) | to download exchange rates | when you open the app or the quick window and the saved rates are more than an hour old, every few hours while the widget is on the home screen, and when you tap ↻ |
-| api.github.com | to find out if there is a new version | once a day when you open the app, and when you tap "Check now" |
-| github.com and the GitHub file server it redirects to | to download the new version | only after you tap "Update" |
+**[Exchange Rate API](https://www.exchangerate-api.com)** (`open.er-api.com`), to download exchange rates:
 
-The app sends no amounts, currencies or settings to them. As with any website, these services see your IP address. They handle it under their own rules: [Exchange Rate API terms](https://www.exchangerate-api.com/terms), [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- when you open the app, return to it or open the quick window, if the saved rates are more than an hour old;
+- when you add a widget, and every few hours while it is on the home screen;
+- when you tap ↻.
 
-You can turn off automatic rate updates and the daily update check in Settings. Then the app goes online only when you tap a button.
+**[Frankfurter](https://frankfurter.dev)** (`api.frankfurter.dev`), to check the rates against a second source, to use it if the first one fails, and to show the rate chart:
+
+- the rates: together with the first source, usually no more than twice a day;
+- the chart: when you open it or choose another pair, if the saved chart is more than six hours old.
+
+**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** on GitHub (`raw.githubusercontent.com`), for the optional add-ons:
+
+- the list of add-ons: when you open the Add-ons screen, or Bank rates before you have added the add-on;
+- the rates: only after you add the add-on, then when you open the app or return to it, if they are more than three hours old, and when you tap ↻;
+- the history of these rates: when you open it, if the saved one is more than six hours old.
+
+**GitHub** (`api.github.com`, `github.com` and the file server it redirects to), for new versions of the app:
+
+- to find out if there is one: once a day when you open the app or return to it, and when you tap "Check now";
+- to download it: only after you tap "Update".
+
+The app never sends them your amounts, settings, booth history or the bank you chose. What they can see:
+
+- all of them: your IP address, as with any website, and possibly the phone model and Android version, which Android adds to requests;
+- Frankfurter: the pair of currencies in the chart you open, because it has to return the right chart;
+- GitHub: that your phone asked for a new version, the list of add-ons or the data of the one you added.
+
+They handle this under their own rules: [Exchange Rate API terms](https://www.exchangerate-api.com/terms), [Frankfurter](https://frankfurter.dev/#faq), [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+The app does not contact banks. Links to websites open in your browser, and only when you tap them. If you share the app, Android passes the link or the file to the app you choose.
+
+The screens are shown by Android WebView, a system component made by Google. The app has turned off its diagnostic reports to Google.
+
+You can turn off automatic rate updates and the daily update check in the app menu, under the gear. Then the app goes online only when you tap a button, open a chart, open the Add-ons screen, or open Bank rates before you have added the add-on.
 
 ## Permissions
 
 - `INTERNET`: to download rates and updates.
 - `REQUEST_INSTALL_PACKAGES`: to pass a downloaded update to the Android installer. Android asks you to confirm every installation.
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`: added by WorkManager, the Android library that updates the widget in the background, waits for a connection and resumes after a restart.
+- `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: added by AndroidX. It belongs to this app only and keeps other apps from sending it internal messages.
 
 The app has no access to your location, contacts, camera or files.
 
@@ -42,29 +74,61 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 ### Что хранится на телефоне
 
-- последняя сумма, выбранные валюты и их порядок, а также свои курсы, если вы их ввели;
-- язык, цветовая тема, настройки виджета и обновлений;
-- последние скачанные курсы, время и результат последней проверки обновлений.
+- то, что вы вписали последним, выбранные валюты и их порядок, а также свои курсы, если вы их ввели;
+- язык, цветовая тема, светлый или тёмный режим, значок приложения, настройки виджета и обновлений;
+- курсы обменников, которые вы вписали, история обменников с вашими комментариями и последние открытые графики;
+- последние скачанные курсы, время и результат последней проверки обновлений;
+- если вы добавили дополнение: его данные и то, что вы выбрали на его экранах;
+- несколько пометок для самого приложения, например какую версию вы открывали последней.
 
-Всё это остаётся на телефоне и удаляется вместе с приложением. Одно исключение зависит от вас: если в настройках Android включено резервное копирование, сам Android может скопировать настройки приложения в ваш аккаунт Google или на новый телефон.
+Всё это остаётся на телефоне и удаляется вместе с приложением. Записанный обменник или всю историю обменников можно удалить и в самом приложении, а если убрать дополнение, удалятся и его данные.
+
+Одно исключение зависит от вас: если в настройках Android включено резервное копирование, сам Android может скопировать эти данные в ваш аккаунт Google или на новый телефон.
 
 ### Когда приложение выходит в интернет
 
-| Сервис | Зачем | Когда |
-| --- | --- | --- |
-| open.er-api.com ([Exchange Rate API](https://www.exchangerate-api.com)) | скачать курсы валют | когда вы открываете приложение или окно быстрого пересчёта, а сохранённым курсам больше часа; раз в несколько часов, пока на главном экране стоит виджет; по кнопке ↻ |
-| api.github.com | узнать, есть ли новая версия | раз в день, когда вы открываете приложение, и по кнопке «Проверить сейчас» |
-| github.com и файловый сервер GitHub, куда он перенаправляет | скачать новую версию | только после нажатия «Обновить» |
+**[Exchange Rate API](https://www.exchangerate-api.com)** (`open.er-api.com`), чтобы скачать курсы валют:
 
-Суммы, валюты и настройки приложение им не передаёт. Как и любой сайт, эти сервисы видят ваш IP-адрес и обращаются с ним по своим правилам: [условия Exchange Rate API](https://www.exchangerate-api.com/terms), [политика конфиденциальности GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- когда вы открываете приложение, возвращаетесь в него или открываете окно быстрого пересчёта, а сохранённым курсам больше часа;
+- когда вы добавляете виджет, и раз в несколько часов, пока он на главном экране;
+- по кнопке ↻.
 
-Автоматическое обновление курсов и ежедневную проверку обновлений можно выключить в настройках. Тогда приложение выходит в интернет, только когда вы нажимаете кнопку.
+**[Frankfurter](https://frankfurter.dev)** (`api.frankfurter.dev`), чтобы сверить курсы со вторым источником, взять их оттуда, если первый не отвечает, и показать график курса:
+
+- курсы: вместе с первым источником, обычно не чаще двух раз в день;
+- график: когда вы открываете его или выбираете другую пару, а сохранённому графику больше шести часов.
+
+**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** на GitHub (`raw.githubusercontent.com`), для необязательных дополнений:
+
+- список дополнений: когда вы открываете экран «Дополнения» или «Курсы банков», пока дополнение не добавлено;
+- курсы: только после того, как вы добавили дополнение; дальше, когда вы открываете приложение или возвращаетесь в него, если курсам больше трёх часов, и по кнопке ↻;
+- история этих курсов: когда вы её открываете, а сохранённой больше шести часов.
+
+**GitHub** (`api.github.com`, `github.com` и файловый сервер, куда он перенаправляет), для новых версий приложения:
+
+- узнать, есть ли новая версия: раз в день, когда вы открываете приложение или возвращаетесь в него, и по кнопке «Проверить сейчас»;
+- скачать её: только после нажатия «Обновить».
+
+Суммы, настройки, историю обменников и выбранный банк приложение им никогда не передаёт. Что они могут увидеть:
+
+- все: ваш IP-адрес, как и любой сайт, и, возможно, модель телефона и версию Android, которые Android добавляет к запросам;
+- Frankfurter: пару валют на графике, который вы открыли, иначе он не пришлёт нужный график;
+- GitHub: что ваш телефон запросил сведения о новой версии, список дополнений или данные того, которое вы добавили.
+
+Они обращаются с этим по своим правилам: [условия Exchange Rate API](https://www.exchangerate-api.com/terms), [Frankfurter](https://frankfurter.dev/#faq), [политика конфиденциальности GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+К банкам приложение не обращается. Ссылки на сайты открываются в вашем браузере и только по нажатию. Если вы делитесь приложением, Android передаёт ссылку или файл в ту программу, которую вы выбрали.
+
+Экраны показывает Android WebView, системный компонент Google. Отправку его диагностических отчётов в Google приложение отключило.
+
+Автоматическое обновление курсов и ежедневную проверку обновлений можно выключить в меню приложения, под шестерёнкой. Тогда приложение выходит в интернет, только когда вы нажимаете кнопку, открываете график, экран «Дополнения» или «Курсы банков», пока дополнение не добавлено.
 
 ### Разрешения
 
 - `INTERNET`: скачивать курсы и обновления.
 - `REQUEST_INSTALL_PACKAGES`: передать скачанное обновление установщику Android. Каждую установку подтверждаете вы.
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`: их добавляет WorkManager, библиотека Android, которая обновляет виджет в фоне, ждёт появления сети и продолжает работу после перезагрузки.
+- `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: его добавляет AndroidX. Оно принадлежит только этому приложению и не даёт другим приложениям слать ему внутренние сообщения.
 
 Доступа к местоположению, контактам, камере и файлам у приложения нет.
 

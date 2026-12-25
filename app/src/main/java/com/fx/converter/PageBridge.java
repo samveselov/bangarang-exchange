@@ -5,6 +5,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.webkit.JavascriptInterface;
 
+import org.json.JSONObject;
+
 /** Мост со страницей: в JavaScript доступен как window.FxNative. */
 final class PageBridge {
 
@@ -41,6 +43,13 @@ final class PageBridge {
     @JavascriptInterface
     public String kept(String key) {
         return context.getSharedPreferences("page", Context.MODE_PRIVATE).getString(key, null);
+    }
+
+    /** Расчёт из быстрого окна. Страница забирает его один раз: при запуске, при возвращении на экран или в fxTake. */
+    static void hand(Context c, String code, String text) {
+        String in = "{\"c\":" + JSONObject.quote(code) + ",\"x\":" + JSONObject.quote(text)
+                + ",\"t\":" + System.currentTimeMillis() + "}";
+        c.getSharedPreferences("page", Context.MODE_PRIVATE).edit().putString("fx-in", in).apply();
     }
 
     /** Считает пример из поля суммы, дробная часть через точку. */

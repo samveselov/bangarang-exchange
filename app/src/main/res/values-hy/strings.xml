@@ -6,7 +6,10 @@
     <string name="op_minus">հանած</string>
     <string name="op_times">բազմապատկած</string>
     <string name="op_divide">բաժանած</string>
-    <string name="status_live">Փոխարժեքն առ %s</string>
+    <string name="op_percent">տոկոս</string>
+    <string name="op_zeros">երեք զրո</string>
+    <string name="status_live">Շուկայական փոխարժեքն առ %s</string>
+    <string name="status_aged">Հին փոխարժեք, առ %s</string>
     <string name="status_offline">Կապ չկա, փոխարժեքն առ %s</string>
     <string name="status_backup">Կապ չկա, պահուստային փոխարժեքն առ %s</string>
     <string name="status_manual">Ձեր փոխարժեքները</string>

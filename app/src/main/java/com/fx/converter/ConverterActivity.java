@@ -100,9 +100,11 @@ public class ConverterActivity extends Activity implements Updater.Screen {
 
         setContentView(web);
         // Из «Недавних» система повторяет старый запуск с настройками виджета, а нужен главный экран
-        boolean again = savedInstanceState != null
-                || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        String screen = again ? null : getIntent().getStringExtra(EXTRA_SCREEN);
+        boolean history = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        // Экран создан заново, а человек его не закрывал (выгрузка из памяти, смена языка или шрифта):
+        // страница вернёт всё как было
+        String screen = savedInstanceState != null ? "again"
+                : history ? null : getIntent().getStringExtra(EXTRA_SCREEN);
         web.loadUrl(screen == null ? START_URL : START_URL + "#" + screen);
         Updater.attach(this);
         Context app = getApplicationContext();
@@ -117,10 +119,14 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // Расчёт из быстрого окна. Если страница ещё грузится, она возьмёт его сама
+        web.evaluateJavascript("window.fxTake && window.fxTake()", null);
         String screen = intent.getStringExtra(EXTRA_SCREEN);
-        if (screen != null) {
-            web.evaluateJavascript("window.fxOpen && window.fxOpen(" + JSONObject.quote(screen) + ")", null);
-        }
+        if (screen == null) return;
+        web.evaluateJavascript("!!window.fxOpen && (window.fxOpen(" + JSONObject.quote(screen) + "), true)", opened -> {
+            // Экран только что создан заново, и страницы ещё нет: вместо прежних экранов она откроет этот
+            if (!"true".equals(opened)) web.loadUrl(START_URL + "#" + screen);
+        });
     }
 
     /** Светлую и тёмную тему система меняет на ходу: экран не пересоздаём, чтобы не потерять открытое окно. */

@@ -6,7 +6,10 @@
     <string name="op_minus">moins</string>
     <string name="op_times">multiplié par</string>
     <string name="op_divide">divisé par</string>
-    <string name="status_live">Taux au %s</string>
+    <string name="op_percent">pour cent</string>
+    <string name="op_zeros">trois zéros</string>
+    <string name="status_live">Taux du marché au %s</string>
+    <string name="status_aged">Taux anciens, au %s</string>
     <string name="status_offline">Hors ligne, taux au %s</string>
     <string name="status_backup">Hors ligne, taux de secours au %s</string>
     <string name="status_manual">Vos propres taux</string>
