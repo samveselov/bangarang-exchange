@@ -186,8 +186,7 @@ function tip(){
  p.innerHTML=`<p>${k==='android'?`<a href="${APK}">${esc(T().android)}</a>`:esc(T().tip).replace(/\{(\w+)\}/g,(_,w)=>words[w])}</p><button type="button" aria-label="${esc(A.L.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 }
 
-// ---------- цвет, пока человек не выбрал свой: «Мохито», как у значка. До запуска тот же цвет даёт web.css
-const theme=()=>({c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]});
+// ---------- цвет по умолчанию, «Мохито», стоит в app.js, до запуска его даёт web.css
 // Первая сборка сайта (25.12.2026) сама записывала синий всем, кто её открыл. Один раз его убираем
 if(!ls.get('fx-color')){
  const f=ls.get('fx'),t=f&&f.theme;
@@ -203,16 +202,28 @@ function paint(){
 }
 
 // ---------- копия для работы без сети
+/* Новая версия включается сама. Страницу только открыли и ещё не трогали: перезагружаем её сразу. Уже трогали: не мешаем, новая откроется
+   в следующий раз или при обновлении страницы. Сама страница перезагружается не чаще раза в минуту: сразу после выкладки сервер отдаёт то новое, то старое */
+let used=false; // страницу уже трогали
+for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 async function offline(){
  const sw=navigator.serviceWorker;if(!sw)return;
+ let away=0;const had=!!sw.controller;
+ sw.addEventListener('controllerchange',()=>{
+  if(!had||used)return;
+  try{if(Date.now()-(+sessionStorage.getItem('fx-new')||0)<6e4)return;sessionStorage.setItem('fx-new',Date.now())}catch(e){return}
+  location.reload();
+ });
  try{
-  const r=await sw.register('sw.js');
-  if(r.waiting&&sw.controller){ // новая версия скачалась в прошлый раз, а страницу не закрывали, а перезагрузили
-   let once=false;sw.addEventListener('controllerchange',()=>{if(!once){once=true;location.reload()}});
-   r.waiting.postMessage('go');
-  }
+  const r=await sw.register('sw.js'),me=[...document.scripts].map(x=>(x.src.match(/\/(v-[0-9a-f]{10})\//)||[])[1]).find(Boolean);
+  if(r.waiting)r.waiting.postMessage('go');
+  if(sw.controller&&me)sw.controller.postMessage(me);
   let at=Date.now();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>36e5){at=Date.now();r.update().catch(()=>{})}});
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){away=Date.now();return}
+   if(Date.now()-away>36e5)used=false; // вернулись через час и больше: приложение и так начинает заново
+   if(Date.now()-at>36e5){at=Date.now();r.update().catch(()=>{})}
+  });
  }catch(e){}
  if(HOMED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
@@ -220,7 +231,7 @@ async function offline(){
 /** Ушёл меньше часа назад, а страницу за это время выгрузила система: app.js откроет прежнее место. В приложении об этом знает Java */
 const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
-window.FxWeb={calc,share,again,theme,start(app){
+window.FxWeb={calc,share,again,start(app){
  A=app;retext();keyboard();backs();paint();
  new MutationObserver(()=>{paint();tip()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась

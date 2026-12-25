@@ -28,10 +28,10 @@ const ls={
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-a02d15cfea/currencies.json')).json();
+const db=await(await fetch('v-43e5695700/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-a02d15cfea/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-43e5695700/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -44,7 +44,7 @@ let L=LANGS[lang];
 let sel=Array.isArray(S.sel)?S.sel.filter((c,i,a)=>typeof c==='string'&&a.indexOf(c)===i):[...DEFAULT];
 let manual=S.manual&&typeof S.manual==='object'?S.manual:null;
 let pair=Array.isArray(S.pair)?S.pair:[];        // выбранная пара для виджетов «2 валюты» и 1×1
-let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:W?W.theme():{c1:'#1d2bd8',c2:null,dir:'right',p:[]};
+let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:{c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]}; // «Мохито», как у значка; то же в Rates.java и colors.xml
 let auto=S.auto!==false,updAuto=S.upd!==false,anim=S.anim!==false;
 let mode=[1,2].includes(S.mode)?S.mode:0; // 0 как на устройстве, 1 светлый, 2 тёмный
 const shade=()=>{const d=document.documentElement;d.style.colorScheme=d.dataset.mode=['','light','dark'][mode]};
@@ -73,7 +73,7 @@ const duo=()=>[...new Set([...pair.filter(c=>shown().includes(c)),...shown()])].
 let pushed='';
 function push(){
  if(!N)return;
- const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:fit(theme.c1,false),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
+ const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:inked(theme.c1),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
  if(s!==pushed){pushed=s;N.push(s)}
 }
 // Время из будущего (часы телефона переводили) не считается, иначе старые курсы казались бы свежими
@@ -434,16 +434,18 @@ const GRAD=[['#c2410c','#8b1a6b'],['#1d2bd8','#0b7285'],['#0b6b4f','#5b21b6'],['
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0')).join('')}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;
  return[Math.round(60*(d?M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4:0))%360,Math.round(100*(d?d/(1-Math.abs(2*l-1)):0)),Math.round(l*100)]}
+// Цвет темы для мелкого текста: с запасом, потому что подложка бывает не белой, а сероватой или в тон темы
+const inked=c=>fit(c,false,4.9);
 const lum=c=>{const q=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
 const INK='#0d0c0b';
 // На светлом цвете темы текст тёмный, на тёмном белый: берём тот, что контрастнее
 const light=c=>(lum(c)+.05)**2>1.05*(lum(INK)+.05);
 // Самая большая светлота, при которой белый текст ещё читается (контраст 4,5)
-function topL(h,s){for(let l=60;;l--)if(1.05/(lum(hsl(h,s,l))+.05)>=4.5||l<=12)return l}
+function topL(h,s,k=4.5){for(let l=60;;l--)if(1.05/(lum(hsl(h,s,l))+.05)>=k||l<=12)return l}
 // Тот же оттенок, но темнее или светлее ровно настолько, чтобы подошёл нужный текст
-function fit(c,lit){
+function fit(c,lit,k){
  if(light(c)===lit)return c;
- const [h,s]=toHsl(c);let l=topL(h,s);
+ const [h,s]=toHsl(c);let l=topL(h,s,k);
  if(lit)while(l<88&&!light(hsl(h,s,l)))l++;
  return hsl(h,s,l);
 }
@@ -453,7 +455,7 @@ function sliders(c){const [h,s,l]=toHsl(c);return[h,s,Math.max(0,Math.min(100,Ma
 const knobs=()=>{const i=stop&&draft.c2?1:0,p=draft.p[i],c=draftColor();return Array.isArray(p)&&mixed(...p)===c?p:sliders(c)};
 /** Цвет a, разбавленный цветом b: доля p. То же, что color-mix(in srgb), но понятно и старому WebView */
 const blend=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
-function dress(el,t){const ca=blend(t.c1,'#ffffff',.45),cd=fit(t.c1,false);for(const [k,v] of [['--ca',ca],['--el',cd+'59'],['--ed',ca+'59'],['--sl',blend(t.c1,'#ffffff',.08)],['--sd',blend(t.c1,'#10111d',.18)],['--c',t.c1],['--c2',t.c2||t.c1],['--cd',cd],['--on',light(t.c1)?INK:'#fff'],['--dot',light(t.c1)?'#d3122e':'#ffd43b'],['--dir',t.dir==='down'?'180deg':'90deg']])el.style.setProperty(k,v)}
+function dress(el,t){const ca=blend(t.c1,'#ffffff',.45),cd=inked(t.c1);for(const [k,v] of [['--ca',ca],['--el',cd+'59'],['--ed',ca+'59'],['--sl',blend(t.c1,'#ffffff',.08)],['--sd',blend(t.c1,'#10111d',.18)],['--c',t.c1],['--c2',t.c2||t.c1],['--cd',cd],['--on',light(t.c1)?INK:'#fff'],['--dot',light(t.c1)?'#d3122e':'#ffd43b'],['--dir',t.dir==='down'?'180deg':'90deg']])el.style.setProperty(k,v)}
 function themeName(t){
  const i=t.c2?GRAD.findIndex(g=>g[0]===t.c1&&g[1]===t.c2):SOLID.indexOf(t.c1);
  return i<0?L.custom:(t.c2?L.grads:L.colors)[i];
@@ -1741,7 +1743,7 @@ const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRec
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
 const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5]},SHEET=542;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-a02d15cfea/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-43e5695700/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};
