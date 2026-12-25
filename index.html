@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://open.er-api.com https://api.frankfurter.dev https://raw.githubusercontent.com/samveselov/bangarang-banks/data/; form-action 'none'; base-uri 'none'">
+<title>bangarang exchange</title>
+<meta name="description" content="Currency converter that also works offline, with a pixel cat">
+<meta name="theme-color" content="#1d2bd8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="bangarang">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="bangarang exchange">
+<meta property="og:description" content="Currency converter that also works offline, with a pixel cat">
+<meta property="og:image" content="https://samveselov.github.io/bangarang-exchange/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="v-2efaed38cf/app.css">
+<link rel="stylesheet" href="v-2efaed38cf/web.css">
+<link rel="modulepreload" href="v-2efaed38cf/app.js">
+</head>
+<body>
+<div id="main">
+<header id="head">
+<div class="wrap">
+<div class="top">
+<h1>bangarang exchange</h1>
+<button class="hb" id="rf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+<button class="hb" id="gear" type="button" data-go="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.4 4.9L10.6 2.3L13.4 2.3L13.6 4.9L15.9 5.8L17.9 4.2L19.8 6.1L18.2 8.1L19.1 10.4L21.7 10.6L21.7 13.4L19.1 13.6L18.2 15.9L19.8 17.9L17.9 19.8L15.9 18.2L13.6 19.1L13.4 21.7L10.6 21.7L10.4 19.1L8.1 18.2L6.1 19.8L4.2 17.9L5.8 15.9L4.9 13.6L2.3 13.4L2.3 10.6L4.9 10.4L5.8 8.1L4.2 6.1L6.1 4.2L8.1 5.8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+<p id="st">…</p>
+<div id="yard"><button type="button" id="cat" class="cat"></button><span id="say" aria-live="polite" hidden></span></div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+</header>
+<main class="wrap">
+<div id="list"></div>
+<div id="quick" role="group"></div>
+<button type="button" id="apart" class="wide" hidden></button>
+<div id="two">
+<button id="pick" class="wide" type="button" data-go="currencies"><svg width="46" height="28" viewBox="0 0 46 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="8" y="20" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">$</text><path d="M19 22V6M15.7 9.3L19 6l3.3 3.3M27 6v16M23.7 18.7L27 22l3.3-3.3"/><text x="38" y="20" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">€</text></svg><span></span></button>
+<button id="look" class="wide" type="button" data-go="chart" data-k="look"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7"/></svg></button>
+</div>
+<button type="button" id="check" class="wide" data-go="hand" data-k="check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.600 4h12.800L21 9.200H3zM3 9.200a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 13v7h14v-7M9 16.500h6"/></svg><span><b></b><small></small></span></button>
+<button type="button" id="bank" class="wide" data-go="banks" data-k="bank" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.500L12 4l9 5.500zM5.500 10v7M12 10v7M18.500 10v7M3 20.500h18"/></svg><span><b></b><small></small></span></button>
+</main>
+<footer class="wrap">
+<p><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+<p><a id="author" href="https://github.com/samveselov"></a></p>
+<p id="made">Made with love by Sam <span class="heart">♥</span><span class="cat mini" aria-hidden="true"></span></p>
+</footer>
+</div>
+<div id="screens"></div>
+<div id="kb" hidden><div id="ops"><button type="button" data-o="+">+</button><button type="button" data-o="−">−</button><button type="button" data-o="×">×</button><button type="button" data-o="÷">÷</button><button type="button" data-o="%">%</button><button type="button" data-o="000" class="k0">000</button><button type="button" data-o="=">=</button></div></div>
+<dialog id="dlg"></dialog>
+<script src="v-2efaed38cf/old.js"></script>
+<script type="module" src="v-2efaed38cf/web.js"></script>
+</body>
+</html>
