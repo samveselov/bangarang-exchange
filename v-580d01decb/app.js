@@ -28,10 +28,10 @@ const ls={
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-9f14c4dbc3/currencies.json')).json();
+const db=await(await fetch('v-580d01decb/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-9f14c4dbc3/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-580d01decb/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -98,6 +98,7 @@ function parse(s){
 // Вставленная сумма: «12,50 €», «$1,200», «1.234,56», арабские цифры. Лишнее убирает, дробь пишет знаком языка приложения.
 // То же правило для быстрого окна: Rates.pasted
 function pasted(s){
+ s=s.slice(0,200); // суммы длиннее не бывает, а на огромном тексте поле замирало
  const G="\\s\\u00a0\\u202f'’",NUM=`(?:\\d[\\d${G}.,]*|[.,]\\d+)`,OP='[-+−*×/÷]',SP=`[${G}¤]*`,N1=`${NUM}(?:${SP}%)?`;
  s=s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/٫/g,'.').replace(/٬/g,"'").replace(/\p{L}+\.?|\p{Sc}/gu,'¤');
  const m=s.match(new RegExp(`${OP}?${SP}${N1}(?:${SP}${OP}${SP}${N1})*(?:${SP}${OP}$)?`)),front=/^[^\d.,]*¤/.test(s);
@@ -170,7 +171,7 @@ function ownFresh(){
  страницу могут загрузить заново и у него на глазах (упал WebView, сменили шрифт), и прежнее место было бы уже не тем */
 function keepPlace(){
  const a=document.activeElement;
- ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,sums,one,add:!!add});
+ ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,sums,one,draft:stack.includes('theme')?draft:null,add:!!add});
 }
 const forgetPlace=()=>{if(ls.get('fx-at'))ls.set('fx-at',null)};
 /** Открывает то, что было до выгрузки. Чего больше нет, на том и останавливаемся: верхние экраны стояли на нём */
@@ -186,11 +187,13 @@ function openAgain(){
   open(n);if(!stack.includes(n))break;
   if((n==='hand'||n==='booths')&&h&&m[h.a]>0&&m[h.b]>0&&h.a!==h.b){hand={a:h.a,b:h.b,v:nums(h.v)};fill(n)}
   if(n==='banks'){sums=nums(g.sums);fill(n)}
+  if(n==='theme'&&g.draft&&hex(g.draft.c1)){const d=g.draft;draft={c1:d.c1,c2:hex(d.c2)?d.c2:null,dir:d.dir==='down'?'down':'right',p:Array.isArray(d.p)?d.p:[]};fill(n)} // подобранный, но ещё не применённый цвет
   $('s-'+n).scrollTop=y;
  }
  // Поле с курсором. Не возвращаем, если в нём уже другое число: например, за полночь табло опустело
  const [k,x,s,e]=Array.isArray(g.f)?g.f:[],i=k&&(document.getElementById(k)||document.querySelector(`[data-k="${CSS.escape(k)}"]`)),p=i&&parse(x);
  if(i&&!i.closest('[inert]')&&(i.value===x||!isNumber(i)||!i.value&&!(p>0)||[fmt(p),six(p)].includes(i.value))){
+  if(document.activeElement!==i)document.activeElement.blur(); // WebView сам ставит фокус на первую кнопку, и уход с неё стёр бы запомненное место курсора
   awayAt={k,s,e,t:g.t};i.focus({preventScroll:true});
   if(i.value!==x){i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}
   caretTo(i,{s,e,t:g.t});syncBar();
@@ -653,6 +656,7 @@ const KINDS=['cash','account'],MAIN=['RUB','USD','EUR'];
 const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k); // ключи чужие: «constructor» не должен найтись
 const isCur=c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c),isKey=k=>typeof k==='string'&&/^[\p{L}\p{N} .&()-]{1,40}$/u.test(k);
 const isNum=x=>typeof x==='number'&&x>0&&x<Infinity;
+const isRate=x=>isNum(x)&&x>1e-6&&x<1e9; // курс из скачанного файла: с числами больше график не справится
 /** Надписи {язык: текст}: только наши языки, непустые и не длиннее max. Ни одной годной — null */
 const labels=(o,max,ok=/\S/)=>{const r=Object.entries(o&&typeof o==='object'?o:{}).filter(([l,s])=>has(LANGS,l)&&typeof s==='string'&&s.length<=max&&ok.test(s));return r.length?Object.fromEntries(r):null};
 const inLang=o=>o[lang]||o.en||Object.values(o)[0];
@@ -667,9 +671,9 @@ function readEntry(x){
 function readBank(x,home){
  const name=x&&labels(x.name,40),short=x&&labels(x.short,4,/^\p{L}{2,4}$/u),rates={};let url='';
  if(!name||!short)return null;
- try{const u=new URL(x.url);if(u.protocol==='https:')url=u.href}catch(e){}
+ try{const u=new URL(x.url);if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port)url=u.href}catch(e){} // https://bank.am@чужой.сайт выглядит как банк
  for(const kind of KINDS){
-  const r=Object.entries(x.rates&&x.rates[kind]||{}).filter(([c,k])=>isCur(c)&&c!==home&&Array.isArray(k)&&k.length===2&&k.every(isNum)&&k[0]<=k[1]);
+  const r=Object.entries(x.rates&&x.rates[kind]||{}).filter(([c,k])=>isCur(c)&&c!==home&&Array.isArray(k)&&k.length===2&&k.every(isRate)&&k[0]<=k[1]);
   if(r.length)rates[kind]=Object.fromEntries(r);
  }
  return{url,name,short,rates};
@@ -786,9 +790,9 @@ function plugDraw(){for(const n of ['addons','banks'])if(stack.includes(n)&&!(n=
 let year=null,yearBusy=null; // {days:[номера дней], b:{ключ:{cash:{RUB:[[BUY по дням],[SELL по дням]]}}}, f}, в днях без курса null
 /** Файл истории в готовые ряды: 0 значит «как в предыдущий день». Негодный ряд выпадает, негодный файл — null */
 function readYear(j,home){
- const days=(j&&Array.isArray(j.days)?j.days:[]).map(d=>{const n=typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?Date.parse(d):NaN;return n>0&&new Date(n).toISOString().startsWith(d)?n/DAY:NaN}),b={}; // 31 февраля браузер молча делает мартом
+ const days=(j&&Array.isArray(j.days)?j.days:[]).map(d=>{const n=typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?Date.parse(d):NaN;return n>0&&new Date(n).toISOString().startsWith(d)?n/DAY:NaN}),b=Object.create(null); // 31 февраля браузер молча делает мартом
  if(!days.length||days.length>800||!days.every((d,i)=>Number.isInteger(d)&&(!i||d>days[i-1])))return null;
- const row=a=>{if(!Array.isArray(a)||a.length!==days.length||!a.every(x=>x===null||x===0||isNum(x)))return null;let was=null;return a.map(x=>was=x===0?was:x)};
+ const row=a=>{if(!Array.isArray(a)||a.length!==days.length||!a.every(x=>x===null||x===0||isRate(x)))return null;let was=null;return a.map(x=>was=x===0?was:x)};
  for(const [k,x] of banksIn(j))for(const kind of KINDS)for(const [c,two] of Object.entries(x&&x[kind]||{})){
   const [p,q]=isCur(c)&&c!==home&&Array.isArray(two)?two.map(row):[];if(!p||!q)continue;
   p.forEach((v,i)=>{if(v!==null&&q[i]!==null&&v>q[i])p[i]=q[i]=null}); // BUY больше SELL не бывает: за этот день курса нет
@@ -1024,7 +1028,7 @@ function strokes(v,{X,Y}){
 function plot(){
  const g=drawn,{t,days,lines,grey,lo:a,hi:b,X,Y}=g,x0=days[0],dx=days[days.length-1]-x0;
  const raw=(b-a)/4,ten=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*ten>=raw)*ten,digits=[...Array(13).keys()].find(d=>Math.abs(step*10**d-Math.round(step*10**d))<1e-6)??12;
- const ticks=[];for(let t=Math.ceil(a/step)*step;t<b;t+=step)if(Y(t)>8)ticks.push(t); // у самого верха надписи нет места: над полем списки
+ const ticks=[...Array(12).keys()].map(i=>(Math.ceil(a/step)+i)*step).filter(t=>t<b&&Y(t)>8); // у самого верха надписи нет места: над полем списки
  const mark=t=>dayText(t,span===3?{day:undefined,year:'numeric'}:{});
  const draw=(v,cls,c)=>strokes(v,g).map((d,i)=>d?`<path class="ln ${cls}${i?' chd':''}"${c?` style="--p:${c}"`:''} d="${d}"/>`:'').join('');
  // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей на строку (--h)
@@ -1271,7 +1275,7 @@ ${menuNote()}
    return`<div class="card swp"><label class="on"><span>${esc(L.bn.iGive)}</span>${sumField('oGive',L.bn.iGive)}${sign(side?home:cur)}</label><button type="button" id="oSwap" data-k="oSwap" aria-label="${esc(L.bn.swap)}">${svg('swap')}</button><div><span>${esc(L.bn.iGet)}</span><output id="oGet" for="oGive"></output>${sign(side?cur:home)}</div></div>
 <div class="res"><div id="oRes" aria-live="polite"></div>${kindPick('o',kindsOf(b),kind)}</div>
 ${on?`<p class="note now">${esc(L.bn.on)}</p>`:`<button type="button" class="wide fill" id="oUse" data-k="oUse">${esc(L.bn.use)}</button>`}
-<div class="duo2"><button type="button" class="wide" id="oHist" data-k="oHist">${esc(L.bn.hist)}</button>${b.url?`<a class="wide" href="${esc(b.url)}">${esc(L.bn.site)}</a>`:''}</div>
+<div class="duo2"><button type="button" class="wide" id="oHist" data-k="oHist">${esc(L.bn.hist)}</button>${b.url?`<a class="wide site" href="${esc(b.url)}">${esc(L.bn.site)}<small>${esc(new URL(b.url).hostname.replace(/^www\./,''))}</small></a>`:''}</div>
 ${askNote(b.t,aged(b))}<p class="note">${esc(L.bn.wid)}</p>`},
   after(){oneDraw()}},
 
@@ -1319,7 +1323,9 @@ let opened=-1e9;
 const settle=()=>{opened=performance.now()};
 document.addEventListener('click',e=>{if(e.isTrusted&&e.detail&&performance.now()-opened<350){e.stopPropagation();e.preventDefault()}},true);
 function open(n){
- if(stack.includes(n)||SCREENS[n].can&&!SCREENS[n].can())return;
+ if(stack[stack.length-1]===n||SCREENS[n].can&&!SCREENS[n].can())return;
+ // Экран уже лежит ниже (история → табло → история): переносим его наверх, «Назад» вернёт туда, откуда нажали
+ if(stack.includes(n)){$('s-'+n).remove();stack.splice(stack.indexOf(n),1);stack.forEach((x,i)=>{$('s-'+x).style.zIndex=10+i})}
  settle();if(rawSum)foldSum();
  const s=SCREENS[n],el=document.createElement('section');
  el.className='screen';el.id='s-'+n;el.style.zIndex=10+stack.length;
@@ -1743,7 +1749,7 @@ const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRec
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
 const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5]},SHEET=542;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-9f14c4dbc3/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-580d01decb/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};
