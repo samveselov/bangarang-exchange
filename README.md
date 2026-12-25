@@ -23,14 +23,14 @@ To install it, download the APK on your phone, open the file and tap Install. [S
 No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) opens in any modern browser and works offline after the first visit. It has no widgets.
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="24%" alt="Main screen: one amount in several currencies at once">
-  <img src="docs/screenshots/booth.png" width="24%" alt="Booth rate check: rates from the board next to the market rate, and how much you would lose">
-  <img src="docs/screenshots/history.png" width="24%" alt="Booth history: the best rate of the day comes first">
-  <img src="docs/screenshots/banks.png" width="24%" alt="Bank rates: banks sorted by rate, next to the market rate">
-  <img src="docs/screenshots/chart.png" width="24%" alt="Rate chart for six months">
-  <img src="docs/screenshots/compare.png" width="24%" alt="Rates of three banks and the market rate on one chart">
-  <img src="docs/screenshots/themes.png" width="24%" alt="Color themes: solid colors and gradients with a preview">
-  <img src="docs/screenshots/welcome.png" width="24%" alt="First launch: the cat offers to set up the app">
+  <img src="docs/screenshots/main.png" width="23%" alt="Main screen: one amount in several currencies at once">
+  <img src="docs/screenshots/booth.png" width="23%" alt="Booth rate check: rates from the board next to the market rate, and how much you would lose">
+  <img src="docs/screenshots/history.png" width="23%" alt="Booth history: the best rate of the day comes first">
+  <img src="docs/screenshots/banks.png" width="23%" alt="Bank rates: banks sorted by rate, next to the market rate">
+  <img src="docs/screenshots/chart.png" width="23%" alt="Rate chart for six months">
+  <img src="docs/screenshots/compare.png" width="23%" alt="Rates of three banks and the market rate on one chart">
+  <img src="docs/screenshots/themes.png" width="23%" alt="Color themes: solid colors and gradients with a preview">
+  <img src="docs/screenshots/welcome.png" width="23%" alt="First launch: the cat offers to set up the app">
   <br><sub>Banks, booths and their rates in the pictures are examples.</sub>
 </p>
 
@@ -59,14 +59,12 @@ Add-ons are extra data that not everyone needs. The app works without them and d
 - Four kinds to choose from right in the Android widget list: 2 currencies, up to 5 currencies in a row, 4 currencies in a column, and one rate in a single cell.
 - Tap a widget to convert in a small window without opening the app. Tap a result there to copy it.
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/widgets/pair.png" width="150" alt="Widget: 2 currencies"><br><sub>2 currencies</sub></td>
-    <td align="center"><img src="docs/widgets/row.png" width="150" alt="Widget: Up to 5 in a row"><br><sub>Up to 5 in a row</sub></td>
-    <td align="center"><img src="docs/widgets/column.png" width="150" alt="Widget: 4 in a column"><br><sub>4 in a column</sub></td>
-    <td align="center"><img src="docs/widgets/single.png" width="150" alt="Widget: One rate"><br><sub>One rate</sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/widgets/pair.png" width="22%" alt="Widget: 2 currencies">
+  <img src="docs/widgets/row.png" width="22%" alt="Widget: up to 5 currencies in a row">
+  <img src="docs/widgets/column.png" width="22%" alt="Widget: 4 currencies in a column">
+  <img src="docs/widgets/single.png" width="22%" alt="Widget: one rate in a single cell">
+</p>
 
 ### Looks
 
