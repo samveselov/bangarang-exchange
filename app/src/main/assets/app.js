@@ -2246,9 +2246,10 @@ cat.addEventListener('pointerdown',e=>{
  show=true;paws=new Paws(e);try{cat.setPointerCapture(e.pointerId)}catch(x){}
  requestAnimationFrame(frame);
 });
-cat.addEventListener('pointermove',e=>{if(!paws||!e.isPrimary)return;if(paws.st==='press'&&Math.hypot(e.pageX-paws.from[0],e.pageY-paws.from[1])>14)home();else paws.finger(e)});
+cat.addEventListener('pointermove',e=>{if(paws&&e.isPrimary)paws.finger(e)}); // палец не обязан стоять ровно: сполз или потащил раньше секунды, кот всё равно возьмётся и догонит
 for(const n of ['pointerup','pointercancel','lostpointercapture'])cat.addEventListener(n,e=>{if(paws&&e.isPrimary)paws.up()});
-cat.addEventListener('touchmove',e=>{if(paws&&paws.st!=='press'&&e.cancelable)e.preventDefault()},{passive:false}); // кот в руках: страница под ним не едет
+// Страница под пальцем не едет. Хватило бы touch-action в app.css, это запас. Пока палец почти на месте, не вмешиваемся: Safari после этого не считает нажатие
+cat.addEventListener('touchmove',e=>{const a=e.touches[0];if(paws&&e.cancelable&&(paws.st!=='press'||a&&Math.hypot(a.pageX-paws.from[0],a.pageY-paws.from[1])>6))e.preventDefault()},{passive:false});
 cat.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',()=>{if(paws)paws.geo()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});

@@ -1,3 +1,17 @@
+## 2.8.19 — 2026-12-26
+
+### English
+- A finger on the cat no longer scrolls or reloads the page
+
+### Русский
+- Палец на котике больше не листает и не обновляет страницу
+
+### Հայերեն
+- Կատվի վրա դրված մատն այլևս չի ոլորում և չի թարմացնում էջը
+
+### Français
+- Un doigt posé sur le chat ne fait plus défiler ni recharger la page
+
 ## 2.8.18 — 2026-12-26
 
 ### English
