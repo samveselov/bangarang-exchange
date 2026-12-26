@@ -37,6 +37,7 @@ const TEXT={
   can:'Сразу во все валюты, даже без интернета',rest:'Меню и настройки',
   share:'bangarang exchange, конвертер валют с котиком. Открывается в браузере:',copied:'Ссылка скопирована',copy:'Скопируйте ссылку',
   tip:'Установить как приложение: {share}, затем {add}',android:'Есть приложение для Android',
+  fresh:'Вышла новая версия сайта',reload:'Обновить',
   priv:['Эта страница ничего о вас не собирает. В ней нет аккаунтов, рекламы, аналитики и чужих скриптов.',
    'Суммы, список валют, настройки и история обменников с вашими комментариями хранятся только в этом браузере, на вашем устройстве. Если очистить данные сайта, они пропадут. Safari может стереть их и сам, если долго не открывать страницу. Страница на экране «Домой» хранит свои данные отдельно, и сами они не стираются.',
    'Страницу отдаёт GitHub Pages. В интернет она выходит, чтобы скачать курсы с open.er-api.com и api.frankfurter.dev, показать график с api.frankfurter.dev и взять с GitHub Pages свою новую версию. Как и любой сайт, эти сервисы видят ваш IP-адрес, а для графика ещё и выбранную пару валют. Автоматическое обновление курсов можно выключить в меню.']},
@@ -44,6 +45,7 @@ const TEXT={
   can:'Into all your currencies, even offline',rest:'Menu and settings',
   share:'bangarang exchange, a currency converter with a cat. Opens in the browser:',copied:'Link copied',copy:'Copy this link',
   tip:'Install as an app: {share}, then {add}',android:'There is an app for Android',
+  fresh:'A new version of the site is out',reload:'Refresh',
   priv:['This page collects nothing about you: no accounts, ads, analytics or third-party scripts.',
    'Amounts, your list of currencies, settings and the booth history with your comments stay only in this browser, on your device. If you clear the site data, they are gone. Safari may also erase them by itself if you don’t open the page for a long time. The page on the Home Screen keeps its own data separately, and that data is not erased this way.',
    'The page is served by GitHub Pages. It goes online to download rates from open.er-api.com and api.frankfurter.dev, to show the chart from api.frankfurter.dev, and to get its own new version from GitHub Pages. As with any website, these services see your IP address and, for the chart, the pair of currencies you chose. You can turn off automatic rate updates in the menu.']},
@@ -51,6 +53,7 @@ const TEXT={
   can:'Vers toutes tes devises, même hors ligne',rest:'Menu et paramètres',
   share:'bangarang exchange, un convertisseur de devises avec un chat. S’ouvre dans le navigateur :',copied:'Lien copié',copy:'Copiez ce lien',
   tip:'Installer comme une application : {share}, puis {add}',android:'Il existe une application pour Android',
+  fresh:'Une nouvelle version du site est disponible',reload:'Actualiser',
   priv:['Cette page ne collecte rien sur vous : ni compte, ni publicité, ni statistiques d’utilisation, ni scripts de tiers.',
    'Les montants, la liste de vos devises, les paramètres et l’historique des bureaux de change avec vos commentaires restent uniquement dans ce navigateur, sur votre appareil. Si vous effacez les données du site, ils disparaissent. Safari peut aussi les effacer de lui-même si vous n’ouvrez pas la page pendant longtemps. La page ajoutée à l’écran d’accueil garde ses données à part, et celles-ci ne s’effacent pas ainsi.',
    'La page est fournie par GitHub Pages. Elle se connecte à Internet pour télécharger les taux depuis open.er-api.com et api.frankfurter.dev, afficher la courbe depuis api.frankfurter.dev et prendre sa propre nouvelle version sur GitHub Pages. Comme tout site web, ces services voient votre adresse IP et, pour la courbe, les deux devises choisies. L’actualisation automatique des taux peut être désactivée dans le menu.']},
@@ -58,6 +61,7 @@ const TEXT={
   can:'Բոլոր արժույթներով, նաև առանց ինտերնետի',rest:'Մենյու և կարգավորումներ',
   share:'bangarang exchange՝ արժույթների փոխարկիչ կատվով, բացվում է բրաուզերում.',copied:'Հղումը պատճենված է',copy:'Պատճենեք հղումը',
   tip:'Տեղադրել որպես հավելված՝ {share}, հետո {add}',android:'Կա հավելված Android-ի համար',
+  fresh:'Կայքի նոր տարբերակ կա',reload:'Թարմացնել',
   priv:['Այս էջը ձեր մասին ոչինչ չի հավաքում։ Չկա ո՛չ գրանցում, ո՛չ գովազդ, ո՛չ օգտագործման վիճակագրություն, ո՛չ էլ կողմնակի սկրիպտներ։',
    'Գումարները, արժույթների ցանկը, կարգավորումները և փոխանակման կետերի պատմությունը ձեր մեկնաբանություններով պահվում են միայն այս բրաուզերում՝ ձեր սարքում։ Եթե մաքրեք կայքի տվյալները, դրանք կջնջվեն։ Safari-ն կարող է դրանք ջնջել նաև ինքը, եթե երկար ժամանակ չբացեք էջը։ Հիմնական էկրանին ավելացված էջն իր տվյալները պահում է առանձին, և դրանք ինքնուրույն չեն ջնջվում։',
    'Էջը տրամադրում է GitHub Pages-ը։ Այն ինտերնետից օգտվում է, երբ ներբեռնում է փոխարժեքները open.er-api.com-ից և api.frankfurter.dev-ից, երբ ցույց է տալիս գրաֆիկը api.frankfurter.dev-ից և երբ GitHub Pages-ից վերցնում է իր նոր տարբերակը։ Ինչպես ցանկացած կայք, այս ծառայությունները տեսնում են ձեր IP հասցեն, իսկ գրաֆիկի համար՝ նաև ընտրված երկու արժույթը։ Փոխարժեքների ավտոմատ թարմացումը կարելի է անջատել մենյուում։']}
@@ -202,28 +206,38 @@ function paint(){
 }
 
 // ---------- копия для работы без сети
-/* Новая версия включается сама. Страницу только открыли и ещё не трогали: перезагружаем её сразу. Уже трогали: не мешаем, новая откроется
-   в следующий раз или при обновлении страницы. Сама страница перезагружается не чаще раза в минуту: сразу после выкладки сервер отдаёт то новое, то старое */
-let used=false; // страницу уже трогали
-for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+/* Вышла новая версия: на каждой открытой странице вверху полоса с кнопкой. Сама страница не перезагружается: человек мог что-то вписывать.
+   О новой версии рассказывает sw.js всем вкладкам сразу, когда уже сложил её целиком, поэтому кнопка сразу открывает новую. Ищем её раз в
+   десять минут и при возвращении на страницу */
+const EVERY=6e5,ME=(HERE.match(/\/(v-[0-9a-f]{10})\/$/)||[])[1];
+let isNew=false,upAt=-1e9;
+function news(){
+ if(!isNew||!A)return;
+ let p=$('fresh');const t=T();
+ if(!p){
+  p=document.createElement('div');p.id='fresh';p.setAttribute('role','status');document.body.prepend(p);
+  p.innerHTML='<div class="wrap"><p></p><button type="button"></button></div>';
+  p.querySelector('button').addEventListener('click',()=>location.reload());
+  root.toggleAttribute('data-new',true);upAt=performance.now();
+  const fit=()=>{const was=parseFloat(root.style.getPropertyValue('--up'))||0,h=p.offsetHeight,y=scrollY;root.style.setProperty('--up',h+'px');if(y>0)scrollTo(0,y+h-was)};
+  fit();if(window.ResizeObserver)new ResizeObserver(()=>{if(p.offsetHeight!==parseFloat(root.style.getPropertyValue('--up')))fit()}).observe(p);
+ }
+ p.querySelector('p').textContent=t.fresh;p.querySelector('button').textContent=t.reload;
+}
+// Полоса сдвинула страницу вниз: нажатие, начатое до этого, не должно попасть в соседнюю кнопку
+addEventListener('click',e=>{if(e.isTrusted&&e.detail&&performance.now()-upAt<350){e.stopPropagation();e.preventDefault()}},true);
 async function offline(){
  const sw=navigator.serviceWorker;if(!sw)return;
- let away=0;const had=!!sw.controller;
- sw.addEventListener('controllerchange',()=>{
-  if(!had||used)return;
-  try{if(Date.now()-(+sessionStorage.getItem('fx-new')||0)<6e4)return;sessionStorage.setItem('fx-new',Date.now())}catch(e){return}
-  location.reload();
- });
+ const had=!!sw.controller; // открыта из копии, значит новее копии быть не может
+ sw.addEventListener('message',e=>{const v=e.data&&e.data.fresh;if(v&&v!==ME){isNew=true;news()}});
+ if(sw.startMessages)sw.startMessages();
  try{
-  const r=await sw.register('sw.js'),me=[...document.scripts].map(x=>(x.src.match(/\/(v-[0-9a-f]{10})\//)||[])[1]).find(Boolean);
-  if(r.waiting)r.waiting.postMessage('go');
-  if(sw.controller&&me)sw.controller.postMessage(me);
-  let at=Date.now();
-  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){away=Date.now();return}
-   if(Date.now()-away>36e5)used=false; // вернулись через час и больше: приложение и так начинает заново
-   if(Date.now()-at>36e5){at=Date.now();r.update().catch(()=>{})}
-  });
+  const r=await sw.register('sw.js');let at=Date.now();
+  const ask=()=>{if(ME&&sw.controller)sw.controller.postMessage(had?ME:{only:ME})}; // sw.js ответит, если у него уже другая версия
+  ask();
+  const look=async wait=>{if(isNew||document.hidden||Date.now()-at<wait)return;at=Date.now();try{await r.update()}catch(e){}ask()};
+  setInterval(()=>look(EVERY-1e3),EVERY);
+  document.addEventListener('visibilitychange',()=>look(6e4));addEventListener('online',()=>look(0));
  }catch(e){}
  if(HOMED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
@@ -233,7 +247,7 @@ const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
 window.FxWeb={calc,share,again,start(app){
  A=app;retext();keyboard();backs();paint();
- new MutationObserver(()=>{paint();tip()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
+ new MutationObserver(()=>{paint();tip();news()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась
  tip();
  // Ссылки наружу открываются рядом, а не вместо страницы

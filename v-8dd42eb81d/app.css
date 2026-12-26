@@ -121,7 +121,7 @@ h3{font-size:14px;font-weight:600;color:var(--mute);margin:22px 4px 8px}
 input.tg{appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--L,#757a87) var(--D,#757a9a);position:relative;margin:0;transition:background .15s}
 input.tg::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
 input.tg:checked{background:var(--acc)}
-input.tg:checked::before{transform:translateX(20px)}
+input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var(--D,#14141f)}
 .note{font-size:14px;color:var(--mute);margin:10px 4px}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin-top:10px;border-radius:14px;background:var(--card)}
 .seg button{flex:1 1 0;min-width:min-content;min-height:44px;border:0;border-radius:11px;background:transparent;padding:4px 6px;line-height:1.2;font-size:15px}
@@ -290,7 +290,8 @@ input.tg:checked::before{transform:translateX(20px)}
 .plug .duo2{padding:2px 14px 14px}
 .duo2{display:flex;flex-wrap:wrap;gap:8px}
 .duo2 .wide{flex:1 1 0;min-width:min-content;margin:0;padding:0 8px}
-.duo2 a{display:grid;place-items:center;text-align:center;text-decoration:none}
+.duo2 a{display:grid;place-content:center;text-align:center;text-decoration:none;line-height:1.25}
+.site small{font-weight:400}
 /* Над списком один ряд: сумма с валютой и вид курса. Не помещаются, встают в два */
 .sumr{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .fld{flex:999 1 20ch;display:flex;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
@@ -382,8 +383,16 @@ input.tg:checked::before{transform:translateX(20px)}
 .chl span{grid-area:1/1;position:relative;transform:translateY(-50%);padding-left:12px;white-space:nowrap}
 .chl span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--p);vertical-align:.06em}
 @supports(top:1lh){.chl{--h:1lh}} /* строка растёт со шрифтом телефона, em нет */
+@supports(top:1lh){.chl.gl3{--h:1.2lh}}
 .chl svg{position:absolute;left:0;top:0;width:12px;height:100%;overflow:visible}
 .chl path{stroke:var(--p);fill:none;opacity:.7}
+@supports not (top:1lh){.chl.gl3{--h:1.5em}}
+.gl3 span{display:flex;align-self:start;align-items:center;gap:4px;padding-left:9px;color:var(--p);font-variant-numeric:tabular-nums}
+.gl3.fan span{padding-left:26px} /* курсы рядом: линиям к кружкам нужно место, иначе они почти отвесные */
+.gl3 span::before{content:none}
+.gl3 b{font-weight:600;line-height:1.2}
+.gl3 .gn:empty{min-width:9px;height:9px;margin:0 4px}
+.gl3.old{opacity:.35} /* палец на другом дне, а подписи про последний */
 .days{grid-column:1;display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;line-height:1.3;color:var(--mute)}
 .chp{margin-top:4px}
 .cho1{display:grid;align-content:center;min-height:calc(var(--ph) + 30px)} /* пока грузится, ряды под полем не прыгают */
@@ -415,17 +424,19 @@ button.chr{width:100%;min-height:48px}
 .chx{display:grid;place-items:center end;width:36px;height:34px;margin:0 0 0 -8px;padding:0;border:0;background:transparent;color:var(--mute)}
 .chx svg{width:16px;height:16px}
 .cha{grid-column:1/-1;justify-self:start;min-height:40px;padding:0 12px 0 0;border:0;background:transparent;color:var(--acc);font-weight:600}
-/* Все банки: раскрывается прямо в таблице, мелко и в два столбца, чтобы вместе с графиком быть на одном экране */
-.mbt{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-weight:600}
-.mbt small{margin-left:4px;font-size:14px;font-weight:400}
-.mbt .go{color:var(--acc);transform:rotate(90deg)}
-.mbt[aria-expanded=true] .go{transform:rotate(-90deg)}
-.mbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding-bottom:4px}
-.mbs button{display:flex;align-items:center;gap:5px;min-height:34px;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:14px;line-height:1.15}
-.mbs .chk{flex:none;width:7px;height:7px;border-radius:50%}
-.mbs span{flex:1;min-width:0;overflow-wrap:anywhere}
-.mbs [aria-pressed=true]{background:var(--soft);box-shadow:0 0 0 4px var(--soft)}
-.mbs b{font-weight:600;font-size:15px}
+/* Все банки: группы по курсу, у каждой столько же в кружке, сколько на поле у конца линии */
+.gr{grid-column:1/-1;padding:7px 0 9px;border-top:1px solid var(--line)}
+.grh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:24px;line-height:1.25}
+.grh b{font-size:17px;font-weight:600;white-space:nowrap}
+.best b,.best small:not(.gof){color:var(--good)}
+.grh .gof{margin-left:auto;white-space:nowrap}
+.gn{display:grid;place-items:center;flex:none;min-width:1.4em;height:1.4em;border-radius:1em;background:var(--p);color:var(--bg);font-size:11px;line-height:1;font-style:normal;font-weight:700}
+.gbs{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 0 24px}
+.none .gbs{margin-left:0}
+.gbs button{min-height:34px;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:14px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
+.best button{border-color:var(--good);color:var(--good)}
+.none button{color:var(--mute)}
+.gbs [aria-pressed=true]{border-color:var(--p);background:var(--soft);box-shadow:inset 0 0 0 1px var(--p);font-weight:600}
 #s-chart .note{margin-left:0;margin-right:0}
 #s-chart .chi{margin:6px 0 0}
 .wait{margin:40px 4px;text-align:center}
@@ -584,7 +595,8 @@ h1,#setup h2,.wide,.seg button,.su-bar button{-webkit-hyphens:manual;hyphens:man
 .bh>:first-child,.bdl>button,.hd>label{grid-column:1/-1}
 .bdl>button~*,.hd>label~*{border-top:1px solid var(--line)}
 .bdl>button+*,.hd>label+*{border-left:0}
-.chg,.mbs{grid-template-columns:minmax(0,1fr)}
+.chg{grid-template-columns:minmax(0,1fr)}
+.gbs{margin-left:0}
 .chl,.sux .chp{display:none}
 .chw,.ex{display:block!important}
 .chw .chr{grid-template-columns:auto minmax(0,1fr) auto auto;width:100%}

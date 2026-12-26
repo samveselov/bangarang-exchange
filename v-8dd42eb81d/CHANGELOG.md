@@ -1,3 +1,47 @@
+## 2.8.14 — 2026-12-26
+
+### English
+- Bank rates chart, “All” tab: a circle shows how many banks give the same rate, with the banks listed below. The best rate is always green
+- A chart left open now refreshes when you return to the app and keeps up with the list of banks
+
+### Русский
+- График курсов банков, вкладка «Все»: в кружке видно, сколько банков дают один курс, а под графиком — какие. Лучший курс всегда зелёный
+- Открытый график сам обновляется, когда вы возвращаетесь в приложение, и не отстаёт от списка банков
+
+### Հայերեն
+- Բանկերի գրաֆիկի «Բոլորը» ներդիրում շրջանակը ցույց է տալիս, թե քանի բանկ ունի նույն փոխարժեքը, իսկ բանկերը նշված են գրաֆիկի տակ։ Լավագույն փոխարժեքը միշտ կանաչ է
+- Բաց գրաֆիկն ինքն է թարմացվում, երբ վերադառնում եք հավելված, և հետ չի մնում բանկերի ցանկից
+
+### Français
+- Courbe des taux des banques, onglet « Toutes » : un cercle indique combien de banques proposent le même taux, et leur liste figure dessous. Le meilleur taux est toujours en vert
+- Une courbe laissée ouverte s’actualise quand vous revenez dans l’application et suit la liste des banques
+
+## 2.8.10 — 2026-12-26
+
+### English
+- Booth history always opens. Before, the button did nothing if you opened the empty history from the menu and saved booths from there
+- Switches that are on are easier to see in dark mode
+- The “Bank website” button shows the address it opens
+- If the system closes the app while you are away, the cursor stays in its place, and a color you were still choosing is kept
+
+### Русский
+- История обменников открывается всегда. Раньше кнопка не отвечала, если зайти в пустую историю из меню и записать обменники оттуда
+- В тёмном режиме лучше видно включённые переключатели
+- На кнопке «Сайт банка» видно адрес, который она откроет
+- Если система закроет приложение, пока вас нет, курсор останется на своём месте, а подобранный, но ещё не применённый цвет сохранится
+
+### Հայերեն
+- Փոխանակման կետերի պատմությունը միշտ բացվում է։ Նախկինում կոճակը չէր արձագանքում, եթե դատարկ պատմությունը բացեիք մենյուից և կետերը պահեիք այնտեղից
+- Մուգ ռեժիմում ավելի լավ են երևում միացված անջատիչները
+- «Բանկի կայքը» կոճակի վրա երևում է հասցեն, որը կբացվի
+- Եթե համակարգը փակի հավելվածը, մինչ դուք այլ տեղ եք, կուրսորը կմնա իր տեղում, իսկ ընտրված, բայց դեռ չկիրառված գույնը կպահպանվի
+
+### Français
+- L’historique des bureaux de change s’ouvre toujours. Avant, le bouton ne réagissait pas si vous ouvriez l’historique vide depuis le menu et y enregistriez des bureaux
+- En mode sombre, les interrupteurs activés se voient mieux
+- Le bouton « Site de la banque » affiche l’adresse qu’il ouvre
+- Si le système ferme l’application en votre absence, le curseur reste à sa place et la couleur en cours de choix est conservée
+
 ## 2.8.8 — 2026-12-26
 
 ### English
