@@ -10,7 +10,7 @@ export default {
  author:'Author: samveselov on GitHub',
  // cat
  pet:'Pet the cat',purr:'purr ♥',wake:'meow?!',
- says:["Zdravstvuyte", "More!", "Left a bit… yes!", "Behind the ear!", "Not ticklish", "Got any fish?", "1 ֏ = 1 purr", "Will trade for cream", "Fee: one fish", "I’m at work", "High five!", "Zoomies!", "Lunch?", "Purr at par"],night:"It’s late…",bul:['Blub','Blub yourself'],pal:"Going your way",yum:"It wasn’t me.",
+ says:["Zdravstvuyte", "More!", "Left a bit… yes!", "Behind the ear!", "Not ticklish", "Got any fish?", "1 ֏ = 1 purr", "Will trade for cream", "Fee: one fish", "I’m at work", "High five!", "Zoomies!", "Lunch?", "Purr at par"],night:"It’s late…",brag:["I learned something new!","Check out what I can do!"],held:["I’m looong","Got you!","Again!"],hk:["Shai-bu!","Clang!","Goooal!","Overtime!"],bul:['Blub','Blub yourself'],pal:"Going your way",yum:"It wasn’t me.",
  // settings
  back:'Back',close:'Close',
  menu:'Menu',feats:'Features',nick:{hand:'',banks:'',booths:'',share:'Share'},
@@ -43,11 +43,11 @@ export default {
  ad:{title:'Add-ons',hint:'Optional extra data',add:'Add',drop:'Remove',open:'Open',why:'Add-ons are optional. Their data isn’t downloaded until you add them.',from:'The list and the add-on data come from GitHub.',fail:'Couldn’t load the list. Check your connection.',addFail:'Couldn’t download the data. Check your connection and try again.',
   askT:'Show bank rates?',askP:'See where it is better to sell and to buy currency, and convert at that bank’s rate.',on:'Turn on',askN:'This is an add-on: its data come from GitHub, not for every country yet. Remove it in Menu, Add-ons.'},
  bn:{title:'Bank rates',now:(b,k)=>`Now: ${b}, ${k}`,best:(x,y)=>`Get up to ${y} for ${x}`,kinds:['Cash','Non-cash'],give:c=>`Give ${c}`,get:c=>`Get ${c}`,market:'Market rate',back:'Put back on the main screen',bank:'Bank',ask:'Check the rate with the bank before you exchange.',own:t=>`rate as of ${t}`,mark:'market',
-  iGive:'I give',iGet:'I get',swap:'Swap currencies',buys:c=>`On the board this is BUY: the bank buys ${c}`,sells:c=>`On the board this is SELL: the bank sells ${c}`,fair:s=>`At the market rate it would be ${s}`,use:'Use on the main screen',on:'Now on the main screen',hist:'Rate history',site:'Bank website',wid:'Widgets and the quick window use the market rate.',
+  iGive:'I give',iGet:'I get',swap:'Swap currencies',buys:c=>`On the board this is BUY: the bank buys ${c}`,sells:c=>`On the board this is SELL: the bank sells ${c}`,fair:s=>`At the market rate it would be ${s}`,use:'Use on the main screen',on:'Now on the main screen',hist:'Rate history',site:'Bank website',wid:'The main screen uses one rate, BUY: what the bank paid for your currency. Widgets and the quick window use the market rate.',
   more:(s,d)=>`At a bank you’d get ${s}, ${d} more`,less:(s,d)=>`At a bank you’d pay ${s}, ${d} less`,etc:(l,n)=>`${l} and ${n} more`},
  // chart
  chart:'Rate chart',spans:['Week','Month','6 months','Year'],over:['Over a week','Over a month','Over 6 months','Over a year'],high:'Highest',low:'Lowest',chartTip:'Slide your finger along the chart to see the rate on any day.',chartSrc:'Market rate, data from Frankfurter. Booths usually give less.',
- ch:{go:'Chart',tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'bank',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,best:'best rate',no:'No rate on this day',n:['bank','banks','banks'],wins:(b,w,n)=>`Most often the best rate: ${b}, ${w} of ${n} days.`,tip:'Tap a bank to highlight its line.',
+ ch:{go:'Chart',tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'Add a bank to the chart',full:'Three banks is the limit. To add another, remove one with ×.',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,best:'best rate',no:'No rate on this day',n:['bank','banks','banks'],wins:(b,w,n)=>`Most often the best rate: ${b}, ${w} of ${n} days.`,tip:'Tap a bank to highlight its line.',
   none:'No history for this bank yet.',since:d=>`This bank’s history starts on ${d} and grows every day.`,sinceOf:(b,d)=>`${b}: history starts on ${d} and grows every day.`,sinceMost:d=>`For most banks, history starts on ${d} and grows every day.`,src:'Market data from Frankfurter, bank rates from the banks’ websites, bangarang-banks project.'},
  wait:'Loading…',noHist:'No history for this pair of currencies',histFail:'Couldn’t load the chart. Check your connection.',retry:'Try again',
  // widget

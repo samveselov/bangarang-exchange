@@ -1,3 +1,47 @@
+## 2.8.18 — 2026-12-26
+
+### English
+- Tapping another currency no longer changes the numbers: the amount you typed stays until you type a new one
+- With a bank’s rate on the main screen, money now converts both ways at one rate: what the bank paid for your currency (BUY)
+
+### Русский
+- Нажатие на другую валюту больше не меняет числа: введённая сумма остаётся, пока не впишете новую
+- Если на главном экране курс банка, пересчёт в обе стороны идёт по одному курсу: по которому банк взял вашу валюту (BUY)
+
+### Հայերեն
+- Այլ արժույթի վրա սեղմելն այլևս չի փոխում թվերը. մուտքագրված գումարը մնում է, մինչև նորը չգրեք
+- Եթե գլխավոր էկրանին բանկի փոխարժեքն է, երկու ուղղությամբ էլ հաշվարկը մեկ փոխարժեքով է՝ այն, որով բանկը գնել է ձեր արժույթը (BUY)
+
+### Français
+- Toucher une autre devise ne change plus les nombres : le montant saisi reste tant que vous n’en tapez pas un nouveau
+- Avec le taux d’une banque sur l’écran principal, le calcul se fait dans les deux sens au même taux : celui auquel la banque a pris votre devise (BUY)
+
+## 2.8.17 — 2026-12-26
+
+### English
+- Bank comparison on the chart: a clear button to add a bank, and it now says that three banks is the limit
+- The note about when a bank’s history starts is now below the numbers
+- Bank rates: each bank is now a separate button with an arrow, so it is clear that you can open it
+- The cat has learned something new
+
+### Русский
+- Сравнение банков на графике: заметная кнопка «Добавить банк на график», и теперь сказано, что банков может быть не больше трёх
+- Примечание о том, с какого дня есть история банка, теперь под числами
+- Курсы банков: каждый банк теперь отдельная кнопка со стрелкой, сразу видно, что его можно открыть
+- Котик научился кое-чему новому
+
+### Հայերեն
+- Բանկերի համեմատությունը գրաֆիկում. բանկ ավելացնելու կոճակն ավելի նկատելի է, և նշված է, որ առավելագույնը երեք բանկ է
+- Նշումը, թե որ օրվանից կա բանկի պատմությունը, այժմ թվերի տակ է
+- Բանկերի փոխարժեքներ. յուրաքանչյուր բանկ այժմ առանձին կոճակ է՝ սլաքով, և միանգամից երևում է, որ այն կարելի է բացել
+- Կատուն նոր բան է սովորել
+
+### Français
+- Comparaison des banques sur la courbe : un bouton bien visible pour ajouter une banque, et la limite de trois banques est indiquée
+- La note sur le début de l’historique d’une banque est maintenant sous les chiffres
+- Taux des banques : chaque banque est maintenant un bouton séparé avec une flèche, on voit tout de suite qu’on peut l’ouvrir
+- Le chat a appris quelque chose de nouveau
+
 ## 2.8.14 — 2026-12-26
 
 ### English
