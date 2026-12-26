@@ -1,3 +1,29 @@
+## 2.8.17 — 2026-12-26
+
+### English
+- Bank comparison on the chart: a clear button to add a bank, and it now says that three banks is the limit
+- The note about when a bank’s history starts is now below the numbers
+- Bank rates: each bank is now a separate button with an arrow, so it is clear that you can open it
+- The cat has learned something new
+
+### Русский
+- Сравнение банков на графике: заметная кнопка «Добавить банк на график», и теперь сказано, что банков может быть не больше трёх
+- Примечание о том, с какого дня есть история банка, теперь под числами
+- Курсы банков: каждый банк теперь отдельная кнопка со стрелкой, сразу видно, что его можно открыть
+- Котик научился кое-чему новому
+
+### Հայերեն
+- Բանկերի համեմատությունը գրաֆիկում. բանկ ավելացնելու կոճակն ավելի նկատելի է, և նշված է, որ առավելագույնը երեք բանկ է
+- Նշումը, թե որ օրվանից կա բանկի պատմությունը, այժմ թվերի տակ է
+- Բանկերի փոխարժեքներ. յուրաքանչյուր բանկ այժմ առանձին կոճակ է՝ սլաքով, և միանգամից երևում է, որ այն կարելի է բացել
+- Կատուն նոր բան է սովորել
+
+### Français
+- Comparaison des banques sur la courbe : un bouton bien visible pour ajouter une banque, et la limite de trois banques est indiquée
+- La note sur le début de l’historique d’une banque est maintenant sous les chiffres
+- Taux des banques : chaque banque est maintenant un bouton séparé avec une flèche, on voit tout de suite qu’on peut l’ouvrir
+- Le chat a appris quelque chose de nouveau
+
 ## 2.8.14 — 2026-12-26
 
 ### English

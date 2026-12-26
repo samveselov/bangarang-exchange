@@ -22,8 +22,8 @@ android {
         minSdk = 26
         // 34: на 35+ система принудительно включает edge-to-edge и игнорирует цвет статус-бара
         targetSdk = 34
-        versionCode = 31
-        versionName = "2.8.14"
+        versionCode = 34
+        versionName = "2.8.17"
         buildConfigField("String", "UPDATE_PREFIX", "\"$updatePrefix\"")
     }
 

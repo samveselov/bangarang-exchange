@@ -28,7 +28,7 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
   <img src="docs/screenshots/history.png" width="23%" alt="Booth history: the best rate of the day comes first">
   <img src="docs/screenshots/banks.png" width="23%" alt="Bank rates: banks sorted by rate, next to the market rate">
   <img src="docs/screenshots/chart.png" width="23%" alt="Rate chart for six months">
-  <img src="docs/screenshots/compare.png" width="23%" alt="Rates of three banks and the market rate on one chart">
+  <img src="docs/screenshots/compare.png" width="23%" alt="Rates of two banks and the market rate on one chart, with a button to add one more">
   <img src="docs/screenshots/themes.png" width="23%" alt="Color themes: solid colors and gradients with a preview">
   <img src="docs/screenshots/welcome.png" width="23%" alt="First launch: the cat offers to set up the app">
   <br><sub>Banks, booths and their rates in the pictures are examples.</sub>
