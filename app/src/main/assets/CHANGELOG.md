@@ -1,3 +1,21 @@
+## 2.8.18 — 2026-12-26
+
+### English
+- Tapping another currency no longer changes the numbers: the amount you typed stays until you type a new one
+- With a bank’s rate on the main screen, money now converts both ways at one rate: what the bank paid for your currency (BUY)
+
+### Русский
+- Нажатие на другую валюту больше не меняет числа: введённая сумма остаётся, пока не впишете новую
+- Если на главном экране курс банка, пересчёт в обе стороны идёт по одному курсу: по которому банк взял вашу валюту (BUY)
+
+### Հայերեն
+- Այլ արժույթի վրա սեղմելն այլևս չի փոխում թվերը. մուտքագրված գումարը մնում է, մինչև նորը չգրեք
+- Եթե գլխավոր էկրանին բանկի փոխարժեքն է, երկու ուղղությամբ էլ հաշվարկը մեկ փոխարժեքով է՝ այն, որով բանկը գնել է ձեր արժույթը (BUY)
+
+### Français
+- Toucher une autre devise ne change plus les nombres : le montant saisi reste tant que vous n’en tapez pas un nouveau
+- Avec le taux d’une banque sur l’écran principal, le calcul se fait dans les deux sens au même taux : celui auquel la banque a pris votre devise (BUY)
+
 ## 2.8.17 — 2026-12-26
 
 ### English
