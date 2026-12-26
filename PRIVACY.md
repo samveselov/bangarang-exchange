@@ -64,6 +64,14 @@ You can turn off automatic rate updates and the daily update check in the app me
 
 The app has no access to your location, contacts, camera or files.
 
+## Web version
+
+[The same converter in a browser](https://samveselov.github.io/bangarang-exchange/) follows the same rules: no accounts, ads or analytics. The differences:
+
+- everything listed above is kept in your browser on your device and is gone if you clear the site data; Safari may erase it by itself if you don't open the page for a long time;
+- GitHub Pages serves the page and its new versions, so GitHub sees your IP address, as with any website;
+- rates, charts and add-ons come from the same `open.er-api.com`, `api.frankfurter.dev` and `raw.githubusercontent.com`; the page does not ask for updates of the Android app and needs no permissions.
+
 ## Contact
 
 Open an issue on [GitHub](https://github.com/samveselov/bangarang-exchange/issues). Issues are public, so please do not include personal data.
@@ -131,6 +139,14 @@ bangarang exchange ничего о вас не собирает. В нём не�
 - `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: его добавляет AndroidX. Оно принадлежит только этому приложению и не даёт другим приложениям слать ему внутренние сообщения.
 
 Доступа к местоположению, контактам, камере и файлам у приложения нет.
+
+### Веб-версия
+
+[Тот же конвертер в браузере](https://samveselov.github.io/bangarang-exchange/) работает по тем же правилам: без аккаунтов, рекламы и аналитики. Отличия:
+
+- всё перечисленное выше хранится в вашем браузере, на вашем устройстве, и пропадёт, если очистить данные сайта; Safari может стереть их и сам, если долго не открывать страницу;
+- страницу и её новые версии отдаёт GitHub Pages, поэтому GitHub видит ваш IP-адрес, как и любой сайт;
+- курсы, графики и дополнения приходят с тех же `open.er-api.com`, `api.frankfurter.dev` и `raw.githubusercontent.com`; обновления приложения для Android страница не проверяет, разрешения ей не нужны.
 
 ### Связь
 

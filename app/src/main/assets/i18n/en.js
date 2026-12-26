@@ -47,7 +47,7 @@ export default {
   more:(s,d)=>`At a bank you’d get ${s}, ${d} more`,less:(s,d)=>`At a bank you’d pay ${s}, ${d} less`,etc:(l,n)=>`${l} and ${n} more`},
  // chart
  chart:'Rate chart',spans:['Week','Month','6 months','Year'],over:['Over a week','Over a month','Over 6 months','Over a year'],high:'Highest',low:'Lowest',chartTip:'Slide your finger along the chart to see the rate on any day.',chartSrc:'Market rate, data from Frankfurter. Booths usually give less.',
- ch:{go:'Chart',tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'bank',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,all:'All banks',wins:(b,w,n)=>`Most often the best rate: ${b}, ${w} of ${n} days.`,tip:'Tap a bank to highlight its line.',
+ ch:{go:'Chart',tabs:['Market','Bank','Compare','All'],what:'Currency and type of rate',side:'Give or get',vs:'vs market',bank:'bank',pick:'Add a bank',drop:b=>`Remove from comparison: ${b}`,best:'best rate',no:'No rate on this day',n:['bank','banks','banks'],wins:(b,w,n)=>`Most often the best rate: ${b}, ${w} of ${n} days.`,tip:'Tap a bank to highlight its line.',
   none:'No history for this bank yet.',since:d=>`This bank’s history starts on ${d} and grows every day.`,sinceOf:(b,d)=>`${b}: history starts on ${d} and grows every day.`,sinceMost:d=>`For most banks, history starts on ${d} and grows every day.`,src:'Market data from Frankfurter, bank rates from the banks’ websites, bangarang-banks project.'},
  wait:'Loading…',noHist:'No history for this pair of currencies',histFail:'Couldn’t load the chart. Check your connection.',retry:'Try again',
  // widget

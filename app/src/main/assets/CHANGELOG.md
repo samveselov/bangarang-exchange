@@ -1,3 +1,25 @@
+## 2.8.14 — 2026-12-26
+
+### English
+- Bank rates chart, “All” tab: a circle shows how many banks give the same rate, with the banks listed below. The best rate is always green
+- A chart left open now refreshes when you return to the app and keeps up with the list of banks
+- After a return from another app, the screen should no longer stay empty until you touch it
+
+### Русский
+- График курсов банков, вкладка «Все»: в кружке видно, сколько банков дают один курс, а под графиком — какие. Лучший курс всегда зелёный
+- Открытый график сам обновляется, когда вы возвращаетесь в приложение, и не отстаёт от списка банков
+- После возвращения из другого приложения экран больше не должен оставаться пустым до касания
+
+### Հայերեն
+- Բանկերի գրաֆիկի «Բոլորը» ներդիրում շրջանակը ցույց է տալիս, թե քանի բանկ ունի նույն փոխարժեքը, իսկ բանկերը նշված են գրաֆիկի տակ։ Լավագույն փոխարժեքը միշտ կանաչ է
+- Բաց գրաֆիկն ինքն է թարմացվում, երբ վերադառնում եք հավելված, և հետ չի մնում բանկերի ցանկից
+- Այլ հավելվածից վերադառնալիս էկրանն այլևս չպետք է դատարկ մնա մինչև հպումը
+
+### Français
+- Courbe des taux des banques, onglet « Toutes » : un cercle indique combien de banques proposent le même taux, et leur liste figure dessous. Le meilleur taux est toujours en vert
+- Une courbe laissée ouverte s’actualise quand vous revenez dans l’application et suit la liste des banques
+- Au retour d’une autre application, l’écran ne devrait plus rester vide jusqu’à ce que vous le touchiez
+
 ## 2.8.10 — 2026-12-26
 
 ### English

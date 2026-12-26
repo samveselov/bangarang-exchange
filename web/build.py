@@ -9,7 +9,7 @@ SITE = 'https://samveselov.github.io/bangarang-exchange/'  # только для
 FIRST = '2.8.6'  # с этой версии есть веб-версия, более старое «Что нового» не о ней
 HERE = Path(__file__).resolve().parent
 SKIP = re.compile(r'icons/.*|share-qr\.svg|exp4j-LICENSE\.txt|old\.js|index\.html')  # есть в приложении, вебу не нужны или делаются заново
-NOT_WEB = re.compile(r'widget|виджет|վիջեթ|\bapk\b|android|значк|значок|app icon|պատկերակ|icône|icones?\b|github|обновлени\w+ приложени|app updates?|mises? à jour de l’app|հավելվածի թարմաց|stayed black|оставался чёрным|սև էր մնում|restait noir', re.I)
+NOT_WEB = re.compile(r'widget|виджет|վիջեթ|\bapk\b|android|значк|значок|app icon|պատկերակ|icône|icones?\b|github|обновлени\w+ приложени|app updates?|mises? à jour de l’app|հավելվածի թարմաց|stay empty until|stayed black|оставался чёрным|սև էր մնում|restait noir', re.I)
 
 def one(text, old, new, what):
     n = text.count(old)

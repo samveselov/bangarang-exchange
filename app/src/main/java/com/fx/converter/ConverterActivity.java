@@ -18,6 +18,8 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.RenderProcessGoneDetail;
@@ -42,13 +44,17 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     /** Экран настроек, который открыть сразу. */
     static final String EXTRA_SCREEN = "screen";
 
-    /** Сколько ждать страницу после возвращения, прежде чем будить её ещё раз. */
-    private static final long WAKE_MS = 700;
+    /** Когда после возвращения менять страницу, чтобы она нарисовалась, мс. */
+    private static final int[] WAKE_MS = {0, 60, 150, 300, 600, 1000, 1600, 2500};
+
+    /** Когда после возвращения коснуться страницы вместо человека, мс. */
+    private static final int[] TOUCH_MS = {200, 800, 1800};
 
     private WebView web;
     private boolean front; // экран перед человеком
-    private long drawn; // номер возвращения, после которого страница уже нарисована
-    private long back; // номер последнего возвращения
+    private boolean asleep; // окна не было видно, страницу надо будить
+    private boolean ours; // касание сделало само приложение
+    private int back; // номер последнего возвращения или касания человека после него
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +66,20 @@ public class ConverterActivity extends Activity implements Updater.Screen {
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
-        web = new WebView(this);
+        web = new WebView(this) {
+            @Override
+            protected void onWindowVisibilityChanged(int visibility) {
+                super.onWindowVisibilityChanged(visibility);
+                if (visibility != VISIBLE) asleep = true;
+                else post(ConverterActivity.this::wake);
+            }
+
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent e) {
+                if (!ours) back++; // человек уже трогает страницу, будить её незачем
+                return super.dispatchTouchEvent(e);
+            }
+        };
         web.setBackgroundColor(createConfigurationContext(Rates.shade(this)).getColor(R.color.page_bg));
 
         WebSettings settings = web.getSettings();
@@ -146,9 +165,8 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     protected void onResume() {
         super.onResume();
         front = true;
-        web.onResume();
         Updater.setVisible(true);
-        wake();
+        web.post(this::wake);
     }
 
     @Override
@@ -160,24 +178,42 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     }
 
     /**
-     * На телефоне после возвращения из другого приложения бывал пустой экран до первого касания: WebView не рисовал
-     * новый кадр. Перерисовка его не будит, а пауза и продолжение будят. Если страница за {@link #WAKE_MS} сама
-     * не нарисовалась, делаем это ещё раз.
+     * Окно снова видно. Если его не было больше десяти секунд, WebView уже отдал свой рисовальщик (AwContents,
+     * FUNCTOR_RECLAIM_DELAY_MS), а страница в покое нового кадра не просит: экран оставался пустым до первого касания.
+     * invalidate() и postVisualStateCallback() не помогают, нужна перемена в самой странице. Рамка в сотую долю
+     * непрозрачности не видна, каждый раз она другая, в конце её нет. Касание угла отменяется сразу, нажатием не
+     * становится. Продолжать страницу раньше, чем видно окно, нельзя: кадра после этого может не быть.
      */
     private void wake() {
-        long now = ++back;
-        web.postVisualStateCallback(now, new WebView.VisualStateCallback() {
-            @Override
-            public void onComplete(long id) {
-                drawn = Math.max(drawn, id);
-            }
-        });
-        web.postDelayed(() -> {
-            if (!front || now != back || drawn >= now) return;
-            web.onPause();
-            web.onResume();
-            web.invalidate();
-        }, WAKE_MS);
+        if (!front || web.getWindowVisibility() != View.VISIBLE) return;
+        web.onResume();
+        if (!asleep) return;
+        asleep = false;
+        int now = ++back;
+        for (int i = 0; i < WAKE_MS.length; i++) {
+            boolean last = i == WAKE_MS.length - 1;
+            String line = last ? "" : "1px solid rgba(0,0,0,.0" + (i % 2 + 1) + ")";
+            web.postDelayed(() -> {
+                // Последний раз всегда: рамка не должна остаться
+                if (front && (last || now == back)) {
+                    web.evaluateJavascript("document.documentElement.style.outline='" + line + "'", null);
+                }
+            }, WAKE_MS[i]);
+        }
+        for (int ms : TOUCH_MS) web.postDelayed(() -> {
+            if (front && now == back) nudge();
+        }, ms);
+    }
+
+    private void nudge() {
+        long at = SystemClock.uptimeMillis();
+        ours = true;
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL}) {
+            MotionEvent e = MotionEvent.obtain(at, at, action, 1, 1, 0);
+            web.dispatchTouchEvent(e);
+            e.recycle();
+        }
+        ours = false;
     }
 
     @Override

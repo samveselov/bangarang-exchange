@@ -703,7 +703,7 @@ const bankAt=k=>add&&has(add.b,k)?add.b[k]:null;
  on — банк для главного экрана {k,kind}; для графика: cmp — банки сравнения по местам, hl — выделенный, one — банк на своей вкладке, tab — вкладка, open — раскрыт ли список всех банков */
 const P=(s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'RUB',side:+(s.side===1),a:isCur(s.a)?s.a:'',
  on:s.on&&isKey(s.on.k)&&KINDS.includes(s.on.kind)?{k:s.on.k,kind:s.on.kind}:null,
- cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0,open:s.open===true}))(ls.get('fx-bank')||{});
+ cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0}))(ls.get('fx-bank')||{});
 const keepP=()=>ls.set('fx-bank',P);
 /** Банк, по которому считает главный экран, или null. Свои курсы важнее */
 const chosen=()=>{const b=!manual&&add&&P.on&&bankAt(P.on.k),r=b&&b.rates[P.on.kind];return r?{b,r}:null};
@@ -772,6 +772,7 @@ function bankNews(all){
  else if(n==='banks'||n==='bank'){if(document.activeElement.dataset.sum){banksDraw();oneDraw()}else fill(n)}
  else if(all&&(n==='addons'||n==='settings'))fill(n);
  if(all&&stack.includes('hand'))handDraw(document.activeElement.dataset.hand);
+ if(all)chartNews();
 }
 // Каталог скачивается каждый раз, когда открыли экран
 let menu=null,menuErr='';
@@ -799,13 +800,13 @@ function readYear(j,home){
  }
  return Object.keys(b).length?{days,b}:null;
 }
-/** История для графика: из памяти, если скачана меньше шести часов назад, иначе из сети; нет сети — какая есть, нет никакой — null */
+/** История для графика: из памяти, если скачана меньше шести часов назад и не раньше, чем собраны курсы в списке банков, иначе из сети; нет сети — какая есть, нет никакой — null */
 function loadYear(){
  if(!add||!add.e.history)return Promise.resolve(null);
  return yearBusy=yearBusy||(async()=>{
   const {id,history,currency}=add.e,mine=()=>add&&add.e.id===id;
   if(!year)try{const s=JSON.parse(localStorage.getItem('fx-year')),y=s&&s.id===id&&readYear(s.d,currency);if(y)year={...y,f:isNum(s.f)?s.f:0}}catch(e){}
-  if(!year||Date.now()-past(year.f)>6*HOUR)try{
+  if(!year||Date.now()-past(year.f)>6*HOUR||past(year.f)<add.t)try{
    const d=await grab(history),y=readYear(d,currency),f=Date.now();
    if(y&&mine()){year={...y,f};localStorage.setItem('fx-year',JSON.stringify({id,f,d}))}
   }catch(e){}
@@ -941,6 +942,8 @@ async function loadHist(){
  if(histBusy===key)histBusy='';
  if(mine()){hist=next;fill('chart')}
 }
+/** Открытый график собрать заново: данные могли устареть, а банк из них пропасть. Выбранный день остаётся */
+function chartNews(){if(stack.includes('chart')){hist=null;loadChart()}}
 /** Всё для открытой вкладки: рынок нужен каждой, история банков трём из четырёх */
 function loadChart(){
  const rates=()=>{if(histOf===lookPair().join('>')&&hist&&hist.p)fill('chart');else loadHist()};
@@ -1003,14 +1006,15 @@ function bankDays(){
  }else{
   all=byRate(cur,kind).filter(k=>yearOf(k,kind,cur)).map(k=>({k,v:row(k,P.side),won:0}));
   days.forEach((_,i)=>{const x=all.map(o=>o.v[i]).filter(y=>y!==null),top=P.side?Math.min(...x):Math.max(...x);if(x.length<3)return;n++;for(const o of all)if(o.v[i]===top)o.won++});
-  all.sort((p,q)=>q.won-p.won);const hl=all.find(o=>o.k===P.hl)||all[0],l=all.filter(o=>late(o.k)).map(o=>first(o.k)),often=l.sort((x,y)=>l.filter(d=>d===y).length-l.filter(d=>d===x).length||x-y)[0];
-  if(hl)lines.push(line(hl.k,hl.v,hl.won&&hl.won===all[0].won?'var(--good)':'var(--acc)'));
-  grey=all.filter(o=>o!==hl);
+  all.sort((p,q)=>q.won-p.won);const l=all.filter(o=>late(o.k)).map(o=>first(o.k)),often=l.sort((x,y)=>l.filter(d=>d===y).length-l.filter(d=>d===x).length||x-y)[0];
+  grey=all;
   if(l.length>all.length/2)note=L.ch.sinceMost(dayShort(often));
  }
- const some=(i,l)=>l.some(x=>x.v[i]!==null),every=[...lines,...grey],ok=days.map((_,i)=>some(i,every)),own=lines.filter(l=>!l.mk);
+ const some=(i,l)=>l.some(x=>x.v[i]!==null),until=l=>days.reduce((n,_,i)=>some(i,l)?i:n,-1),end=all?until(all):-1;
+ if(end>=0)for(const l of lines)l.v.fill(null,end+1); // «Все»: рынок кончается в один день с банками, иначе у конца линии и в таблице разные числа
+ const every=[...lines,...grey],ok=days.map((_,i)=>some(i,every)),own=all||lines.filter(l=>!l.mk);
  if(!ok.includes(true))return null;
- const last=[own,every].map(l=>days.reduce((n,_,i)=>some(i,l)?i:n,-1)).find(i=>i>=0);
+ const last=[own,every].map(until).find(i=>i>=0);
  return scaled({t,cur,days,lines,grey,all,n,note,ok,last});
 }
 /** Линия с разрывами и отдельно точки: день, у которого соседей нет */
@@ -1030,19 +1034,21 @@ function plot(){
  const ticks=[...Array(12).keys()].map(i=>(Math.ceil(a/step)+i)*step).filter(t=>t<b&&Y(t)>8); // у самого верха надписи нет места: над полем списки
  const mark=t=>dayText(t,span===3?{day:undefined,year:'numeric'}:{});
  const draw=(v,cls,c)=>strokes(v,g).map((d,i)=>d?`<path class="ln ${cls}${i?' chd':''}"${c?` style="--p:${c}"`:''} d="${d}"/>`:'').join('');
- // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей на строку (--h)
- const ends=t?lines.filter(l=>l.v.some(x=>x!==null)).map(l=>({...l,y:Y(l.v.filter(x=>x!==null).pop())/100})).sort((p,q)=>p.y-q.y):[];
- const top=i=>`min(max(${ends.slice(0,i+1).map((l,j)=>`calc(var(--ph)*${l.y.toFixed(4)} + ${i-j}*var(--h))`).join()}),calc(var(--ph) - ${ends.length-1-i}*var(--h)))`;
+ // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей (h — сколько строк --h она занимает)
+ const tail=l=>t===3?l.v[g.last]:l.v.filter(x=>x!==null).pop()??null,all=t===3?bankGroups(g.last).l:[],num=t===3?column(all.map(x=>x.v),lines[0]?tail(lines[0]):0):null;
+ const ends=t?[...lines.filter(l=>tail(l)!==null).map(l=>({v:tail(l),c:l.c,h:num?1.8:1,s:num?`<i class="gn"></i><b>${num(tail(l))}<br>${esc(l.end)}</b>`:esc(l.end)})),...all.map(x=>({v:x.v,c:x.c,h:1,s:`<i class="gn">${x.ks.length}</i>${num(x.v)}`}))].map(l=>({...l,y:Y(l.v)/100})).sort((p,q)=>p.y-q.y):[];
+ const gap=(j,i)=>{let n=0;for(let m=j;m<i;m++)n+=(ends[m].h+ends[m+1].h)/2;return+n.toFixed(2)};
+ const top=i=>`min(max(${ends.slice(0,i+1).map((l,j)=>`calc(var(--ph)*${l.y.toFixed(4)} + ${gap(j,i)}*var(--h))`).join()}),calc(var(--ph) - ${gap(i,ends.length-1)}*var(--h)))`;
  return`<div class="chg"><div class="plot" id="plot" role="slider" tabindex="0" data-k="plot" aria-label="${esc(L.chart)}" aria-valuemin="0" aria-valuemax="${days.length-1}">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}</svg>
-${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${lines.map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
-${t?`<div class="chl" id="chl" aria-hidden="true"><svg></svg>${ends.map((l,i)=>`<span data-y="${l.y}" style="--p:${l.c};top:${top(i)}">${esc(l.end)}</span>`).join('')}</div>`:''}
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}<g id="hi"></g></svg>
+${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${(num?[1,2,3]:lines).map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
+${t?`<div class="chl${num?' gl3'+(ends.filter((l,i)=>i&&l.y-ends[i-1].y<.07).length>2?' fan':''):''}" id="chl" aria-hidden="true"><svg></svg>${ends.map((l,i)=>`<span data-y="${l.y}" style="--p:${l.c};top:${top(i)}">${l.s}</span>`).join('')}</div>`:''}
 <div class="days" aria-hidden="true">${(dx%2&&dx<20?[0,1]:[0,.5,1]).map(k=>`<span>${esc(mark(Math.round(x0+dx*k)))}</span>`).join('')}</div></div>`; // у недели посередине нет дня
 }
 /** Сдвинутая подпись соединяется с концом своей линии чертой */
 function leads(){
  const box=$('chl');if(!box)return;const r=box.getBoundingClientRect();
- box.querySelector('svg').innerHTML=[...box.querySelectorAll('span')].map(s=>{const q=s.getBoundingClientRect(),a=s.dataset.y*r.height,b=q.top+q.height/2-r.top;return Math.abs(a-b)<2?'':`<path d="M1 ${a.toFixed(1)}L10 ${b.toFixed(1)}" style="--p:${s.style.getPropertyValue('--p')}"/>`}).join('');
+ box.querySelector('svg').innerHTML=[...box.querySelectorAll('span')].map(s=>{const q=s.getBoundingClientRect(),a=s.dataset.y*r.height,b=q.top+q.height/2-r.top;return Math.abs(a-b)<2&&!box.matches('.gl3')?'':`<path d="M1 ${a.toFixed(1)}L${s.firstElementChild?(s.firstElementChild.getBoundingClientRect().left-r.left).toFixed(1):10} ${b.toFixed(1)}" style="--p:${s.style.getPropertyValue('--p')}"/>`}).join('');
 }
 const leadsAgain=new ResizeObserver(leads);
 const chRow=(l,v,pc,end='')=>`<i class="chk${l.mk?' chm':''}" style="--p:${l.c}"></i><span class="chn">${esc(l.name)}${l.small?`<small>${esc(l.small)}</small>`:''}</span><b${l.top?' class="top1"':''}>${v}</b>${pc===null&&!end?'':`<small>${pc||''}</small>`}${end}`;
@@ -1053,35 +1059,47 @@ function column(rates,fair=0){
  const d=Math.max(0,...rates.map(own),fair?2-Math.floor(Math.log10(fair)):0);
  return v=>v.toLocaleString(L.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 }
-/** Вкладка «Все»: под таблицей раскрывается мелкий список всех банков с курсом выбранного дня, нажатый выделяется на поле.
- Порядок по последнему дню: палец ведёт по графику, а строки стоят на месте. Лучший за день зелёный */
-function allBanks(i){
- const {all,lines,last}=drawn,on=lines[lines.length-1],num=column(all.map(o=>o.v[i])),x=all.map(o=>o.v[i]).filter(v=>v!==null),top=P.side?Math.min(...x):Math.max(...x),same=x.every(v=>v===x[0]);
- const rank=o=>o.v[last]===null?Infinity:P.side?o.v[last]:-o.v[last],l=[...all].sort((p,q)=>rank(p)-rank(q)||0);
- return`<button type="button" class="mbt" data-k="allOpen" data-allopen="1" aria-expanded="${P.open}"><span>${esc(L.ch.all)} <small>${all.length}</small></span>${ICON.go}</button>`
-  +(P.open?`<div class="mbs">${l.map(o=>`<button type="button" data-chl="${esc(o.k)}" data-k="chl-${esc(o.k)}" aria-pressed="${o.k===on.k}"><i class="chk"${o.k===on.k?` style="--p:${on.c}"`:''}></i><span>${esc(bankName(o.k))}</span><b${!same&&o.v[i]===top?' class="top1"':''}>${o.v[i]===null?'–':num(o.v[i])}</b></button>`).join('')}</div>`:'');
+/** Вкладка «Все»: банки дня i группами по курсу, лучшая первой. best — есть с чем сравнить; none — у кого курса в этот день нет */
+function bankGroups(i){
+ const m=new Map(),none=[];
+ for(const o of drawn.all)if(o.v[i]===null)none.push(o.k);else m.set(o.v[i],[...m.get(o.v[i])||[],o.k]);
+ const name=(p,q)=>bankName(p).localeCompare(bankName(q),L.loc),l=[...m].sort((p,q)=>P.side?p[0]-q[0]:q[0]-p[0]).map(([v,ks],n)=>({v,ks:ks.sort(name),best:!n&&m.size>1}));
+ for(const x of l)x.c=x.best?'var(--good)':x.ks.includes(P.hl)?'var(--acc)':'var(--mute)';
+ return{l,none:none.sort(name)};
+}
+/** Линии дня i: рынок, зелёным лучший банк (нажатый, если он среди лучших) и цветом темы нажатый */
+function pickLines(i){
+ const g=drawn,top=bankGroups(i).l.find(x=>x.best),win=top&&(top.ks.includes(P.hl)?P.hl:g.all.find(o=>top.ks.includes(o.k)).k),on=(k,c)=>{const o=g.all.find(x=>x.k===k);return o?[{k,v:o.v,c,name:bankName(k)}]:[]};
+ g.lines=[...g.lines.filter(l=>l.mk),...on(win,'var(--good)'),...P.hl===win?[]:on(P.hl,'var(--acc)')];
+}
+/** Под рынком: курс, сколько банков его дают, и сами банки кнопками. Нажатый выделяется на поле, второе нажатие снимает */
+function groupRows(i,num,off){
+ const {l,none}=bankGroups(i),sign=tag(add.e.currency)||add.e.currency,chips=ks=>`<div class="gbs">${ks.map(k=>`<button type="button" data-chl="${esc(k)}" data-k="chl-${esc(k)}" aria-pressed="${k===P.hl}">${esc(bankName(k))}</button>`).join('')}</div>`;
+ const row=(c,cls,head,ks)=>`<div class="gr${cls}" role="group" style="--p:${c}"><div class="grh">${head}</div>${chips(ks)}</div>`;
+ return l.map(x=>row(x.c,x.best?' best':'',`<i class="gn">${x.ks.length}</i><b>${num(x.v)}\u00a0${esc(sign)}</b><small>${esc(x.best?L.ch.best:x.ks.length+' '+L.ch.n[{one:0,few:1}[new Intl.PluralRules(L.loc).select(x.ks.length)]??2])}</small>${off?`<small class="gof">${off(x.v)}</small>`:''}`,x.ks)).join('')
+  +(none.length?row('var(--mute)',' none',`<small>${esc(L.ch.no)}</small>`,none):'');
 }
 /** Курсы выбранного дня. В сравнении лучший первым */
 function dayRows(i){
- const {t,days,lines,cur}=drawn,home=add.e.currency,m=lines.find(l=>l.mk),fair=m&&m.v[i],own=lines.filter(l=>l!==m).map(l=>({...l,x:l.v[i]}));
+ const {t,days,lines,cur,all}=drawn,home=add.e.currency,m=lines.find(l=>l.mk),fair=m&&m.v[i],own=lines.filter(l=>l!==m).map(l=>({...l,x:l.v[i]}));
  if(t===2){
   own.sort((p,q)=>(q.x!==null)-(p.x!==null)||(P.side?p.x-q.x:q.x-p.x));
   const x=own.filter(l=>l.x!==null);if(x.length&&x[0].x!==x[x.length-1].x)for(const l of x)l.top=l.x===x[0].x;
  }
- const num=column(own.map(l=>l.x),fair),off=x=>(x/fair-1).toLocaleString(L.loc,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
- const name=l=>t>1?{...l,small:l.end===l.name?'':l.end}:l,free=t===2&&places().includes(null)&&moreBanks().length;
+ const num=column((all||own.map(l=>({v:{[i]:l.x}}))).map(l=>l.v[i]),fair),off=x=>(x/fair-1).toLocaleString(L.loc,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
+ const name=l=>t===2?{...l,small:l.end===l.name?'':l.end}:l,free=t===2&&places().includes(null)&&moreBanks().length;
  return`<div class="chh"><b id="pday">${esc(dayShort(days[i]))}</b><span>${esc(tag(home)||home)}</span>${m?`<span>${esc(L.ch.vs)}</span>`:''}</div>`
   +(m?`<div class="chr">${chRow(m,fair===null?'–':num(fair),'')}</div>`:'')
-  +own.map(l=>`<div class="chr">${chRow(name(l),l.x===null?'–':num(l.x),m?l.x!==null&&fair?off(l.x):'':null,t===2?`<button type="button" class="chx" data-cdrop="${l.place}" data-k="cdrop${l.place}" aria-label="${esc(L.ch.drop(l.name))}">${ICON.x}</button>`:'')}</div>`).join('')
-  +(free?`<button type="button" class="cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)}</button>`:'')
-  +(t===3&&drawn.all.length?allBanks(i):'');
+  +(all?groupRows(i,num,fair?off:null):own.map(l=>`<div class="chr">${chRow(name(l),l.x===null?'–':num(l.x),m?l.x!==null&&fair?off(l.x):'':null,t===2?`<button type="button" class="chx" data-cdrop="${l.place}" data-k="cdrop${l.place}" aria-label="${esc(L.ch.drop(l.name))}">${ICON.x}</button>`:'')}</div>`).join(''))
+  +(free?`<button type="button" class="cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)}</button>`:'');
 }
 /** Выбранный день: черта, точки на линиях и числа; без выбора — последний */
 function plotAt(){
  const g=drawn,el=$('plot');if(!g||!el)return;
  const i=at<0?g.last:Math.min(at,g.days.length-1),x=g.X(i)+'%';
+ if(g.all){pickLines(i);$('hi').innerHTML=g.lines.filter(l=>!l.mk).reverse().flatMap(l=>strokes(l.v,g).map((d,n)=>d?`<path class="ln${n?' chd':''}" style="--p:${l.c}" d="${d}"/>`:'')).join('');$('chl').classList.toggle('old',i!==g.last)} // подписи у концов про последний день
  el.querySelector('.vl').style.left=x;el.classList.toggle('sel',at>=0);
- el.querySelectorAll('.dt').forEach((d,j)=>{const y=g.lines[j].v[i];d.hidden=y===null;if(y!==null)Object.assign(d.style,{left:x,top:g.Y(y)+'%'})});
+ el.querySelectorAll('.dt').forEach((d,j)=>{const l=g.lines[j],y=l?l.v[i]:null;d.hidden=y===null;if(y!==null){Object.assign(d.style,{left:x,top:g.Y(y)+'%'});if(g.all)d.style.setProperty('--p',l.c)}});
  if(g.t)put($('chday'),dayRows(i));
  else{const [a,b]=lookPair();$('pval').textContent=`1 ${a} = ${fmt(g.lines[0].v[i])}\u00a0${symOf(b)}`;$('pday').textContent=dayShort(g.days[i])}
  el.setAttribute('aria-valuenow',i);
@@ -1139,7 +1157,7 @@ function chartFoot(){
  const first=t===3&&n>6?all.filter(o=>o.won&&o.won===all[0].won):[],say=note?`<p class="note chi">${esc(note)}</p>`:'';
  return`${t===3?'':say}<div class="chw${t===2?' c5':''}" id="chday"></div>${t===3?say:''}`
   +(first.length&&first.length<4?`<p class="note chi" id="often">${esc(L.ch.wins(first.map(o=>bankName(o.k)).join(', '),first[0].won,n))}</p>`:'')
-  +`<p class="note">${esc((t===3&&P.open?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
+  +`<p class="note">${esc((t===3?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
 }
 /** Нажатия на экране графика; false — кнопка не отсюда */
 function chartTap(b,d){
@@ -1148,8 +1166,7 @@ function chartTap(b,d){
  else if(b.id==='again')loadChart();
  else if(b.id==='cadd')chooseBank();
  else if(d.cdrop){const p=places();settle();p[d.cdrop]=null;P.cmp=p;keepP();fill('chart');if($('cadd'))$('cadd').focus({preventScroll:true})}
- else if(d.allopen){P.open=!P.open;keepP();plotAt();const l=document.querySelector('.mbs');if(l)l.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
- else if(d.chl){P.hl=d.chl;keepP();fill('chart')}
+ else if(d.chl){P.hl=P.hl===d.chl?'':d.chl;keepP();fill('chart')}
  else return false;
  return true;
 }
@@ -1960,6 +1977,7 @@ document.addEventListener('visibilitychange',()=>{
  takeIn();offerLater();
  if(stale())refresh();
  if(addStale())loadAdd();
+ chartNews();
  if(!su&&updDue())checkUpdate(false);
 });
 
