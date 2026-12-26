@@ -28,10 +28,10 @@ const ls={
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-cca068178b/currencies.json')).json();
+const db=await(await fetch('v-ebcf22761c/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-cca068178b/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-ebcf22761c/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -155,7 +155,7 @@ function setRaw(x){rawSum={c:act,x,v:amt,t:Date.now()};clearTimeout(rawTimer);ra
 /** Человек закончил сам: вместо примера остаётся итог */
 function foldSum(){rawSum=null;keepRaw();const i=$('i-'+act);if(i){i.value=fmt(amt);$('r-'+act).textContent=''}}
 /** «Назад» без клавиатуры: сначала отпускаем поле. Без фокуса окна браузер не шлёт focusout, поэтому пример и ряд знаков убираем сами */
-function letGo(){if(!typing())return false;$('i-'+act).blur();awayAt=null;foldSum();syncBar();return true}
+function letGo(){const i=inRow();if(!i)return false;i.blur();awayAt=null;foldSum();lit();syncBar();return true}
 let ownTyped=null; // поле своего курса, в котором набрал человек, а не страница: только его и сохраняем
 /** Свой курс при уходе сохраняется, а текст в поле остаётся: человек мог не дописать */
 function ownKeep(i){const c=i.dataset.own,v=parse(i.value);if(i===ownTyped&&v>0&&v!==parse(ownText(c))){setOwn(c,v);pick();build();save()}}
@@ -221,13 +221,14 @@ function build(){
  $('pick').lastElementChild.textContent=L.editCur;$('look').setAttribute('aria-label',L.chart);$('check').querySelector('b').textContent=L.hand;$('bank').querySelector('b').textContent=L.bn.title;$('author').textContent=L.author;
  [...$('ops').children].forEach((b,i)=>b.setAttribute('aria-label',L.ops[i]));
  if(!shown().includes(act)){const n=shown()[0];amt=R[act]?ratio(act,n,amt):NaN;act=n}
- const i=typing()&&$('i-'+act),f=i&&[i.value,i.selectionStart,i.selectionEnd],r=rawSum; // список новый, а поле, в котором печатают, остаётся как было
+ const i=inRow(),f=i&&[i.dataset.c,i.value,i.selectionStart,i.selectionEnd],r=rawSum; // список новый, а поле, в котором печатают, остаётся как было
  $('list').innerHTML=shown().map(c=>`<div class="row" id="w-${c}">
 <label class="cur" for="i-${c}"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></label>
 <input id="i-${c}" data-c="${c}" inputmode="decimal" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(nameOf(c))}">
 <span class="rel" id="r-${c}"></span></div>`).join('');
  rawSum=r;draw(false);
- if(f){const n=$('i-'+act),[x,s,e]=f;n.value=x;awayAt=awayAt||{k:n.id,s,e,t:Date.now()};n.focus({preventScroll:true});n.setSelectionRange(s,e);draw(true)}
+ const n=f&&$('i-'+f[0]);
+ if(n){const [c,x,s,e]=f;if(c===act)n.value=x;awayAt=awayAt||{k:n.id,s,e,t:Date.now()};n.focus({preventScroll:true});n.value===x?n.setSelectionRange(s,e):n.select();draw(true)}
 }
 let told=0; // нажали ↻: несколько секунд показываем, на какое время курс
 let settled=false; // первая попытка обновить закончилась: до неё о старом курсе не предупреждаем
@@ -254,20 +255,27 @@ $('apart').addEventListener('click',()=>{
  const one=r=>{const [p,q]=r[b]<r[c]?[b,c]:[c,b];return`1 ${p} = ${fmt(r[q]/r[p])} ${q}`};
  dialog(`<h2>${esc(L.apart(c,percent(far[1],0)))}</h2><div class="card">${[['ExchangeRate-API',R,when(live.t)],['Frankfurter',spare.r,shortDay(spare.t)]].map(([n,r,t])=>`<div class="item"><span class="t">${esc(one(r))}<small>${esc(n+', '+t)}</small></span></div>`).join('')}</div><p class="note">${esc(L.apartNote)}</p><div class="bt"><button type="button" class="wide fill" data-close autofocus>${esc(L.ok)}</button></div>`);
 });
-let quickFor='';
+let quickFor='',quickOf=''; // quickOf: чьи суммы на кнопках, той валюте они и достанутся
 // Четыре суммы под порядок валюты: для доллара десятки, для рубля сотни, для иены тысячи
 function quickSums(c){const k=Math.min(1000,10**Math.max(0,Math.floor(Math.log10(R[c]))));return QUICK_BY[c]||[10,50,100,500].map(x=>x*k)}
 function fillQuick(){
- if(quickFor!==act+lang){
-  quickFor=act+lang;
-  const n=quickSums(act).map(q=>q.toLocaleString(L.loc)),s=tag(act),sign=s&&n.join('').length+4*s.length<22?'\u00a0'+s:'';
-  $('quick').setAttribute('aria-label',L.quick(act));
-  $('quick').innerHTML=quickSums(act).map((q,i)=>`<button type="button" data-q="${q}">${n[i]}${esc(sign)}</button>`).join('')+`<button type="button" id="clr" aria-label="${esc(L.clear)}">${ICON.erase}</button>`;
+ const c=spot(),v=sumIn(c);
+ if(quickFor!==c+lang){
+  quickFor=c+lang;quickOf=c;
+  const n=quickSums(c).map(q=>q.toLocaleString(L.loc)),s=tag(c),sign=s&&n.join('').length+4*s.length<22?'\u00a0'+s:'';
+  $('quick').setAttribute('aria-label',L.quick(c));
+  $('quick').innerHTML=quickSums(c).map((q,i)=>`<button type="button" data-q="${q}">${n[i]}${esc(sign)}</button>`).join('')+`<button type="button" id="clr" aria-label="${esc(L.clear)}">${ICON.erase}</button>`;
  }
- for(const b of $('quick').querySelectorAll('[data-q]'))b.setAttribute('aria-pressed',+b.dataset.q===amt);
+ for(const b of $('quick').querySelectorAll('[data-q]'))b.setAttribute('aria-pressed',+b.dataset.q===v);
 }
-/** Сколько c дадут за v единиц a: у выбранного банка, а чего у него нет, по рынку. Отдают всегда a, поэтому обратный курс другой */
+/** Сколько c дадут за v единиц a: у выбранного банка, а чего у него нет, по рынку */
 const ratio=(a,c,v=1)=>{const k=deal(a,c);return k?v*k:v/R[a]*R[c]};
+/** Поле валюты, в котором курсор. Само нажатие чисел не меняет (просьба пользователя): исходной остаётся валюта act, в которую вписали сумму,
+ пока в этом поле не наберут новую. Раньше у банка 4000 от одного нажатия превращались в 3868 */
+const inRow=()=>{const i=document.activeElement;return i&&i.dataset.c&&i===$('i-'+i.dataset.c)?i:null};
+const spot=()=>{const i=inRow();return i?i.dataset.c:act}; // её и подсвечиваем, для неё и быстрые суммы
+const sumIn=c=>c===act?amt:ratio(act,c,amt); // точно, а не как округлено на экране
+function lit(){const a='w-'+spot();for(const w of $('list').children)w.classList.toggle('on',w.id===a);fillQuick()} // по строкам на экране: пока список перестраивают, их нет
 /** Подпись под числом: [текст, пометка]. С банком курс к его валюте пишется как на табло, и видно, чей он */
 function relOf(c){
  const o=chosen(),k=deal(act,c),home=o&&add.e.currency,[x,y]=home===c?[act,c]:[c,act],per=home===c?ratio(act,c):k?1/k:R[act]/R[c];
@@ -277,8 +285,8 @@ function relOf(c){
 function draw(keep){
  for(const c of shown()){
   const inp=$('i-'+c);if(!inp)continue;
-  $('w-'+c).classList.toggle('on',c===act);
-  if(!(keep&&c===act))inp.value=c===act?sumText():fmt(ratio(act,c,amt));
+  if(c===act){if(!keep)inp.value=sumText()}
+  else{const v=fmt(sumIn(c));if(inp.value!==v){inp.value=v;if(inp===inRow())inp.select()}} // пришёл новый курс, а в поле стоит курсор: число снова выделено целиком
   let t='',whose='';
   if(c!==act)[t,whose]=relOf(c);
   else if(isExpr(inp.value.slice(1))&&isFinite(amt))t='= '+fmt(amt);
@@ -286,7 +294,7 @@ function draw(keep){
   inp.style.fontSize='';
   if(inp.scrollWidth>inp.clientWidth+1)inp.style.fontSize=Math.max(13,Math.floor(27*inp.clientWidth/inp.scrollWidth))+'px';
  }
- fillQuick();status();bankButton();
+ lit();status();bankButton();
 }
 const typing=()=>document.activeElement===$('i-'+act);
 
@@ -353,8 +361,9 @@ function renew(){
 const stale=()=>auto&&(!live||state==='fail'||Date.now()-past(live.f||0)>HOUR);
 
 $('list').addEventListener('focusin',e=>{
- const c=e.target.dataset.c;if(!c||e.back)return;
- if(c!==act){amt=ratio(act,c,amt);act=c;draw(true);save()} // от точной суммы, а не от округлённой на экране
+ const c=e.target.dataset.c;if(!c)return;
+ if(c!==act&&rawSum)foldSum();
+ lit();if(e.back)return;
  setTimeout(()=>{if(document.activeElement===e.target)e.target.select()},0);
 });
 // В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть. Вставленное целиком разбирает pasted
@@ -369,10 +378,10 @@ function comma(e){
 }
 $('list').addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;comma(e);act=c;amt=parse(e.target.value);setRaw(e.target.value);draw(true);save()});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
-$('list').addEventListener('focusout',e=>{if(!e.away&&e.target.dataset.c===act)foldSum()});
+$('list').addEventListener('focusout',e=>{if(e.away)return;if(e.target.dataset.c===act)foldSum();lit()});
 $('quick').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- rawSum=null;keepRaw();
+ rawSum=null;keepRaw();act=quickOf;
  if(b.id==='clr'){amt=NaN;draw(false);save();$('i-'+act).focus();return}
  amt=+b.dataset.q;draw(false);save();
 });
@@ -414,6 +423,8 @@ if(N&&N.calc||W){
  for(const t of ['pointerdown','mousedown'])$('kb').addEventListener(t,e=>e.preventDefault());
  $('ops').addEventListener('click',e=>{
   const b=e.target.closest('button'),i=field();if(!b||!i||!i.value)return;
+  const c=i.dataset.c,v=sumIn(c);
+  if(b.dataset.o==='='&&c!==act){i.setSelectionRange(i.value.length,i.value.length);return} // ничего не набрали, считать нечего
   if(b.dataset.o==='='){if(isFinite(amt)){rawSum=null;keepRaw();i.value=fmt(amt);i.setSelectionRange(i.value.length,i.value.length);draw(true)}return}
   let end=i.selectionStart===i.selectionEnd?i.selectionEnd:i.value.length;
   const put=(x,p,q)=>{i.setRangeText(x,p,q,'end');if(p+x.length===i.value.length)i.scrollLeft=i.scrollWidth;i.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -424,7 +435,7 @@ if(N&&N.calc||W){
    return}
   if(b.dataset.o==='%'&&!/\d/.test(i.value[end-1]||''))return;
   // На экране сумма округлена, дальше считаем от точной
-  if(end===i.value.length&&i.value===fmt(amt)){i.value=amt.toLocaleString(L.loc,amt&&Math.abs(amt)<.01?{maximumSignificantDigits:12}:{maximumFractionDigits:6});end=i.value.length}
+  if(end===i.value.length&&i.value===fmt(v)){i.value=v.toLocaleString(L.loc,v&&Math.abs(v)<.01?{maximumSignificantDigits:12}:{maximumFractionDigits:6});end=i.value.length}
   const st=end&&isOp(i.value[end-1])?end-1:end;if(!st)return;
   if(b.dataset.o!=='%'&&end<i.value.length&&isOp(i.value[end]))end++;
   put(b.dataset.o,st,end);
@@ -708,10 +719,11 @@ const P=(s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'
 const keepP=()=>ls.set('fx-bank',P);
 /** Банк, по которому считает главный экран, или null. Свои курсы важнее */
 const chosen=()=>{const b=!manual&&add&&P.on&&bankAt(P.on.k),r=b&&b.rates[P.on.kind];return r?{b,r}:null};
-/** Сколько c банк даёт за 1 a: a он покупает по BUY, c продаёт по SELL. 0 — такой пары у него нет */
+/** Сколько c стоит 1 a по банку. Курс один в обе стороны, BUY (просьба пользователя): человек уже отдал банку свою валюту, взял драмы и теперь
+ прикидывает цены в магазине. По SELL те же деньги туда и обратно не сходились. 0 — такой пары у банка нет */
 function deal(a,c){
  const o=chosen();if(!o||a===c)return 0;
- const home=add.e.currency,x=a===home?1:has(o.r,a)&&o.r[a][0],y=c===home?1:has(o.r,c)&&o.r[c][1];
+ const home=add.e.currency,x=a===home?1:has(o.r,a)&&o.r[a][0],y=c===home?1:has(o.r,c)&&o.r[c][0];
  return x&&y?x/y:0;
 }
 const aged=b=>Date.now()-b.t>AGED;
@@ -1693,7 +1705,7 @@ async function checkUpdate(byHand){
 }
 /** Версия найдена, но ещё не предложена: в тот раз человек набирал число. Пока он не начал, окно ничему не мешает: пример и курсор под ним остаются */
 const offerDue=()=>updAuto&&!su&&hasUpdate()&&U.skip!==U.v&&!$('dlg').open;
-const offerLater=()=>{if(offerDue()&&(!writing()||typing()))offerUpdate()};
+const offerLater=()=>{if(offerDue()&&(!writing()||inRow()))offerUpdate()};
 function offerUpdate(byHand){
  U.skip=U.v;ls.set('fx-upd',U);
  dialog(`<h2>${esc(L.available(U.v))}</h2>${bullets(U.notes)}<div id="upd"><div class="bt">${byHand?'':`<button type="button" class="wide never" id="updNo" data-close>${L.never}</button>`}<button type="button" class="wide" data-close>${L.later}</button><button type="button" class="wide fill" id="updGo" autofocus>${L.update}</button></div></div>`);
@@ -1770,7 +1782,7 @@ const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRec
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
 const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4]},SHEET=863;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-cca068178b/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-ebcf22761c/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};
@@ -2236,9 +2248,10 @@ cat.addEventListener('pointerdown',e=>{
  show=true;paws=new Paws(e);try{cat.setPointerCapture(e.pointerId)}catch(x){}
  requestAnimationFrame(frame);
 });
-cat.addEventListener('pointermove',e=>{if(!paws||!e.isPrimary)return;if(paws.st==='press'&&Math.hypot(e.pageX-paws.from[0],e.pageY-paws.from[1])>14)home();else paws.finger(e)});
+cat.addEventListener('pointermove',e=>{if(paws&&e.isPrimary)paws.finger(e)}); // палец не обязан стоять ровно: сполз или потащил раньше секунды, кот всё равно возьмётся и догонит
 for(const n of ['pointerup','pointercancel','lostpointercapture'])cat.addEventListener(n,e=>{if(paws&&e.isPrimary)paws.up()});
-cat.addEventListener('touchmove',e=>{if(paws&&paws.st!=='press'&&e.cancelable)e.preventDefault()},{passive:false}); // кот в руках: страница под ним не едет
+// Страница под пальцем не едет. Хватило бы touch-action в app.css, это запас. Пока палец почти на месте, не вмешиваемся: Safari после этого не считает нажатие
+cat.addEventListener('touchmove',e=>{const a=e.touches[0];if(paws&&e.cancelable&&(paws.st!=='press'||a&&Math.hypot(a.pageX-paws.from[0],a.pageY-paws.from[1])>6))e.preventDefault()},{passive:false});
 cat.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',()=>{if(paws)paws.geo()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});

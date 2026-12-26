@@ -39,7 +39,7 @@ h1{font:600 min(clamp(18px,5.9vw,26px),calc(8.66vw - .7ch))/1.1 Georgia,"Times N
 #yard{position:relative;height:45px;margin-top:4px;overflow:hidden}
 #head.trick #yard{overflow:visible}
 .cat{width:60px;height:45px;background:url(cat.png) 0 0/360px 225px no-repeat;image-rendering:pixelated}
-#cat{position:absolute;left:0;bottom:0;border:0;padding:0;will-change:transform;z-index:1}
+#cat{position:absolute;left:0;bottom:0;border:0;padding:0;will-change:transform;z-index:1;touch-action:none} /* палец на коте достаётся коту: иначе браузер листает страницу или обновляет её (жалоба пользователя) */
 #cat:focus-visible{outline-offset:-2px}
 #head,.su-top{-webkit-user-select:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} /* палец долго на коте: телефон не должен выделять соседний заголовок */
 /* Кот в руках: слой поверх главного экрана, пиксель как у кота, и его реплика */
