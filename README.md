@@ -60,10 +60,7 @@ Add-ons are extra data that not everyone needs. The app works without them and d
 - Tap a widget to convert in a small window without opening the app. Tap a result there to copy it.
 
 <p align="center">
-  <img src="docs/widgets/pair.png" width="22%" alt="Widget: 2 currencies">
-  <img src="docs/widgets/row.png" width="22%" alt="Widget: up to 5 currencies in a row">
-  <img src="docs/widgets/column.png" width="22%" alt="Widget: 4 currencies in a column">
-  <img src="docs/widgets/single.png" width="22%" alt="Widget: one rate in a single cell">
+  <img src="docs/widgets.png" width="100%" alt="The four widgets: 4 currencies in a column, up to 5 currencies in a row, 2 currencies, and one rate in a single cell">
 </p>
 
 ### Looks
