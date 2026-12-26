@@ -28,10 +28,10 @@ const ls={
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-580d01decb/currencies.json')).json();
+const db=await(await fetch('v-cca068178b/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-580d01decb/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-cca068178b/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -704,7 +704,7 @@ const bankAt=k=>add&&has(add.b,k)?add.b[k]:null;
  on — банк для главного экрана {k,kind}; для графика: cmp — банки сравнения по местам, hl — выделенный, one — банк на своей вкладке, tab — вкладка, open — раскрыт ли список всех банков */
 const P=(s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'RUB',side:+(s.side===1),a:isCur(s.a)?s.a:'',
  on:s.on&&isKey(s.on.k)&&KINDS.includes(s.on.kind)?{k:s.on.k,kind:s.on.kind}:null,
- cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0,open:s.open===true}))(ls.get('fx-bank')||{});
+ cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0}))(ls.get('fx-bank')||{});
 const keepP=()=>ls.set('fx-bank',P);
 /** Банк, по которому считает главный экран, или null. Свои курсы важнее */
 const chosen=()=>{const b=!manual&&add&&P.on&&bankAt(P.on.k),r=b&&b.rates[P.on.kind];return r?{b,r}:null};
@@ -773,6 +773,7 @@ function bankNews(all){
  else if(n==='banks'||n==='bank'){if(document.activeElement.dataset.sum){banksDraw();oneDraw()}else fill(n)}
  else if(all&&(n==='addons'||n==='settings'))fill(n);
  if(all&&stack.includes('hand'))handDraw(document.activeElement.dataset.hand);
+ if(all)chartNews();
 }
 // Каталог скачивается каждый раз, когда открыли экран
 let menu=null,menuErr='';
@@ -800,13 +801,13 @@ function readYear(j,home){
  }
  return Object.keys(b).length?{days,b}:null;
 }
-/** История для графика: из памяти, если скачана меньше шести часов назад, иначе из сети; нет сети — какая есть, нет никакой — null */
+/** История для графика: из памяти, если скачана меньше шести часов назад и не раньше, чем собраны курсы в списке банков, иначе из сети; нет сети — какая есть, нет никакой — null */
 function loadYear(){
  if(!add||!add.e.history)return Promise.resolve(null);
  return yearBusy=yearBusy||(async()=>{
   const {id,history,currency}=add.e,mine=()=>add&&add.e.id===id;
   if(!year)try{const s=JSON.parse(localStorage.getItem('fx-year')),y=s&&s.id===id&&readYear(s.d,currency);if(y)year={...y,f:isNum(s.f)?s.f:0}}catch(e){}
-  if(!year||Date.now()-past(year.f)>6*HOUR)try{
+  if(!year||Date.now()-past(year.f)>6*HOUR||past(year.f)<add.t)try{
    const d=await grab(history),y=readYear(d,currency),f=Date.now();
    if(y&&mine()){year={...y,f};localStorage.setItem('fx-year',JSON.stringify({id,f,d}))}
   }catch(e){}
@@ -858,7 +859,7 @@ function banksDraw(){
  const best=o=>o.win&&l.some(q=>!q.win); // у всех одинаково: выделять некого
  const own=o=>o.b.t<add.t?`<small>${esc(L.bn.own(when(o.b.t)))}</small>`:'';
  const mTag=on?'button type="button" id="bankOff" data-k="bankOff"':'div',mRow=fair>0?`<${mTag} class="br mkt"><span class="bn">${esc(L.bn.market)}${on?`<small><em>${esc(L.bn.back)}</em></small>`:''}</span><b class="on">${num(+fair.toPrecision(4),fair)}</b></${mTag.split(' ')[0]}>`:'';
- put(box,`<div class="card brs"><div class="br bhd"><span class="bn">${esc(L.bn.bank)}</span>${COLS.map((c,i)=>`<button type="button" data-bside="${i}" data-k="bside${i}" aria-pressed="${i===side}" aria-label="${esc(L.sortBy(c))}">${c}${i===side?i?'\u00a0↑':'\u00a0↓':''}<small>${esc(L.cols[i])}</small></button>`).join('')}</div>${mRow}${l.map(o=>`<button type="button" class="br${best(o)?' win':''}" data-bank="${esc(o.k)}" data-k="bank-${esc(o.k)}"><span class="bn">${esc(inLang(o.b.name))}<small class="bc">${bankMark(o.b)}</small>${own(o)}</span>${o.x.map((x,i)=>`<b${i===side?' class="on"':''}>${num(x)}</b>`).join('')}</button>`).join('')}</div>${askNote(add.t,Date.now()-add.t>AGED)}`);
+ put(box,`<div class="brs bkl"><div class="br bhd"><span class="bn">${esc(L.bn.bank)}</span>${COLS.map((c,i)=>`<button type="button" data-bside="${i}" data-k="bside${i}" aria-pressed="${i===side}" aria-label="${esc(L.sortBy(c))}">${c}${i===side?i?'\u00a0↑':'\u00a0↓':''}<small>${esc(L.cols[i])}</small></button>`).join('')}</div>${mRow}${l.map(o=>`<button type="button" class="br${best(o)?' win':''}" data-bank="${esc(o.k)}" data-k="bank-${esc(o.k)}"><span class="bn">${esc(inLang(o.b.name))}<small class="bc">${bankMark(o.b)}</small>${own(o)}</span>${o.x.map((x,i)=>`<b${i===side?' class="on"':''}>${num(x)}</b>`).join('')}${ICON.go}</button>`).join('')}</div>${askNote(add.t,Date.now()-add.t>AGED)}`);
 }
 const oneOk=()=>!!one&&!!bankAt(one.k)&&answers(bankAt(one.k));
 /** Вид и валюта, которые есть у этого банка */
@@ -942,6 +943,8 @@ async function loadHist(){
  if(histBusy===key)histBusy='';
  if(mine()){hist=next;fill('chart')}
 }
+/** Открытый график собрать заново: данные могли устареть, а банк из них пропасть. Выбранный день остаётся */
+function chartNews(){if(stack.includes('chart')){hist=null;loadChart()}}
 /** Всё для открытой вкладки: рынок нужен каждой, история банков трём из четырёх */
 function loadChart(){
  const rates=()=>{if(histOf===lookPair().join('>')&&hist&&hist.p)fill('chart');else loadHist()};
@@ -967,9 +970,9 @@ function chartHas(){
 }
 /** Валюта и вид на графике: выбранные на экранах банков, а если истории по ним нет, ближайшие */
 const chartOf=()=>{const l=chartHas();return l.find(([c,k])=>c===P.cur&&k===P.kind)||l.find(([c])=>c===P.cur)||l.find(([,k])=>k===P.kind)||l[0]};
-/** Три места сравнения, на пустом null: выбранные банки или три первых по нынешнему курсу. Цвет у места, а не у банка: убрали один, остальные цвета не сменились */
+/** Три места сравнения, на пустом null: выбранные банки или два первых по нынешнему курсу, третье свободно, чтобы сразу была видна кнопка. Цвет у места, а не у банка: убрали один, остальные цвета не сменились */
 function places(){
- const l=chartBanks(),p=P.cmp.length?P.cmp:(([c,k])=>byRate(c,k).filter(x=>!year||yearOf(x,k,c)).slice(0,3))(chartOf());
+ const l=chartBanks(),p=P.cmp.length?P.cmp:(([c,k])=>byRate(c,k).filter(x=>!year||yearOf(x,k,c)).slice(0,2))(chartOf());
  return[0,1,2].map(i=>l.includes(p[i])&&p.indexOf(p[i])===i?p[i]:null);
 }
 const dayShort=n=>dayText(n,{year:'numeric'}).replace(/ /g,'\u00a0');
@@ -1004,14 +1007,15 @@ function bankDays(){
  }else{
   all=byRate(cur,kind).filter(k=>yearOf(k,kind,cur)).map(k=>({k,v:row(k,P.side),won:0}));
   days.forEach((_,i)=>{const x=all.map(o=>o.v[i]).filter(y=>y!==null),top=P.side?Math.min(...x):Math.max(...x);if(x.length<3)return;n++;for(const o of all)if(o.v[i]===top)o.won++});
-  all.sort((p,q)=>q.won-p.won);const hl=all.find(o=>o.k===P.hl)||all[0],l=all.filter(o=>late(o.k)).map(o=>first(o.k)),often=l.sort((x,y)=>l.filter(d=>d===y).length-l.filter(d=>d===x).length||x-y)[0];
-  if(hl)lines.push(line(hl.k,hl.v,hl.won&&hl.won===all[0].won?'var(--good)':'var(--acc)'));
-  grey=all.filter(o=>o!==hl);
+  all.sort((p,q)=>q.won-p.won);const l=all.filter(o=>late(o.k)).map(o=>first(o.k)),often=l.sort((x,y)=>l.filter(d=>d===y).length-l.filter(d=>d===x).length||x-y)[0];
+  grey=all;
   if(l.length>all.length/2)note=L.ch.sinceMost(dayShort(often));
  }
- const some=(i,l)=>l.some(x=>x.v[i]!==null),every=[...lines,...grey],ok=days.map((_,i)=>some(i,every)),own=lines.filter(l=>!l.mk);
+ const some=(i,l)=>l.some(x=>x.v[i]!==null),until=l=>days.reduce((n,_,i)=>some(i,l)?i:n,-1),end=all?until(all):-1;
+ if(end>=0)for(const l of lines)l.v.fill(null,end+1); // «Все»: рынок кончается в один день с банками, иначе у конца линии и в таблице разные числа
+ const every=[...lines,...grey],ok=days.map((_,i)=>some(i,every)),own=all||lines.filter(l=>!l.mk);
  if(!ok.includes(true))return null;
- const last=[own,every].map(l=>days.reduce((n,_,i)=>some(i,l)?i:n,-1)).find(i=>i>=0);
+ const last=[own,every].map(until).find(i=>i>=0);
  return scaled({t,cur,days,lines,grey,all,n,note,ok,last});
 }
 /** Линия с разрывами и отдельно точки: день, у которого соседей нет */
@@ -1031,19 +1035,21 @@ function plot(){
  const ticks=[...Array(12).keys()].map(i=>(Math.ceil(a/step)+i)*step).filter(t=>t<b&&Y(t)>8); // у самого верха надписи нет места: над полем списки
  const mark=t=>dayText(t,span===3?{day:undefined,year:'numeric'}:{});
  const draw=(v,cls,c)=>strokes(v,g).map((d,i)=>d?`<path class="ln ${cls}${i?' chd':''}"${c?` style="--p:${c}"`:''} d="${d}"/>`:'').join('');
- // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей на строку (--h)
- const ends=t?lines.filter(l=>l.v.some(x=>x!==null)).map(l=>({...l,y:Y(l.v.filter(x=>x!==null).pop())/100})).sort((p,q)=>p.y-q.y):[];
- const top=i=>`min(max(${ends.slice(0,i+1).map((l,j)=>`calc(var(--ph)*${l.y.toFixed(4)} + ${i-j}*var(--h))`).join()}),calc(var(--ph) - ${ends.length-1-i}*var(--h)))`;
+ // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей (h — сколько строк --h она занимает)
+ const tail=l=>t===3?l.v[g.last]:l.v.filter(x=>x!==null).pop()??null,all=t===3?bankGroups(g.last).l:[],num=t===3?column(all.map(x=>x.v),lines[0]?tail(lines[0]):0):null;
+ const ends=t?[...lines.filter(l=>tail(l)!==null).map(l=>({v:tail(l),c:l.c,h:num?1.8:1,s:num?`<i class="gn"></i><b>${num(tail(l))}<br>${esc(l.end)}</b>`:esc(l.end)})),...all.map(x=>({v:x.v,c:x.c,h:1,s:`<i class="gn">${x.ks.length}</i>${num(x.v)}`}))].map(l=>({...l,y:Y(l.v)/100})).sort((p,q)=>p.y-q.y):[];
+ const gap=(j,i)=>{let n=0;for(let m=j;m<i;m++)n+=(ends[m].h+ends[m+1].h)/2;return+n.toFixed(2)};
+ const top=i=>`min(max(${ends.slice(0,i+1).map((l,j)=>`calc(var(--ph)*${l.y.toFixed(4)} + ${gap(j,i)}*var(--h))`).join()}),calc(var(--ph) - ${gap(i,ends.length-1)}*var(--h)))`;
  return`<div class="chg"><div class="plot" id="plot" role="slider" tabindex="0" data-k="plot" aria-label="${esc(L.chart)}" aria-valuemin="0" aria-valuemax="${days.length-1}">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}</svg>
-${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${lines.map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
-${t?`<div class="chl" id="chl" aria-hidden="true"><svg></svg>${ends.map((l,i)=>`<span data-y="${l.y}" style="--p:${l.c};top:${top(i)}">${esc(l.end)}</span>`).join('')}</div>`:''}
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}<g id="hi"></g></svg>
+${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${(num?[1,2,3]:lines).map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
+${t?`<div class="chl${num?' gl3'+(ends.filter((l,i)=>i&&l.y-ends[i-1].y<.07).length>2?' fan':''):''}" id="chl" aria-hidden="true"><svg></svg>${ends.map((l,i)=>`<span data-y="${l.y}" style="--p:${l.c};top:${top(i)}">${l.s}</span>`).join('')}</div>`:''}
 <div class="days" aria-hidden="true">${(dx%2&&dx<20?[0,1]:[0,.5,1]).map(k=>`<span>${esc(mark(Math.round(x0+dx*k)))}</span>`).join('')}</div></div>`; // у недели посередине нет дня
 }
 /** Сдвинутая подпись соединяется с концом своей линии чертой */
 function leads(){
  const box=$('chl');if(!box)return;const r=box.getBoundingClientRect();
- box.querySelector('svg').innerHTML=[...box.querySelectorAll('span')].map(s=>{const q=s.getBoundingClientRect(),a=s.dataset.y*r.height,b=q.top+q.height/2-r.top;return Math.abs(a-b)<2?'':`<path d="M1 ${a.toFixed(1)}L10 ${b.toFixed(1)}" style="--p:${s.style.getPropertyValue('--p')}"/>`}).join('');
+ box.querySelector('svg').innerHTML=[...box.querySelectorAll('span')].map(s=>{const q=s.getBoundingClientRect(),a=s.dataset.y*r.height,b=q.top+q.height/2-r.top;return Math.abs(a-b)<2&&!box.matches('.gl3')?'':`<path d="M1 ${a.toFixed(1)}L${s.firstElementChild?(s.firstElementChild.getBoundingClientRect().left-r.left).toFixed(1):10} ${b.toFixed(1)}" style="--p:${s.style.getPropertyValue('--p')}"/>`}).join('');
 }
 const leadsAgain=new ResizeObserver(leads);
 const chRow=(l,v,pc,end='')=>`<i class="chk${l.mk?' chm':''}" style="--p:${l.c}"></i><span class="chn">${esc(l.name)}${l.small?`<small>${esc(l.small)}</small>`:''}</span><b${l.top?' class="top1"':''}>${v}</b>${pc===null&&!end?'':`<small>${pc||''}</small>`}${end}`;
@@ -1054,35 +1060,47 @@ function column(rates,fair=0){
  const d=Math.max(0,...rates.map(own),fair?2-Math.floor(Math.log10(fair)):0);
  return v=>v.toLocaleString(L.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 }
-/** Вкладка «Все»: под таблицей раскрывается мелкий список всех банков с курсом выбранного дня, нажатый выделяется на поле.
- Порядок по последнему дню: палец ведёт по графику, а строки стоят на месте. Лучший за день зелёный */
-function allBanks(i){
- const {all,lines,last}=drawn,on=lines[lines.length-1],num=column(all.map(o=>o.v[i])),x=all.map(o=>o.v[i]).filter(v=>v!==null),top=P.side?Math.min(...x):Math.max(...x),same=x.every(v=>v===x[0]);
- const rank=o=>o.v[last]===null?Infinity:P.side?o.v[last]:-o.v[last],l=[...all].sort((p,q)=>rank(p)-rank(q)||0);
- return`<button type="button" class="mbt" data-k="allOpen" data-allopen="1" aria-expanded="${P.open}"><span>${esc(L.ch.all)} <small>${all.length}</small></span>${ICON.go}</button>`
-  +(P.open?`<div class="mbs">${l.map(o=>`<button type="button" data-chl="${esc(o.k)}" data-k="chl-${esc(o.k)}" aria-pressed="${o.k===on.k}"><i class="chk"${o.k===on.k?` style="--p:${on.c}"`:''}></i><span>${esc(bankName(o.k))}</span><b${!same&&o.v[i]===top?' class="top1"':''}>${o.v[i]===null?'–':num(o.v[i])}</b></button>`).join('')}</div>`:'');
+/** Вкладка «Все»: банки дня i группами по курсу, лучшая первой. best — есть с чем сравнить; none — у кого курса в этот день нет */
+function bankGroups(i){
+ const m=new Map(),none=[];
+ for(const o of drawn.all)if(o.v[i]===null)none.push(o.k);else m.set(o.v[i],[...m.get(o.v[i])||[],o.k]);
+ const name=(p,q)=>bankName(p).localeCompare(bankName(q),L.loc),l=[...m].sort((p,q)=>P.side?p[0]-q[0]:q[0]-p[0]).map(([v,ks],n)=>({v,ks:ks.sort(name),best:!n&&m.size>1}));
+ for(const x of l)x.c=x.best?'var(--good)':x.ks.includes(P.hl)?'var(--acc)':'var(--mute)';
+ return{l,none:none.sort(name)};
+}
+/** Линии дня i: рынок, зелёным лучший банк (нажатый, если он среди лучших) и цветом темы нажатый */
+function pickLines(i){
+ const g=drawn,top=bankGroups(i).l.find(x=>x.best),win=top&&(top.ks.includes(P.hl)?P.hl:g.all.find(o=>top.ks.includes(o.k)).k),on=(k,c)=>{const o=g.all.find(x=>x.k===k);return o?[{k,v:o.v,c,name:bankName(k)}]:[]};
+ g.lines=[...g.lines.filter(l=>l.mk),...on(win,'var(--good)'),...P.hl===win?[]:on(P.hl,'var(--acc)')];
+}
+/** Под рынком: курс, сколько банков его дают, и сами банки кнопками. Нажатый выделяется на поле, второе нажатие снимает */
+function groupRows(i,num,off){
+ const {l,none}=bankGroups(i),sign=tag(add.e.currency)||add.e.currency,chips=ks=>`<div class="gbs">${ks.map(k=>`<button type="button" data-chl="${esc(k)}" data-k="chl-${esc(k)}" aria-pressed="${k===P.hl}">${esc(bankName(k))}</button>`).join('')}</div>`;
+ const row=(c,cls,head,ks)=>`<div class="gr${cls}" role="group" style="--p:${c}"><div class="grh">${head}</div>${chips(ks)}</div>`;
+ return l.map(x=>row(x.c,x.best?' best':'',`<i class="gn">${x.ks.length}</i><b>${num(x.v)}\u00a0${esc(sign)}</b><small>${esc(x.best?L.ch.best:x.ks.length+' '+L.ch.n[{one:0,few:1}[new Intl.PluralRules(L.loc).select(x.ks.length)]??2])}</small>${off?`<small class="gof">${off(x.v)}</small>`:''}`,x.ks)).join('')
+  +(none.length?row('var(--mute)',' none',`<small>${esc(L.ch.no)}</small>`,none):'');
 }
 /** Курсы выбранного дня. В сравнении лучший первым */
 function dayRows(i){
- const {t,days,lines,cur}=drawn,home=add.e.currency,m=lines.find(l=>l.mk),fair=m&&m.v[i],own=lines.filter(l=>l!==m).map(l=>({...l,x:l.v[i]}));
+ const {t,days,lines,cur,all}=drawn,home=add.e.currency,m=lines.find(l=>l.mk),fair=m&&m.v[i],own=lines.filter(l=>l!==m).map(l=>({...l,x:l.v[i]}));
  if(t===2){
   own.sort((p,q)=>(q.x!==null)-(p.x!==null)||(P.side?p.x-q.x:q.x-p.x));
   const x=own.filter(l=>l.x!==null);if(x.length&&x[0].x!==x[x.length-1].x)for(const l of x)l.top=l.x===x[0].x;
  }
- const num=column(own.map(l=>l.x),fair),off=x=>(x/fair-1).toLocaleString(L.loc,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
- const name=l=>t>1?{...l,small:l.end===l.name?'':l.end}:l,free=t===2&&places().includes(null)&&moreBanks().length;
+ const num=column((all||own.map(l=>({v:{[i]:l.x}}))).map(l=>l.v[i]),fair),off=x=>(x/fair-1).toLocaleString(L.loc,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
+ const name=l=>t===2?{...l,small:l.end===l.name?'':l.end}:l,on=t===2&&moreBanks().length?places().filter(Boolean).length:-1;
  return`<div class="chh"><b id="pday">${esc(dayShort(days[i]))}</b><span>${esc(tag(home)||home)}</span>${m?`<span>${esc(L.ch.vs)}</span>`:''}</div>`
   +(m?`<div class="chr">${chRow(m,fair===null?'–':num(fair),'')}</div>`:'')
-  +own.map(l=>`<div class="chr">${chRow(name(l),l.x===null?'–':num(l.x),m?l.x!==null&&fair?off(l.x):'':null,t===2?`<button type="button" class="chx" data-cdrop="${l.place}" data-k="cdrop${l.place}" aria-label="${esc(L.ch.drop(l.name))}">${ICON.x}</button>`:'')}</div>`).join('')
-  +(free?`<button type="button" class="cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)}</button>`:'')
-  +(t===3&&drawn.all.length?allBanks(i):'');
+  +(all?groupRows(i,num,fair?off:null):own.map(l=>`<div class="chr">${chRow(name(l),l.x===null?'–':num(l.x),m?l.x!==null&&fair?off(l.x):'':null,t===2?`<button type="button" class="chx" data-cdrop="${l.place}" data-k="cdrop${l.place}" aria-label="${esc(L.ch.drop(l.name))}">${ICON.x}</button>`:'')}</div>`).join(''))
+  +(on<0?'':on<3?`<button type="button" class="wide fill cha" id="cadd" data-k="cadd">+ ${esc(L.ch.bank)} <small>${on}\u00a0/\u00a03</small></button>`:`<p class="note cha" id="cfull">${esc(L.ch.full)}</p>`);
 }
 /** Выбранный день: черта, точки на линиях и числа; без выбора — последний */
 function plotAt(){
  const g=drawn,el=$('plot');if(!g||!el)return;
  const i=at<0?g.last:Math.min(at,g.days.length-1),x=g.X(i)+'%';
+ if(g.all){pickLines(i);$('hi').innerHTML=g.lines.filter(l=>!l.mk).reverse().flatMap(l=>strokes(l.v,g).map((d,n)=>d?`<path class="ln${n?' chd':''}" style="--p:${l.c}" d="${d}"/>`:'')).join('');$('chl').classList.toggle('old',i!==g.last)} // подписи у концов про последний день
  el.querySelector('.vl').style.left=x;el.classList.toggle('sel',at>=0);
- el.querySelectorAll('.dt').forEach((d,j)=>{const y=g.lines[j].v[i];d.hidden=y===null;if(y!==null)Object.assign(d.style,{left:x,top:g.Y(y)+'%'})});
+ el.querySelectorAll('.dt').forEach((d,j)=>{const l=g.lines[j],y=l?l.v[i]:null;d.hidden=y===null;if(y!==null){Object.assign(d.style,{left:x,top:g.Y(y)+'%'});if(g.all)d.style.setProperty('--p',l.c)}});
  if(g.t)put($('chday'),dayRows(i));
  else{const [a,b]=lookPair();$('pval').textContent=`1 ${a} = ${fmt(g.lines[0].v[i])}\u00a0${symOf(b)}`;$('pday').textContent=dayShort(g.days[i])}
  el.setAttribute('aria-valuenow',i);
@@ -1138,9 +1156,9 @@ function chartFoot(){
  }
  // Кто чаще был лучшим: одна строка, и только когда есть за неделю. В первые дни счёт ничего не говорит
  const first=t===3&&n>6?all.filter(o=>o.won&&o.won===all[0].won):[],say=note?`<p class="note chi">${esc(note)}</p>`:'';
- return`${t===3?'':say}<div class="chw${t===2?' c5':''}" id="chday"></div>${t===3?say:''}`
+ return`<div class="chw${t===2?' c5':''}" id="chday"></div>${say}`
   +(first.length&&first.length<4?`<p class="note chi" id="often">${esc(L.ch.wins(first.map(o=>bankName(o.k)).join(', '),first[0].won,n))}</p>`:'')
-  +`<p class="note">${esc((t===3&&P.open?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
+  +`<p class="note">${esc((t===3?L.ch.tip+' ':'')+L.chartTip)}</p><p class="note">${esc(L.ch.src)}</p>`;
 }
 /** Нажатия на экране графика; false — кнопка не отсюда */
 function chartTap(b,d){
@@ -1149,8 +1167,7 @@ function chartTap(b,d){
  else if(b.id==='again')loadChart();
  else if(b.id==='cadd')chooseBank();
  else if(d.cdrop){const p=places();settle();p[d.cdrop]=null;P.cmp=p;keepP();fill('chart');if($('cadd'))$('cadd').focus({preventScroll:true})}
- else if(d.allopen){P.open=!P.open;keepP();plotAt();const l=document.querySelector('.mbs');if(l)l.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
- else if(d.chl){P.hl=d.chl;keepP();fill('chart')}
+ else if(d.chl){P.hl=P.hl===d.chl?'':d.chl;keepP();fill('chart')}
  else return false;
  return true;
 }
@@ -1554,7 +1571,7 @@ function suBoard(){
 <div class="bdl"><span class="sxc"><i>${flag(a)}</i>${a}</span>${k.map(x=>`<span class="sxn">${tab(x)}<small>${percent(x/p-1,1,'exceptZero')}</small></span>`).join('')}</div></div>
 <div class="res"><b>${esc(L.getFor(cash(v,a),cash(v*k[0],b)))}</b><small class="less">${esc(L.lose(cash(lost,b),percent(1-k[0]/p)))}</small></div></div>`;
 }
-/** Образец списка банков: тот же вид, что на экране «Курсы банков», а названия и курсы выдуманы */
+/** Образец списка банков: те же строки, что на экране «Курсы банков», но без рамок и стрелок, здесь ничего не открывается. Названия и курсы выдуманы */
 function suBanks(){
  const {a,b,p,v}=suPair(),num=(x,on)=>`<b${on?' class="on"':''}>${tab(x)}<small>${esc(cash(v*x,b))}</small></b>`;
  return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="fld"><b>${fmt(v)}</b><b>${a} ${esc(tag(a))}</b></div>
@@ -1648,6 +1665,10 @@ const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);
 function whatsNew(since){
  const fresh=log.filter(e=>newer(e.v,since));if(!fresh.length)return;
  dialog(`<h2>${esc(L.newIn(VERSION))}</h2>${fresh.map(e=>(fresh.length>1?`<h3>${e.v}</h3>`:'')+bullets(e.body)).join('')}<div class="bt"><button type="button" class="wide fill" data-close autofocus>${L.ok}</button></div>`);
+ // Кот научился новому между прошлой версией и этой: похвастается, когда окно закроют и он снова на виду
+ if(Object.values(LEARNED).some(v=>newer(v,since)&&!newer(v,VERSION)))$('dlg').addEventListener('close',()=>{
+  const t=setInterval(()=>{if(document.hidden||show||su||stack.length||$('dlg').open)return;clearInterval(t);boast()},300);
+ },{once:true});
 }
 
 // ---------- обновления приложения
@@ -1748,8 +1769,8 @@ function bit(html,css,frames,opt){
 const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRect();return{x:c.left-h.left,y:c.top-h.top,w:h.width,h:h.height}};
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
-const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5]},SHEET=542;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-580d01decb/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4]},SHEET=863;
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-cca068178b/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};
@@ -1892,6 +1913,51 @@ const FUN={
    for(let i=0;i<14;i++)bit('',`left:${x0+28}px;top:${p.y+16}px;width:5px;height:5px;background:#4db1ff`,[{transform:'none'},{transform:`translate(${rnd(-60,60)}px,${rnd(-46,-10)}px)`,easing:'ease-in'},{transform:`translate(${rnd(-80,80)}px,40px)`}],{duration:rnd(500,800),delay:i*25,easing:'ease-out'});
    await cat.animate([0,1,2,3].map(i=>({transform:move(cx+(i%2?2:-2),0,i%2?5:-5,flip)})),{duration:130,iterations:6}).finished;await wait(200);
   }finally{clearInterval(tick);line.cancel()}
+ },
+ async hockey(){
+  const p=stage(),s=3,gx=p.w-88,iy=p.h-10,free=50*s,line=$('st').animate({opacity:.12},{duration:300,fill:'forwards'});
+  const ice=prop('',0,iy);ice.style.cssText+=`;width:${p.w}px;height:12px;background:linear-gradient(#fff,#c4e0f8 80%)`;
+  const goal=prop(art('goal',s)+`<span style="position:absolute;left:${11*s}px;top:${-2*s}px">${art('lamp',s)}</span>`,gx,iy+3-27*s);
+  const e=prop('',0,iy+4-34*s),puck=prop('',0,0);let x=-52*s;
+  const put=(n,dy=0,r=0)=>{e.innerHTML=art('hk'+n,s);e.style.transform=`translate(${x}px,${dy}px) rotate(${r}deg)`};
+  const fly=async(ms,...q)=>{const k=q.map(([a,b,offset,easing='linear'])=>({transform:`translate(${a}px,${b}px)`,easing,...(offset?{offset}:{})}));puck.style.transform=k.at(-1).transform;await puck.animate(k,{duration:ms}).finished};
+  const shout=(t,left,top,size,ms)=>bit(esc(t),`left:${left}px;top:${top}px;font-size:${size}px;font-weight:800;white-space:nowrap`,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'translateY(-6px)',offset:.75},{opacity:0,transform:'translateY(-16px)'}],{duration:ms});
+  // шапка замерзает, и кота уносит
+  ice.animate([{transform:`translateX(${-p.w}px)`},{transform:'none'}],{duration:420,easing:'ease-out'});
+  goal.animate([{transform:'translateX(110px)'},{transform:'none'}],{duration:520,delay:200,fill:'backwards',easing:'ease-out'});
+  await wait(330);talk('?!',600);cat.style.backgroundPosition='-60px -45px';
+  await cat.animate([{transform:move(cx,-4,0,flip)},{transform:move(cx+8,-16,-24,flip),offset:.25},{transform:move(cx-6,-4,-90,flip),offset:.45},{transform:move(-110,-4,-450,flip)}],{duration:950,easing:'ease-in'}).finished;
+  cat.style.visibility='hidden';await wait(150);
+  // возвращается в форме и ведёт шайбу
+  puck.innerHTML=art('puck',s);let row=0;const fans=setInterval(()=>shout(L.hk[0],row%2?free:Math.max(free,gx-60),50+row++%3*17,13,900),330);
+  try{
+   for(let i=0;i<=26;i++){x=-52*s+(52*s+2)*Math.sin(i/26*Math.PI/2);put(i%8<4?1:2);puck.style.transform=`translate(${x+123+Math.sin(i*.8)*9}px,${iy-2}px)`;await wait(38)}
+   const px=x+126,y=iy-2,shot=async()=>{put(3);await wait(420);put(4)};
+   // первый бросок: штанга, а потом шлем
+   await shot();await fly(150,[px,y],[gx+6,iy-46]);clearInterval(fans);
+   goal.animate([0,1,2,3].map(i=>({transform:`translateX(${i%2?3:-2}px)`})),{duration:90,iterations:4});shout(L.hk[1],gx-60,iy-24,16,1000);
+   await fly(620,[gx+6,iy-46,0,'ease-out'],[gx/2+50,-12,.5,'ease-in'],[x+76,iy-92]);
+   put(1,3,-9);for(let i=0;i<5;i++)bit('✦',`left:${x+72}px;top:${iy-94}px;font-size:14px;color:#ffe066`,[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${rnd(-46,46)}px,${rnd(-34,6)}px)`}],{duration:520});
+   await fly(520,[x+76,iy-92,0,'ease-out'],[x+110,iy-112,.35,'ease-in'],[px,y,.8],[px,y-8,.9],[px,y]);put(1);await wait(330);
+   // второй: в ворота
+   await shot();await fly(130,[px,y],[gx+34,iy-26]);
+   goal.style.transformOrigin='24% 100%';goal.animate([{transform:'none'},{transform:'scaleX(1.16)',offset:.25},{transform:'scaleX(.97)',offset:.55},{transform:'none'}],{duration:420});
+   bit('',`left:${gx-14}px;top:${iy-128}px;width:110px;height:110px;border-radius:50%;background:radial-gradient(#ff2b2bcc,#ff2b2b00 68%)`,[{opacity:0},{opacity:1},{opacity:0}],{duration:260,iterations:9});
+   fly(260,[gx+34,iy-26,0,'ease-in'],[gx+38,y]);shout(L.hk[2],free-4,44,23,1900);
+   // болельщики бросают на лёд рыбу
+   const fish=[...Array(9)].map((_,i)=>{const f=prop(art('fish',s,i%2?1:-1),i<3?8+i*46+rnd(-5,5):free-10+(i-3)*(p.w-free-28)/6+rnd(-6,6),iy-17);f.animate([{transform:`translateY(-190px) rotate(${rnd(-220,220)}deg)`,easing:'ease-in'},{transform:'none',offset:.6},{transform:'translateY(-14px) rotate(14deg)',offset:.75},{transform:'none',offset:.88},{transform:'none'}],{duration:rnd(700,900),delay:350+i*130,fill:'backwards'});return f});
+   for(let i=0;i<5;i++){for(const d of [0,-8,-12,-8]){put(5,d);await wait(75)}if(i===2)shout(L.hk[3],free,iy-47,14,2300)}
+   put(5);await wait(900);
+   const off=(q,d)=>q.animate([{transform:'none'},{transform:`translateX(${d}px)`}],{duration:520,easing:'ease-in',fill:'forwards'}).finished;
+   puck.remove();const away=[ice,goal,...fish].map(q=>off(q,p.w+20)),from=x;
+   for(let i=0;i<=13;i++){x=from-(52*s+10)*(i/13)**2;put(5);await wait(38)}
+   await Promise.all(away);
+  }finally{clearInterval(fans);line.cancel()}
+  // одну рыбку уносит с собой
+  const to=Math.round(p.yw*.3),ms=(to+70)/.16;cx=-70;pose(0,0,cx,-1);cat.style.visibility='';
+  const bite=prop(art('fish',2),p.ox+to+46,p.y+11);bite.animate([{transform:`translateX(${-70-to}px)`},{transform:'none'}],{duration:ms});
+  await dash(to,0);await wait(260);jump(10,260);
+  await bite.animate([{transform:'none'},{transform:'translate(-4px,-14px) rotate(-40deg)'},{transform:'translate(-6px,2px) scale(.1)'}],{duration:380,fill:'forwards'}).finished;await wait(300);
  }
 };
 const TRICKS={
@@ -1940,11 +2006,13 @@ const TRICKS={
   await boom;cat.style.visibility='';
  }
 };
-// Сначала те, которых ещё не видели, новые вперёд; увиденные помнятся и между запусками
+// Чему кот научился и в какой версии. По этому списку он хвастается после обновления, новое умение вписывать сюда же (hands — кот в руках)
+const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',hands:'2.8.17'};
+// Сначала те, которых ещё не видели, самые новые вперёд; увиденные помнятся и между запусками
 function nextTrick(){
  const all=Object.keys(TRICKS);let seen=ls.get('fx-tricks')||[];
  if(all.every(k=>seen.includes(k)))seen=[];
- const left=all.filter(k=>!seen.includes(k)),fresh=left.filter(k=>k in FUN),from=fresh.length?fresh:left,k=from[Math.floor(Math.random()*from.length)];
+ const left=all.filter(k=>!seen.includes(k)),fresh=left.filter(k=>k in FUN),last=fresh.map(k=>LEARNED[k]).reduce((a,v)=>newer(v,a)?v:a,'0'),from=fresh.length?fresh.filter(k=>LEARNED[k]===last):left,k=from[Math.floor(Math.random()*from.length)];
  ls.set('fx-tricks',[...seen,k]);return k;
 }
 async function surprise(name=nextTrick()){
@@ -1952,6 +2020,230 @@ async function surprise(name=nextTrick()){
  try{if(calm)say('👑 Sir-r-rok!!!',3000);else await TRICKS[name]()}
  finally{show=false;head.classList.remove('trick');cat.style.visibility=cat.style.transformOrigin='';fx.replaceChildren()}
 }
+/** После обновления, в котором кот научился новому: прибегает к краю, подпрыгивает и хвастается */
+async function boast(){
+ show=true;pet=0;head.classList.add('trick');$('say').hidden=true;
+ try{if(calm)cx=0;else await dash(0);flip=-1;pose(0,2,0,flip);if(!calm)await jump(10,300)}
+ finally{show=false;head.classList.remove('trick')}
+ cs=1;ct=0;pet=36;
+ const s=$('say'),l=[...L.brag].sort(()=>Math.random()-.5);s.hidden=false;
+ say(l.find(p=>{s.textContent=p;return s.offsetWidth<=$('yard').clientWidth-62})||l[0],4000);
+}
+// ---------- кот в руках: палец на коте секунду, и он берётся; отпустить в шапке — упадёт на свой пол, ниже — убежит домой
+// Шапка всё лишнее обрезает, поэтому рисуем на слое поверх главного экрана. Мера — пиксель кота, на экране это PX точек
+let paws=null,grips=[]; // paws: кот не на месте; grips: какими способами он ещё не хватался, все по очереди вперемешку
+{
+const PX=2.5,FALL=1000,HOLD=1,SMALL=.62; // SMALL: в шапке кот мельче, чем в руках
+const INK={B:'#b2b8c8',S:'#7a8094',P:'#f096af',G:'#267834',W:'#d6dbe6',K:'#2a2c38'},SKIN={o:'#d9a98c',h:'#ffe3cf'},STAR='#ffd84d';
+const FACE=['B.............B','BB...........BB','BPB.........BPB','BPBBBBBBBBBBBPB',...Array(5).fill('BBBBBBBBBBBBBBB'),'BBBBBWPPPWBBBBB','BBBBBWWSWWBBBBB','.BBBBWSWSWBBBB.','..BBBBBBBBBBB..'];
+const eyes=(xs,ys,c)=>xs.flatMap(x=>ys.map(y=>[x,y,c])),both=l=>[...l,...l.map(([x,y,c])=>[14-x,y,c])];
+const LOOKS={
+ calm:[...eyes([3,4,10,11],[6,7,8],'G'),[3,6,'W'],[10,6,'W']],
+ wide:[...eyes([2,3,4,10,11,12],[5,6,7,8],'W'),...eyes([3,11],[6,7],'G'),...eyes([6,7,8],[11,12],'K')],
+ happy:both([[2,8,'K'],[3,7,'K'],[4,7,'K'],[5,8,'K']]),
+ dizzy:both([[2,5,'K'],[4,5,'K'],[3,6,'K'],[2,7,'K'],[4,7,'K']])};
+const HEADS=Object.fromEntries(Object.entries(LOOKS).map(([k,l])=>{const f=FACE.map(r=>[...r]);for(const [x,y,c] of l)f[y][x]=c;return[k,f]}));
+const PALM=['..............oo..','.............ohho.','oooo.........ohho.','ohhhoooooooooohho.','ohhhhhhhhhhhhhhho.','.oohhhhhhhhhhhhho.','..ohohohohhhhhho..','..ohohohohhhhho...','...ooooooooooo....'];
+// Вариант: длины звеньев от пальца к хвосту, насколько тянутся, вес, трение, насколько кот выше пальца. Лапы и голова у первых двух одни и те же
+const WAYS={
+ long:{segs:[3,3,4,4,3,3,3,3,3],soft:i=>i<4?1:.5,g:.75,damp:.99,lift:34},
+ cling:{segs:[3,3,4,4,3,3,3],soft:()=>1,g:.4,damp:.972,lift:26},
+ palm:{segs:[3],soft:()=>1,g:1,damp:.98,lift:16},
+ still:{segs:[3],soft:()=>1,g:1,damp:.98,lift:16}}; // анимации в телефоне выключены: просто едет за пальцем
+const lim=(x,a,b)=>Math.max(a,Math.min(b,x)),img=new Image();img.src=getComputedStyle(cat).backgroundImage.slice(5,-2); // адрес из стилей: на сайте картинка лежит в папке версии
+
+/** Цепочка точек с весом: тело, лапа или хвост. Первая точка привязана, остальные летят по инерции */
+class Rope{
+ constructor(x,y,segs,{g=1,damp=.985,soft=()=>1}={}){Object.assign(this,{segs,g,damp,soft});let Y=y;this.p=[0,...segs].map(s=>({x,y:Y+=s,px:x,py:Y}))}
+ step(dt,x,y,z,kick){
+  const p=this.p;p[0].x=x;p[0].y=y;
+  for(let i=1;i<p.length;i++){const q=p[i],vx=(q.x-q.px)*this.damp,vy=(q.y-q.py)*this.damp;q.px=q.x;q.py=q.y;q.x+=vx+(kick?kick(i):0);q.y+=vy+FALL*this.g*dt*dt}
+  for(let k=0;k<10;k++)for(let i=1;i<p.length;i++){
+   const a=p[i-1],b=p[i],L=this.segs[i-1]*z,s=this.soft(i-1),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001;
+   const f=(s<1&&d>L*3?d-L*3:(d-L)*(s<1?s*.1:1))/d,h=i===1?0:.5; // мягкое звено тянется не больше чем втрое
+   a.x+=dx*f*h;a.y+=dy*f*h;b.x-=dx*f*(1-h);b.y-=dy*f*(1-h);
+  }
+ }
+}
+
+class Paws{
+ constructor(e){
+  this.cv=document.createElement('canvas');this.cv.id='air';this.cv.setAttribute('aria-hidden','true');this.g=this.cv.getContext('2d');
+  this.tip=document.createElement('span');this.tip.id='cry';this.tip.hidden=true;this.tip.setAttribute('aria-hidden','true');
+  this.geo();this.st='press';this.t=this.T=this.rest=this.sq=0;this.bits=[];this.x=this.left+(cx+30)/PX;this.y=this.floor;this.f=flip;this.from=[e.pageX,e.pageY];this.finger(e);
+ }
+ /** Размеры в пикселях кота: слой, пол и края шапки, строки экрана, по которым кот прыгает домой */
+ geo(){
+  const top=e=>(e.getBoundingClientRect().top+scrollY)/PX,y=$('yard').getBoundingClientRect(),m=$('main');
+  this.w=Math.floor(m.clientWidth/PX);this.h=Math.floor(Math.max(m.offsetHeight,innerHeight)/PX);
+  this.floor=Math.round((y.bottom+scrollY)/PX);this.left=(y.left+scrollX)/PX;this.right=this.left+y.width/PX;
+  this.rows=[...m.querySelectorAll('#list>*,#quick,#two,#check,#bank,footer p')].filter(e=>e.offsetHeight).map(e=>Math.round(top(e)));
+  this.cv.width=this.w;this.cv.height=this.h;this.cv.style.width=this.w*PX+'px';this.cv.style.height=this.h*PX+'px';
+ }
+ finger(e){this.fx=e.pageX/PX;this.fy=e.pageY/PX}
+ cry(t,ms=1300){this.tip.textContent=t;this.tip.hidden=false;this.quiet=this.T+ms/1000}
+ to(st){this.st=st;this.t=0}
+ /** Секунда прошла: берём */
+ grab(){
+  this.way=calm?'still':(grips.length?grips:grips=['long','cling','palm'].sort(()=>Math.random()-.5)).pop();
+  const w=WAYS[this.way],x=this.gx=this.x,y=this.gy=this.y-(w.segs.length>1?14:2),limb=()=>new Rope(x,y,[3,3.2]);
+  this.vx=this.vy=this.gvx=this.gvy=this.lift=0;this.z=SMALL;this.to('held');
+  this.body=new Rope(x,y,w.segs,w);this.legs=[limb(),limb()];this.arms=[limb(),limb()];this.tail=new Rope(x,y,[3,3,3,2.6,2.4],{g:.6});
+  this.qx=x;this.qy=y;this.qvx=this.qvy=this.dizzy=this.turns=this.dir=0;
+  $('say').hidden=true;pet=0;
+  if(!calm)this.cry(this.way==='long'?L.held[0]:this.way==='cling'?L.held[1]:L.purr);
+ }
+ /** Палец отпустили */
+ up(){
+  if(this.st==='press')return home();
+  if(this.st!=='held')return;
+  const p=this.body.p,low=this.way==='palm'||calm?{x:this.qx,y:this.qy-8}:p[p.length-3],v=Math.hypot(this.vx,this.vy),k=Math.min(.85,560/(v||1));
+  this.vx*=k;this.vy*=k;this.quiet=0;
+  if(calm){this.x=low.y<this.floor+4?this.gx:this.left+18;return home(true)}
+  if(low.y<this.floor+4){this.to('air');if(this.way==='palm'&&v<160){this.vy=-190;this.vx=this.gx<this.w/2?70:-70}} // с ладони спрыгивает сам
+  else{this.x=low.x;this.y=Math.min(low.y+12,this.h-6);this.f=this.x>this.left+18?1:-1;this.puff(9);this.cry('!',500);this.to('stand')}
+ }
+ puff(n){for(let i=0;i<n;i++)this.bits.push({x:this.x,y:this.y,vx:rnd(-70,70),vy:rnd(-60,-8),g:160,t:rnd(.25,.5),c:'#c9cedb',r:i%2+1})}
+ stars(x,y,n){for(let i=0;i<n;i++)this.bits.push({x,y,vx:rnd(-80,80),vy:rnd(-120,-30),g:260,t:.6,c:STAR,r:2})}
+ step(dt){
+  this.T+=dt;this.t+=dt;this.sq*=.0008**dt;
+  this.bits=this.bits.filter(b=>{b.t-=dt;b.vy+=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;return b.t>0});
+  switch(this.st){
+   case'press':if(this.t>=HOLD)this.grab();break;
+   case'held':{
+    this.z=Math.min(1,this.z+dt*2.2);this.lift=Math.min(WAYS[this.way].lift,this.lift+dt*150);
+    const tx=lim(this.fx,6,this.w-6),ty=Math.max(5,this.fy-this.lift),x=this.gx,y=this.gy;
+    if(calm){this.gx=this.qx=tx;this.gy=this.qy=ty;break}
+    this.gvx+=((tx-x)*560-this.gvx*42)*dt;this.gvy+=((ty-y)*560-this.gvy*42)*dt;this.gx+=this.gvx*dt;this.gy+=this.gvy*dt;
+    this.vx+=(this.gvx-this.vx)*.12;this.vy+=(this.gvy-this.vy)*.12;this.swing(dt);break}
+   case'air':{
+    this.z=Math.max(SMALL,this.z-dt*1.3);this.vy+=FALL*dt;this.gx+=this.vx*dt;this.gy+=this.vy*dt;
+    if(this.gx<8||this.gx>this.w-8){this.gx=lim(this.gx,8,this.w-8);if(Math.abs(this.vx)>120)this.stars(this.gx,this.gy,4);this.vx*=-.55}
+    if(this.gy<4){this.gy=4;this.vy=Math.abs(this.vy)*.3}
+    this.swing(dt);
+    if(this.gy+(this.way==='palm'?2:17*this.z)<this.floor)break;
+    const hard=Math.hypot(this.vx*.7,this.vy)>450;this.x=lim(this.gx,this.left+12,this.right-12);this.y=this.floor;this.f=this.vx>0?-1:1;this.sq=.42;this.puff(hard?14:7);
+    if(hard)this.stars(this.x,this.y-10,8);this.cry(hard?'Vay-vay!':L.held[2],1200);this.to(hard?'flop':'land');break}
+   case'land':if(this.t>.8)home(true);break;
+   case'flop':if(this.t>1.3)home(true);break;
+   case'stand':if(this.t>.42){this.route();this.to('run')}break;
+   case'run':{
+    const [a,b]=this.path;if(!b)return home(true);
+    const u=this.t/b.d;if(u>=1){this.path.shift();this.x=b.x;this.y=b.y;this.puff(4);this.sq=.18;this.t=0;break}
+    this.f=b.x>a.x?-1:1;this.x=a.x+(b.x-a.x)*u;this.y=a.y+(b.y-a.y)*u-Math.sin(u*Math.PI)*b.up}
+  }
+ }
+ /** Домой по строкам экрана, как по полкам. Список длинный: прыжки выше, но их не больше восьми */
+ route(){
+  const l=this.left+14,r=this.right-14,mid=(l+r)/2,gap=Math.max(20,(this.y-this.floor)/8);let side=this.x>mid?-1:1,x=this.x,y=this.y;this.path=[{x,y}];
+  for(const t of this.rows.filter(t=>t<y-12&&t>this.floor+16).sort((a,b)=>b-a)){if(y-t<gap)continue;x=lim(x+side*rnd(30,46),l,r);y=t;this.path.push({x,y,d:.3,up:13});if(x>r-20)side=-1;else if(x<l+20)side=1}
+  this.path.push({x:this.left+18,y:this.floor,d:.4,up:16});
+ }
+ swing(dt){
+  if(this.way==='palm')return this.ride(dt);
+  const z=this.z,air=this.st==='air',sp=Math.hypot(this.gvx,this.gvy),p=this.body.p,n=p.length-1;
+  this.body.step(dt,this.gx,this.gy,z,this.way==='cling'&&sp>60?i=>Math.sin(this.T*26-i*.9)*.022*Math.min(3,sp/120):null);
+  for(const q of p){const e=5*z,v=q.x-q.px;if(q.x>=e&&q.x<=this.w-e)continue;q.x=lim(q.x,e,this.w-e);q.px=q.x+v*.6;if(!air&&q===p[n]&&Math.abs(v)/dt>230&&!(this.T<this.ouch)){this.ouch=this.T+.25;this.stars(q.x,q.y,4)}} // стукнулся о край экрана
+  const hip=p[n],a=Math.atan2(hip.x-p[n-1].x,hip.y-p[n-1].y),nx=Math.cos(a),ny=-Math.sin(a);
+  this.legs.forEach((l,i)=>{const s=(i?3:-3)*z;l.step(dt,hip.x+nx*s,hip.y+ny*s,z,k=>Math.sin(this.T*22+(i?Math.PI:0))*.09*k)});
+  this.arms.forEach((l,i)=>{const s=(i?4.4:-4.4)*z;l.step(dt,p[4].x+nx*s,p[4].y+ny*s,z)});
+  this.tail.step(dt,hip.x,hip.y,z);
+ }
+ /** На ладони: сидит, отстаёт и подлетает; если трясти, кружится голова */
+ ride(dt){
+  const z=this.z,hx=this.gx,hy=this.gy;
+  if(this.st==='air'){this.qx=hx;this.qy=hy}else{
+   if(this.qy>=hy-.6)this.qvx+=((hx-this.qx)*300-(this.qvx-this.gvx)*17)*dt;
+   this.qvy+=FALL*dt;this.qx+=this.qvx*dt;this.qy+=this.qvy*dt;
+   if(this.qy>=hy){const v=this.qvy-this.gvy;if(v>140)this.sq=Math.min(.34,v/1600);this.qy=hy;this.qvy=Math.min(this.qvy,this.gvy)}
+   if(Math.abs(this.qx-hx)>11){this.qx=hx+Math.sign(this.qx-hx)*11;this.qvx=this.gvx}
+   if(this.qy<hy-16){this.qy=hy-16;this.qvy=Math.max(this.qvy,this.gvy)}
+   const d=Math.abs(this.gvx)>110?Math.sign(this.gvx):0;if(d&&d!==this.dir){this.dir=d;this.turns++}
+   this.turns=Math.max(0,this.turns-dt*1.6);this.dizzy=this.turns>4?2:Math.max(0,this.dizzy-dt);
+  }
+  this.tail.step(dt,this.qx+5*z,this.qy-3*z,z);
+ }
+ // рисование крупными точками
+ dot(x,y,w,h,c){this.g.fillStyle=c;this.g.fillRect(Math.round(x),Math.round(y),w,h)}
+ disc(x,y,r,c){for(let d=-Math.floor(r);d<=r;d++){const h=Math.sqrt(Math.max(0,r*r-d*d));this.dot(x-h,y+d,Math.max(1,Math.round(h*2)),1,c)}}
+ line(a,b,r,c,f=(x,y)=>this.dot(x-r/2,y-r/2,Math.max(1,Math.round(r)),Math.max(1,Math.round(r)),c)){const n=Math.ceil(Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y),1));for(let i=0;i<=n;i++)f(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n)}
+ tube(p,r,c){for(let i=1;i<p.length;i++)this.line(p[i-1],p[i],r,c,(x,y)=>this.disc(x,y,r,c))}
+ rope(p,r,c){for(let i=1;i<p.length;i++)this.line(p[i-1],p[i],r,c)}
+ paw(p,z){this.rope(p,3*z,INK.B);const q=p[p.length-1];this.disc(q.x,q.y,2*z,INK.W)}
+ face(name,x,y,a,z){
+  const f=HEADS[name],s=Math.sin(a),c=Math.cos(a),R=Math.ceil(10*z)+1;x=Math.round(x);y=Math.round(y);
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const k=f[Math.floor((c*j-s*i)/z+6.5)]?.[Math.floor((c*i+s*j)/z+7.5)];if(k&&k!=='.')this.dot(x+i,y+j,1,1,INK[k])}
+ }
+ sprite(row,k,x=this.x,y=this.y,sq=this.sq){const g=this.g,h=Math.round(18*(1-sq)),w=Math.round(24*(1+sq*.6));g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));g.scale(this.f,1);if(img.complete)g.drawImage(img,k*24,row*18,24,18,-w/2,-h,w,h);g.restore()}
+ orbit(x,y){for(let i=0;i<4;i++){const a=this.T*6+i*Math.PI/2,X=x+Math.cos(a)*10,Y=y+Math.sin(a)*3;this.dot(X-1,Y,3,1,STAR);this.dot(X,Y-1,1,3,STAR)}}
+ draw(){
+  const g=this.g,s=this.st,held=s==='held'||s==='air';
+  if(!this.cv.isConnected){if(s==='press'&&this.t<.25)return;$('main').append(this.cv,this.tip);cat.style.opacity=0} // короткое нажатие слоя не видит
+  g.clearRect(0,0,this.w,this.h);
+  if(s==='press'){this.sprite(2,this.T*8&1?4:0,this.x+(calm?0:this.T*20&1?.6:-.6),this.y,.1+this.t*.12);for(let i=0,n=Math.floor(this.t/HOLD*20);i<n;i++){const a=i/20*Math.PI*2-Math.PI/2;this.dot(this.x+Math.cos(a)*17-1,this.y-9+Math.sin(a)*15-1,2,2,getComputedStyle(head).color)}}
+  else if(held)calm?this.sprite(2,0,this.gx,this.gy,0):this.way==='palm'?this.seat():this.hang();
+  else if(s==='land')this.sprite(2,0,this.x,this.y-Math.abs(Math.sin(this.t*11))*7*Math.max(0,1-this.t*2.4));
+  else if(s==='flop'){this.sprite(4,0);this.orbit(this.x-this.f*5,this.y-13)}
+  else if(s==='stand')this.sprite(this.t<.2?0:2,2,this.x,this.y,Math.max(0,.4-this.t*2.4));
+  else this.sprite(1,Math.floor(this.T*16)%6);
+  for(const b of this.bits)this.dot(b.x,b.y,b.r,b.r,b.c);
+  if(this.tip.hidden=!(this.quiet>this.T))return;
+  const half=this.tip.offsetWidth/2+4,x=(held?this.gx:this.x)*PX,y=(held?this.gy-(this.way==='palm'?30:9):this.y-22)*PX;
+  this.tip.style.left=lim(x,half,this.w*PX-half)+'px';this.tip.style.top=Math.max(24,y)+'px';
+ }
+ /** Держится за палец передними лапами, тело летит следом; у длинного кота оно тянется */
+ hang(){
+  const z=this.z,p=this.body.p,air=this.st==='air',body=p.slice(4),a=-Math.atan2(p[4].x-p[0].x,p[4].y-p[0].y),sx=Math.cos(a)*4*z,sy=Math.sin(a)*4*z;
+  let len=0;for(let i=1;i<body.length;i++)len+=Math.hypot(body[i].x-body[i-1].x,body[i].y-body[i-1].y);
+  const r=lim(4.7/Math.sqrt(len/(3*z*(body.length-1))),3.2,4.7)*z;
+  this.rope(this.tail.p,2.6*z,INK.S);for(const l of this.legs)this.paw(l.p,z);
+  this.tube(body,r,INK.B);const hip=body[body.length-1];this.disc(hip.x,hip.y,Math.max(r,4.2*z),INK.B);this.tube(body.slice(0,-1),r*.52,INK.W);
+  const hold=[-1,1].map((s,i)=>air?this.arms[i].p[2]:{x:p[0].x+s*1.6*z,y:p[0].y});
+  hold.forEach((q,i)=>{const s=i?1:-1;this.line({x:body[0].x+sx*s,y:body[0].y+sy*s},q,3*z,INK.B)});
+  this.face(air||Math.hypot(this.gvx,this.gvy)>90?'wide':'calm',p[3].x,p[3].y,Math.abs(a)>1.6?a:a*.85,z);
+  for(const q of hold)this.disc(q.x,q.y,2.2*z,INK.W);
+ }
+ seat(){
+  const {z,qx:x,qy:y}=this,air=this.st==='air',up=air||this.gy-y>3,k=air?lim(this.vx*.001,-.4,.4):lim((x-this.gx)*.045-this.gvx*.0007,-.45,.45),at=(dx,dy)=>({x:x+dx*z-k*dy*z,y:y+dy*z*(1-this.sq)});
+  if(!air)PALM.forEach((row,j)=>[...row].forEach((c,i)=>{if(c!=='.')this.dot(Math.round(this.gx)+Math.round((i-9)*1.6),Math.round(this.gy)-3+j,2,1,SKIN[c])}));
+  this.rope(this.tail.p,2.6*z,INK.S);
+  for(const [dy,r] of [[-5,6],[-8,5.4],[-11,4.6]]){const c=at(0,dy);this.disc(c.x,c.y,r*z,INK.B)}
+  const b=at(0,-8),h=at(0,-18);this.disc(b.x,b.y,2.8*z,INK.W);
+  for(const s of [-1,1]){
+   const f=up?at(s*7,-3+Math.sin(this.T*24+s)*2):at(s*3,-1);this.line(at(s*4,-5),f,3*z,INK.B);this.disc(f.x,f.y,2*z,INK.W);
+   if(up){const e=at(s*8,-12);this.line(at(s*3,-10),e,3*z,INK.B);this.disc(e.x,e.y,2*z,INK.W)}
+  }
+  this.face(this.dizzy?'dizzy':up?'wide':Math.abs(this.gvx)>150?'calm':'happy',h.x,h.y,-k*.9+(this.dizzy?Math.sin(this.T*7)*.25:0),z);if(this.dizzy)this.orbit(h.x,h.y-9);
+ }
+}
+/** Кот снова в шапке. sit: был в руках, садится там, где оказался; иначе его только подержали меньше секунды */
+function home(sit){
+ const p=paws;if(!p)return;
+ paws=null;show=false;p.cv.remove();p.tip.remove();cat.style.opacity='';
+ if(!sit)return;
+ cx=lim((p.x-p.left)*PX-30,0,$('yard').clientWidth-60);flip=p.f;cs=1;ct=0;woke=Date.now();pose(0,2,cx,flip);
+}
+const leave=()=>{if(!paws)return;if(paws.st!=='press'&&!(paws.y===paws.floor&&/land|flop/.test(paws.st)))paws.x=paws.left+18;home(paws.st!=='press')}; // ушли с главного экрана: кот сразу дома
+function frame(t){
+ const p=paws;if(!p)return;
+ if(su||stack.length)return leave();
+ p.rest+=Math.min(.25,(t-(p.at??t))/1000);p.at=t;
+ while(p===paws&&p.rest>=1/120){p.rest-=1/120;p.step(1/120)}
+ if(p===paws){p.draw();requestAnimationFrame(frame)}
+}
+cat.addEventListener('pointerdown',e=>{
+ if(show||paws||su||!e.isPrimary||e.button)return;
+ show=true;paws=new Paws(e);try{cat.setPointerCapture(e.pointerId)}catch(x){}
+ requestAnimationFrame(frame);
+});
+cat.addEventListener('pointermove',e=>{if(!paws||!e.isPrimary)return;if(paws.st==='press'&&Math.hypot(e.pageX-paws.from[0],e.pageY-paws.from[1])>14)home();else paws.finger(e)});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])cat.addEventListener(n,e=>{if(paws&&e.isPrimary)paws.up()});
+cat.addEventListener('touchmove',e=>{if(paws&&paws.st!=='press'&&e.cancelable)e.preventDefault()},{passive:false}); // кот в руках: страница под ним не едет
+cat.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',()=>{if(paws)paws.geo()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+}
+
 if(calm)pose(0,2,0,1);else setInterval(catTick,110);
 
 document.addEventListener('visibilitychange',()=>{
@@ -1962,6 +2254,7 @@ document.addEventListener('visibilitychange',()=>{
  takeIn();offerLater();
  if(stale())refresh();
  if(addStale())loadAdd();
+ chartNews();
  if(!su&&updDue())checkUpdate(false);
 });
 

@@ -41,6 +41,10 @@ h1{font:600 min(clamp(18px,5.9vw,26px),calc(8.66vw - .7ch))/1.1 Georgia,"Times N
 .cat{width:60px;height:45px;background:url(cat.png) 0 0/360px 225px no-repeat;image-rendering:pixelated}
 #cat{position:absolute;left:0;bottom:0;border:0;padding:0;will-change:transform;z-index:1}
 #cat:focus-visible{outline-offset:-2px}
+#head,.su-top{-webkit-user-select:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} /* палец долго на коте: телефон не должен выделять соседний заголовок */
+/* Кот в руках: слой поверх главного экрана, пиксель как у кота, и его реплика */
+#air{position:absolute;left:0;top:0;z-index:3;pointer-events:none;image-rendering:pixelated}
+#cry{position:absolute;z-index:4;transform:translate(-50%,-100%);padding:1px 8px;border-radius:9px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
 #cat::after{content:"";position:absolute;inset:0 -12px}
 #say{position:absolute;top:4px;font-size:14px;font-weight:600;white-space:nowrap}
 #fx{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
@@ -303,7 +307,7 @@ input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var
 .sumr .fld select{flex:none;border:0;border-left:1px solid var(--line);border-radius:0}
 .brs{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px}
 .br{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) 9.5ch 9.5ch;align-items:center;column-gap:10px;min-height:54px;padding:5px 12px;border:0;background:transparent;text-align:left;line-height:1.3;font-variant-numeric:tabular-nums}
-.br+.br{border-top:1px solid var(--line)}
+.card>.br+.br{border-top:1px solid var(--line)}
 .br small{display:block}
 .br em{font-style:normal;font-weight:600;color:var(--acc)} /* «Вернуть на главный экран» */
 .br:focus-visible{outline-offset:-2px}
@@ -316,12 +320,22 @@ input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var
 .br.mkt{display:flex} /* у рынка одно число на обе стороны */
 .mkt .bn{flex:1}
 .br.mkt>b{font-size:16px}
-.win+.win{border-top-color:var(--L,rgb(17 105 47/.22)) var(--D,rgb(111 224 154/.22))!important} /* черта видна и между двумя зелёными строками */
+/* Список банков: в рамке и со стрелкой то, что открывается; шапка и рынок без рамки */
+.bkl{grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px 9px}
+.bkl>.br{grid-template-columns:minmax(0,1fr) 9.5ch 9.5ch 8px;column-gap:9px;padding-right:11px}
+.bkl>div{padding-left:13px}
+.bkl>.mkt{min-height:42px;padding-right:28px}
+.bkl>button{border:1px solid var(--L,#b9bbc0) var(--D,#4c4e5c);border-radius:14px;background:var(--card);box-shadow:0 2px 0 var(--L,#d1d2d5) var(--D,#373946)}
+.bkl>button.br{padding-right:10px}
+.bkl>button.mkt{min-height:54px;padding-right:27px}
+.bkl>.win{border-color:var(--L,rgb(17 105 47/.5)) var(--D,rgb(111 224 154/.5));background:var(--goodbg)}
+.bkl>button:active{box-shadow:none;transform:translateY(2px)}
+.bkl>.br>.go{width:18px;height:18px;margin:0 -5px;color:var(--mute)}
 .bhd .bn{color:var(--mute);font-size:14px}
 .bhd button,.bhd b{overflow-wrap:normal;min-height:40px;margin:0 -6px;padding:3px 6px;border:0;border-radius:10px;background:transparent;text-align:right;line-height:1.25;font-size:14px;color:var(--mute)}
 .bhd [aria-pressed=true]{background:var(--soft);color:var(--acc);font-weight:600}
 .bhd small{font-size:12px;font-weight:400}
-@supports(grid-template-columns:subgrid){.br{grid-template-columns:subgrid}} /* до WebView 117 столбцы заданной ширины */
+@supports(grid-template-columns:subgrid){.br,.bkl>.br{grid-template-columns:subgrid}} /* до WebView 117 столбцы заданной ширины */
 .swp{position:relative;margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;margin-bottom:12px;font-variant-numeric:tabular-nums}
 .swp>label,.swp>div{display:grid;grid-column:1/-1;grid-template-columns:9ch minmax(0,1fr) 10ch;column-gap:10px;align-items:center;min-height:62px;padding:6px 14px}
 .swp>label{padding-bottom:16px}
@@ -383,8 +397,16 @@ input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var
 .chl span{grid-area:1/1;position:relative;transform:translateY(-50%);padding-left:12px;white-space:nowrap}
 .chl span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--p);vertical-align:.06em}
 @supports(top:1lh){.chl{--h:1lh}} /* строка растёт со шрифтом телефона, em нет */
+@supports(top:1lh){.chl.gl3{--h:1.2lh}}
 .chl svg{position:absolute;left:0;top:0;width:12px;height:100%;overflow:visible}
 .chl path{stroke:var(--p);fill:none;opacity:.7}
+@supports not (top:1lh){.chl.gl3{--h:1.5em}}
+.gl3 span{display:flex;align-self:start;align-items:center;gap:4px;padding-left:9px;color:var(--p);font-variant-numeric:tabular-nums}
+.gl3.fan span{padding-left:26px} /* курсы рядом: линиям к кружкам нужно место, иначе они почти отвесные */
+.gl3 span::before{content:none}
+.gl3 b{font-weight:600;line-height:1.2}
+.gl3 .gn:empty{min-width:9px;height:9px;margin:0 4px}
+.gl3.old{opacity:.35} /* палец на другом дне, а подписи про последний */
 .days{grid-column:1;display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;line-height:1.3;color:var(--mute)}
 .chp{margin-top:4px}
 .cho1{display:grid;align-content:center;min-height:calc(var(--ph) + 30px)} /* пока грузится, ряды под полем не прыгают */
@@ -415,18 +437,22 @@ button.chr{width:100%;min-height:48px}
 .chr:has(.chx){min-height:40px}
 .chx{display:grid;place-items:center end;width:36px;height:34px;margin:0 0 0 -8px;padding:0;border:0;background:transparent;color:var(--mute)}
 .chx svg{width:16px;height:16px}
-.cha{grid-column:1/-1;justify-self:start;min-height:40px;padding:0 12px 0 0;border:0;background:transparent;color:var(--acc);font-weight:600}
-/* Все банки: раскрывается прямо в таблице, мелко и в два столбца, чтобы вместе с графиком быть на одном экране */
-.mbt{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-weight:600}
-.mbt small{margin-left:4px;font-size:14px;font-weight:400}
-.mbt .go{color:var(--acc);transform:rotate(90deg)}
-.mbt[aria-expanded=true] .go{transform:rotate(-90deg)}
-.mbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding-bottom:4px}
-.mbs button{display:flex;align-items:center;gap:5px;min-height:34px;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;font-size:14px;line-height:1.15}
-.mbs .chk{flex:none;width:7px;height:7px;border-radius:50%}
-.mbs span{flex:1;min-width:0;overflow-wrap:anywhere}
-.mbs [aria-pressed=true]{background:var(--soft);box-shadow:0 0 0 4px var(--soft)}
-.mbs b{font-weight:600;font-size:15px}
+.cha{grid-column:1/-1}
+.wide.cha{min-height:48px;margin:10px 0 4px}
+.cha small{margin-left:6px;font-weight:400;color:inherit;white-space:nowrap}
+/* Все банки: группы по курсу, у каждой столько же в кружке, сколько на поле у конца линии */
+.gr{grid-column:1/-1;padding:7px 0 9px;border-top:1px solid var(--line)}
+.grh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:24px;line-height:1.25}
+.grh b{font-size:17px;font-weight:600;white-space:nowrap}
+.best b,.best small:not(.gof){color:var(--good)}
+.grh .gof{margin-left:auto;white-space:nowrap}
+.gn{display:grid;place-items:center;flex:none;min-width:1.4em;height:1.4em;border-radius:1em;background:var(--p);color:var(--bg);font-size:11px;line-height:1;font-style:normal;font-weight:700}
+.gbs{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 0 24px}
+.none .gbs{margin-left:0}
+.gbs button{min-height:34px;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:14px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
+.best button{border-color:var(--good);color:var(--good)}
+.none button{color:var(--mute)}
+.gbs [aria-pressed=true]{border-color:var(--p);background:var(--soft);box-shadow:inset 0 0 0 1px var(--p);font-weight:600}
 #s-chart .note{margin-left:0;margin-right:0}
 #s-chart .chi{margin:6px 0 0}
 .wait{margin:40px 4px;text-align:center}
@@ -585,7 +611,8 @@ h1,#setup h2,.wide,.seg button,.su-bar button{-webkit-hyphens:manual;hyphens:man
 .bh>:first-child,.bdl>button,.hd>label{grid-column:1/-1}
 .bdl>button~*,.hd>label~*{border-top:1px solid var(--line)}
 .bdl>button+*,.hd>label+*{border-left:0}
-.chg,.mbs{grid-template-columns:minmax(0,1fr)}
+.chg{grid-template-columns:minmax(0,1fr)}
+.gbs{margin-left:0}
 .chl,.sux .chp{display:none}
 .chw,.ex{display:block!important}
 .chw .chr{grid-template-columns:auto minmax(0,1fr) auto auto;width:100%}
@@ -600,6 +627,10 @@ h1,#setup h2,.wide,.seg button,.su-bar button{-webkit-hyphens:manual;hyphens:man
 .brs{display:block}
 .brs .br{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;width:100%}
 .br .bn{grid-column:1/-1}
+.bkl{display:flex;flex-direction:column}
+.bkl>.br{grid-template-columns:repeat(2,minmax(0,1fr)) 8px}
+.bkl>button>.bn{grid-column:1/3}
+.bkl>.br>.go{grid-area:1/3}
 .swp>label,.swp>div{grid-template-columns:minmax(0,1fr) auto}
 .swp span{grid-column:1/-1}
 .dl .bt:has(.never){grid-template-columns:minmax(0,1fr);gap:10px}
