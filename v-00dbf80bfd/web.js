@@ -251,7 +251,7 @@ window.FxWeb={calc,share,again,start(app){
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась
  tip();
  // Ссылки наружу открываются рядом, а не вместо страницы
- document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener'}},true);
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
  if(document.readyState==='complete')offline();else addEventListener('load',offline);
 }};
 // Обе части или ни одной: без этого файла app.js показал бы страницу приложения для Android. Не дошёл любой из файлов: old.js просит повторить

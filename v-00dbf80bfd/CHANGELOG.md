@@ -1,3 +1,39 @@
+## 2.9.1 — 2026-12-27
+
+### English
+- Add-ons are now a button in the menu, and each one you added has its own button right below
+- Share has moved to the bottom of the menu
+- The cat has something new. What exactly is a secret
+
+### Русский
+- «Дополнения» теперь кнопкой в меню, а под ней отдельной кнопкой каждое добавленное
+- «Поделиться» теперь внизу меню
+- У котика появилось кое-что новое. Что именно, секрет
+
+### Հայերեն
+- «Հավելումներ»-ը հիմա կոճակ է մենյուում, իսկ դրա տակ ամեն ավելացված հավելում ունի իր կոճակը
+- «Կիսվել»-ը հիմա մենյուի ներքևում է
+- Կատուն նոր բան ունի։ Թե ինչ՝ գաղտնիք է
+
+### Français
+- « Compléments » est maintenant un bouton du menu, et chaque complément ajouté a son propre bouton juste en dessous
+- « Partager » est maintenant en bas du menu
+- Le chat a du nouveau. Quoi exactement ? C’est un secret
+
+## 2.9 — 2026-12-27
+
+### English
+- New in Add-ons: air quality, with a chart and the history by day
+
+### Русский
+- Новое в «Дополнениях»: качество воздуха, с графиком и историей по дням
+
+### Հայերեն
+- Նոր «Հավելումներ» բաժնում՝ օդի որակը, գրաֆիկով և պատմությամբ ըստ օրերի
+
+### Français
+- Nouveau dans « Compléments » : la qualité de l’air, avec un graphique et l’historique par jour
+
 ## 2.8.19 — 2026-12-26
 
 ### English
