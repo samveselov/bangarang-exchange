@@ -10,11 +10,11 @@ export default {
  author:'Author: samveselov on GitHub',
  // cat
  pet:'Pet the cat',purr:'purr ♥',wake:'meow?!',
- says:["Zdravstvuyte", "More!", "Left a bit… yes!", "Behind the ear!", "Not ticklish", "Got any fish?", "1 ֏ = 1 purr", "Will trade for cream", "Fee: one fish", "I’m at work", "High five!", "Zoomies!", "Lunch?", "Purr at par"],night:"It’s late…",brag:["I learned something new!","Check out what I can do!"],held:["I’m looong","Got you!","Again!"],hk:["Shai-bu!","Clang!","Goooal!","Overtime!"],smog:["Ah… aah…","ACHOO!"],bul:['Blub','Blub yourself'],pal:"Going your way",yum:"It wasn’t me.",
+ says:["Zdravstvuyte", "More!", "Left a bit… yes!", "Behind the ear!", "Not ticklish", "Got any fish?", "1 ֏ = 1 purr", "Will trade for cream", "Fee: one fish", "I’m at work", "High five!", "Zoomies!", "Lunch?", "Purr at par"],night:"It’s late…",brag:["I learned something new!","Check out what I can do!"],held:["I’m looong","Got you!","Again!"],hk:["Shai-bu!","Clang!","Goooal!","Overtime!"],smog:["Ah… aah…","ACHOO!"],box:'Just a box',bul:['Blub','Blub yourself'],pal:"Going your way",yum:"It wasn’t me.",
  // settings
  back:'Back',close:'Close',
- menu:'Menu',feats:'Features',nick:{hand:'',banks:'',booths:'',share:'Share'},
- gLook:'Appearance',theme:'Color theme',share:'Share the app',shareBy:[['Send a link','To the latest version on GitHub'],['Send the APK file','The version you have now'],['Show a QR code','For someone next to you']],qrNote:'Scan this code with another phone to get the latest version.',shareText:'bangarang exchange, a currency converter with widgets and a cat:',mode:'Light or dark',modes:['Same as phone','Light','Dark'],lang:'Language',
+ menu:'Menu',feats:'Features',nick:{hand:'',banks:'',booths:''},
+ gLook:'Appearance',theme:'Color theme',share:'Share the app',shareBy:[['Send a link','To the latest version on GitHub'],['Send the web version','Opens in Safari'],['Send the APK file','The version you have now'],['Show a QR code','For someone next to you']],qrNote:'Scan this code with another phone to get the latest version.',shareWeb:'bangarang exchange, a currency converter with a cat. Opens in the browser:',shareText:'bangarang exchange, a currency converter with widgets and a cat:',mode:'Light or dark',modes:['Same as phone','Light','Dark'],lang:'Language',
  gCur:'Currencies',curs:'My currencies',
  gRates:'Rates',auto:'Update rates automatically',autoHint:'When off, rates update only when you tap ↻',own:'Your own rates',ownHint:'For example, from an exchange booth',ownOn:'On, auto-update is paused',
  widget:'Widgets',
@@ -40,7 +40,7 @@ export default {
  atMarket:s=>`At the market rate: ${s}`,lose:(s,p)=>`You’d lose ${s}, or ${p}`,gain:(s,p)=>`${s} better than the market, or ${p}`,even:'Almost the market rate',odd:'This is very far from the market rate. Check for a typo.',
  useAll:s=>`Use ${s} everywhere`,using:'This rate now applies across the whole app. Rates no longer update by themselves.',
  // add-ons and bank rates
- ad:{title:'Add-ons',hint:'Optional extra data',add:'Add',drop:'Remove',open:'Open',why:'Add-ons are optional. Their data isn’t downloaded until you add them.',from:'The list and the add-on data come from GitHub.',fail:'Couldn’t load the list. Check your connection.',part:'Some add-ons didn’t load. Check your connection.',addFail:'Couldn’t download the data. Check your connection and try again.',
+ ad:{title:'Add-ons',add:'Add',drop:'Remove',open:'Open',why:'Add-ons are optional. Their data isn’t downloaded until you add them.',from:'The list and the add-on data come from GitHub.',fail:'Couldn’t load the list. Check your connection.',part:'Some add-ons didn’t load. Check your connection.',addFail:'Couldn’t download the data. Check your connection and try again.',
   askT:'Show bank rates?',askP:'See where it is better to sell and to buy currency, and convert at that bank’s rate.',on:'Turn on',askN:'This is an add-on: its data come from GitHub, not for every country yet. Remove it in Menu, Add-ons.'},
  air:{now:'Air Quality Index (AQI)',lv:['Good air','Moderate air','Unhealthy for sensitive groups','Unhealthy air','Very unhealthy air','Hazardous air'],pm:'Pollutant: PM2.5 =',unit:'µg/m³',
   tip:['Spend time outside and air your rooms as much as you like.','Going out is fine. If you are sensitive to pollution, cut down on long exertion outdoors.','Children, older adults and people with heart or lung disease should exert themselves less outdoors.','Spend less time outdoors and keep the windows closed. A respirator helps.','Stay home and turn on an air purifier. Outdoors, wear a respirator that filters fine particles.','Don’t go out unless you have to. Close the windows, turn on an air purifier and wear a respirator outdoors.'],

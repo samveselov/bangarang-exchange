@@ -120,6 +120,7 @@ h3{font-size:14px;font-weight:600;color:var(--mute);margin:22px 4px 8px}
 .item:focus-visible{outline-offset:-2px}
 .item .t{flex:1}
 .item small{display:block;margin-top:2px;font-size:13px}
+.saf .ic{width:16px;height:16px;margin-right:5px;vertical-align:-3px}
 .item .go{flex:none;color:var(--mute)}
 .sw{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(var(--dir),var(--c),var(--c2))}
 input.tg{appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--L,#757a87) var(--D,#757a9a);position:relative;margin:0;transition:background .15s}
@@ -601,9 +602,12 @@ progress{width:100%;height:10px;accent-color:var(--acc);margin-top:14px}
 .fe .ic{width:24px;height:24px;margin-left:-3px}
 .fe small{display:block;margin-top:2px;font-weight:400}
 .fe:active{background:color-mix(in srgb,var(--acc) 22%,var(--soft))}
-/* Нижний ряд про само приложение: ниже и строкой */
-.low .fe{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:50px;padding-top:6px;padding-bottom:6px;font-size:14px}
+/* Нижний ряд ниже и строкой. Под ним добавленные дополнения, каждое кнопкой во всю ширину */
+.low .fe{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(6px,2.2vw,8px);min-height:50px;padding-top:6px;padding-bottom:6px;font-size:clamp(13px,3.9vw,14px)}
 .low .fe .ic{margin-left:-2px}
+.my .t{flex:1}
+.my .go{flex:none;color:var(--mute)}
+.my .aq{flex:none;font-weight:400}
 .askb{text-align:center;padding:22px 8px 14px}.askb .ic{width:44px;height:44px}.askb h3{margin:8px 0 6px!important;font-size:20px;color:var(--ink);text-transform:none}.askb p{color:var(--mute);text-wrap:balance}
 .upd{margin-top:14px;border-radius:16px;background:var(--hdr);color:var(--on);font-weight:600}
 .upd small{font-weight:400;color:inherit}

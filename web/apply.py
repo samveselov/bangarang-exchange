@@ -16,8 +16,6 @@ EDITS = [
   "if(N&&N.calc){\n const field=",
   "if(N&&N.calc||W){\n const field=")]),
  ('«Поделиться» в меню', [
-  ("""feat('id="shareRow" data-k="shareRow"',L.share,'share',L.nick.share)]:[]\n""",
-   """feat('id="shareRow" data-k="shareRow"',L.share,'share',L.nick.share)]:W?[feat('id="shareRow" data-k="shareRow"',L.share,'share')]:[]\n"""),
   ("""${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">""",
    """${N||W?`<button type="button" class="item" id="shareRow" data-k="shareRow">""")]),
  ('обновления в меню', [(

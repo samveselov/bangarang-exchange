@@ -1,3 +1,29 @@
+## 2.9.1 — 2026-12-27
+
+### English
+- Add-ons are now a button in the menu, and each one you added has its own button right below
+- Share has moved to the bottom of the menu
+- In Share you can send the web version: it opens right in the browser
+- The cat has something new. What exactly is a secret
+
+### Русский
+- «Дополнения» теперь кнопкой в меню, а под ней отдельной кнопкой каждое добавленное
+- «Поделиться» теперь внизу меню
+- В «Поделиться» можно отправить веб-версию: она открывается прямо в браузере
+- У котика появилось кое-что новое. Что именно, секрет
+
+### Հայերեն
+- «Հավելումներ»-ը հիմա կոճակ է մենյուում, իսկ դրա տակ ամեն ավելացված հավելում ունի իր կոճակը
+- «Կիսվել»-ը հիմա մենյուի ներքևում է
+- «Կիսվել» բաժնից կարելի է ուղարկել վեբ տարբերակը. այն բացվում է հենց բրաուզերում
+- Կատուն նոր բան ունի։ Թե ինչ՝ գաղտնիք է
+
+### Français
+- « Compléments » est maintenant un bouton du menu, et chaque complément ajouté a son propre bouton juste en dessous
+- « Partager » est maintenant en bas du menu
+- Dans « Partager », vous pouvez envoyer la version web : elle s’ouvre directement dans le navigateur
+- Le chat a du nouveau. Quoi exactement ? C’est un secret
+
 ## 2.9 — 2026-12-27
 
 ### English

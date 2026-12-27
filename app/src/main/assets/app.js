@@ -517,6 +517,8 @@ const PIC={
  day:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
  down:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
  addon:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8.500v7M8.500 12h7"/>',
+ air:'<path d="M3 9.500h10.500a2.700 2.700 0 1 0-2.500-3.700M3 13.500h15a2.700 2.700 0 1 1-2.500 3.700M3 17.500h7"/>',
+ compass:'<circle cx="12" cy="12" r="9.500"/><path d="M17.200 6.800l-3.400 7-7 3.400 3.400-7z" stroke-width="1.300"/><path d="M17.200 6.800l-3.400 7-3.600-3.600z" fill="currentColor" stroke="none"/>', // подпись про Safari: компас нарисован свой
  bank:'<path d="M3 9.500L12 4l9 5.500zM5.500 10v7M12 10v7M18.500 10v7M3 20.500h18"/>',
  swap:'<path d="M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"/>',
  eye:'<path d="M3 12c4.500-7.500 13.500-7.500 18 0-4.500 7.500-13.500 7.500-18 0z"/><circle cx="12" cy="12" r="2.600"/>',
@@ -1340,12 +1342,13 @@ function chartSet(id,v){
 /** Плитка меню: a — атрибуты кнопки, t — полное имя, nick — короткое для узкой плитки */
 const feat=(a,t,ic,nick='')=>`<button type="button" class="fe" ${a}${nick?` aria-label="${esc(t)}"`:''}>${text(nick||t,'',ic)}</button>`;
 const featGo=(to,...x)=>feat(`data-go="${to}" data-k="go-${to}"`,...x);
-// Первая строка: где менять сейчас, вторая: как было раньше, третья: само приложение. «Курсы банков» есть всегда: без дополнения этот экран предлагает его включить
+// Первая строка: где менять сейчас, вторая: как было раньше, третья: чем дополнить приложение, под ней кнопками уже добавленное. «Курсы банков» есть всегда: без дополнения этот экран предлагает его включить
 const feats=()=>[
  [featGo('hand',L.hand,'hand',L.nick.hand),featGo('banks',L.bn.title,'bank',L.nick.banks)],
  [featGo('booths',L.booths,'log',L.nick.booths),featGo('chart',L.chart,'chart')],
- N?[featGo('widget',L.addRow,'widget'),feat('id="shareRow" data-k="shareRow"',L.share,'share',L.nick.share)]:[]
-].filter(r=>r.length).map((r,i)=>`<div class="fr${i>1?' low':''}">${r.join('')}</div>`).join('');
+ [...(N?[featGo('widget',L.addRow,'widget')]:[]),featGo('addons',L.ad.title,'addon')]
+].map((r,i)=>`<div class="fr${i>1?' low':''}">${r.join('')}</div>`).join('')
+ +[add,air].filter(Boolean).map(({e,d})=>`<div class="fr low my"><button type="button" class="fe" data-go="${e.kind?'air':'banks'}" data-k="my-${e.id}">${text(inLang(e.title),'',e.kind?'air':'bank')}${e.kind?`<span class="aq">${airDot(d.aqi)}${d.aqi}</span>`:''}${ICON.go}</button></div>`).join('');
 const SCREENS={
  // Открывает шестерёнка: сверху возможности плитками, под ними настройки одним списком
  settings:{title:()=>L.menu,html:()=>
@@ -1356,10 +1359,10 @@ const SCREENS={
    ...(N?[go('icon',L.icon,iconName(N.icon()),'icon',face(N.icon(),'tiny'))]:[]),
    `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,picked?L.name:L.modes[0],'lang')}${ICON.go}</button>`)
   +group(L.gCur,go('currencies',L.curs,shown().slice(0,8).join(', ')+(shown().length>8?'…':''),'cur'))
-  +group(L.gRates,toggle('tgAuto',auto,L.auto,manual?L.paused:L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'),go('addons',L.ad.title,[add,air].filter(Boolean).map(x=>inLang(x.e.title)).join(', ')||L.ad.hint,'addon'))
+  +group(L.gRates,toggle('tgAuto',auto,L.auto,manual?L.paused:L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'))
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'))
   +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)
-  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button></div>`},
+  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button>${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,'','share')}${ICON.go}</button>`:''}</div>`},
 
  theme:{title:()=>L.theme,
   open(){draft={...theme};stop=0},
@@ -1673,15 +1676,15 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('
 const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 
 // QR-код в share-qr.svg ведёт по этому же адресу
-const LATEST=`https://github.com/${REPO}/releases/latest`;
+const LATEST=`https://github.com/${REPO}/releases/latest`,SITE=`https://${REPO.replace('/','.github.io/')}/`;
 function shareApp(){
- dialog(`<h2>${esc(L.share)}</h2><div class="card">${[['link','share'],['file','file'],['qr','qr']].map(([k,ic],i)=>`<button type="button" class="item" data-share="${k}"${i?'':' autofocus'}>${text(...L.shareBy[i],ic)}</button>`).join('')}</div>`);
+ dialog(`<h2>${esc(L.share)}</h2><div class="card">${[['link','share'],['web','lang'],['file','file'],['qr','qr']].map(([k,ic],i)=>`<button type="button" class="item" data-share="${k}"${i?'':' autofocus'}>${text(...L.shareBy[i],ic).replace('<small>',k==='web'?`<small class="saf">${svg('compass')}`:'<small>')}</button>`).join('')}</div>`);
 }
 $('dlg').addEventListener('click',e=>{
  const b=e.target.closest('[data-share]');if(!b)return;
- if(b.dataset.share==='qr'){dialog(`<h2>${esc(L.shareBy[2][0])}</h2><img class="qr" src="share-qr.svg" alt="${LATEST}"><p class="note">${esc(L.qrNote)}</p>`);return}
+ if(b.dataset.share==='qr'){dialog(`<h2>${esc(L.shareBy[3][0])}</h2><img class="qr" src="share-qr.svg" alt="${LATEST}"><p class="note">${esc(L.qrNote)}</p>`);return}
  $('dlg').close();
- if(b.dataset.share==='link')N.shareLink(`${L.shareText}\n${LATEST}`);else N.shareFile();
+ const k=b.dataset.share;if(k==='file')N.shareFile();else N.shareLink(k==='web'?`${L.shareWeb}\n${SITE}`:`${L.shareText}\n${LATEST}`);
 });
 function chooseMode(){
  dialog(`<h2>${esc(L.mode)}</h2><div class="card" role="radiogroup" aria-label="${esc(L.mode)}">${L.modes.map((x,i)=>`<button type="button" class="item rd" role="radio" aria-checked="${i===mode}" data-mode="${i}"${i===mode?' autofocus':''}>${text(x)}</button>`).join('')}</div>`);
@@ -1929,7 +1932,7 @@ function bit(html,css,frames,opt){
 const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRect();return{x:c.left-h.left,y:c.top-h.top,w:h.width,h:h.height}};
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
-const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27]},SHEET=1450;
+const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27],cr1:[1450,45,27],cr2:[1496,45,27],bx:[1542,28,18],beye:[1571,9,3],oops:[1581,37,30],run1:[1619,38,25],run2:[1658,38,25],ms1:[1697,22,8],ms2:[1720,22,8],ms3:[1743,13,15],ms4:[1757,16,16],bang:[1774,7,15],mb1:[1782,23,14],mb2:[1806,23,14]},SHEET=1830;
 const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
@@ -2189,6 +2192,68 @@ const FUN={
    const off=(q,d)=>q.animate([{transform:'none'},{transform:`translateY(${d}px)`}],{duration:300,easing:'ease-in',fill:'forwards'}).finished;
    await Promise.all([off(e,31*s),off(box,30*s),off(yard,40)]);
   }finally{line.cancel();$('say').style.top='';for(const q of sky)q.drift.cancel()}
+ },
+ async box(){
+  // мышка ползёт, кот в бандане крадётся следом в коробке; обернулась — коробка просто стоит
+  const p=stage(),s=3,line=$('st').animate({opacity:.12},{duration:300,fill:'forwards'}),beat=new Set();
+  const night=prop('',0,0);night.style.cssText+=`;width:${p.w}px;height:${p.h}px;background:linear-gradient(#0f2a2ee0,#17393cb8)`;
+  // кто на сцене: x — левый край рисунка, f — куда смотрит (1 вправо), низ всегда на полу
+  const actor=()=>{const e=prop('<span style="position:absolute"></span>',0,0),o={e,pic:e.firstChild,x:0,f:1,put(n,dy=0){o.n=n;o.pic.innerHTML=art(n,s,o.f);o.pic.style.top=p.h-ART[n][2]*s+dy+'px'},at(x){o.x=x;e.style.transform=`translateX(${x}px)`}};return o};
+  const go=async(o,frames,to,ms,every=130)=>{
+   let i=0;o.put(frames[0]);const g=setInterval(()=>o.put(frames[++i%frames.length]),every),from=o.x;beat.add(g);o.at(to);
+   await o.e.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:ms}).finished;clearInterval(g);beat.delete(g)};
+  const pop=(html,x,y,ms,size=22)=>bit(html,`left:${x}px;top:${y}px;font:800 ${size}px/1 sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #0a1c1e`,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.15)',offset:.12},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(-6px)'}],{duration:ms});
+  const dust=(x,n=3)=>{for(let i=0;i<n*2;i++)bit('',`left:${x+(i%2?1:-1)*rnd(4,40)}px;top:${p.h-8}px;width:6px;height:6px;border-radius:50%;background:#fffc`,[{opacity:.9,transform:'none'},{opacity:0,transform:`translate(${(i%2?1:-1)*rnd(8,26)}px,${rnd(-16,-4)}px) scale(1.8)`}],{duration:rnd(350,550)})};
+  const box=actor(),mouse=actor(),BX=9; // коробка в кадрах ползущего кота начинается на BX точек правее
+  // взгляд мышки: луч, который видно в темноте
+  const look=document.createElement('span'),beam=(on,c='#b8ffcb')=>{look.style.cssText=`position:absolute;top:${p.h-62}px;left:${mouse.f>0?ART[mouse.n][1]*s-6:6-120}px;width:120px;height:62px;transition:opacity .15s;opacity:${on?1:0};background:linear-gradient(${mouse.f>0?90:270}deg,${c}b0,${c}00);clip-path:polygon(${mouse.f>0?'0 38%,100% 0,100% 100%,0 52%':'100% 38%,0 0,0 100%,100% 52%'})`};mouse.e.prepend(look);
+  // коробка на полу: щель, а в ней глаза
+  const eyes=(on,dx=0,k=1)=>{box.pic.querySelector('b')?.remove();if(on)box.pic.insertAdjacentHTML('beforeend',`<b style="position:absolute;left:${(9.5+dx)*s}px;top:${7.5*s}px;transform:scaleY(${k})">${art('beye',s)}</b>`)};
+  const drop=()=>{box.at(box.x+4*s);box.put('bx');dust(box.x+14*s);box.pic.style.transformOrigin='50% '+18*s+'px';box.pic.animate([{transform:'translateY(-9px) rotate(-9deg)'},{transform:'none',offset:.45},{transform:'scale(1.06,.88)',offset:.65},{transform:'none'}],{duration:240})};
+  const rise=()=>box.at(box.x-4*s);
+  const turn=async f=>{mouse.f=f;mouse.put('ms3');await wait(70)};
+  try{
+   box.at(-150);mouse.at(-70);mouse.put('ms1');box.put('cr1');beam(0);
+   night.animate([{opacity:0},{opacity:1}],{duration:900});
+   pop('?',p.ox+cx+24,p.y-24,600);await wait(420);await dash(-p.ox-70);cat.style.visibility='hidden';
+   // мышка впереди, коробка за ней
+   const stopA=p.w*.5-6,stopB=p.w-84,tail=(async()=>{await wait(900);await go(box,['cr1','cr2'],stopA-172,1400,190)})();
+   await go(mouse,['ms1','ms2'],p.w*.27,900);mouse.put('ms1');await wait(200);await go(mouse,['ms1','ms2'],stopA,900);await tail;
+   mouse.put('ms1');await wait(120);
+   // обернулась: коробка как коробка
+   drop();await turn(-1);beam(1);await wait(260);pop('?',mouse.x+12,p.h-78,1500);
+   eyes(1);await wait(380);eyes(1,0,.2);await wait(90);eyes(1);await wait(160);pop(esc(L.box),Math.max(8,box.x+2*s),p.h-18*s-26,1500,16);
+   await wait(1050);eyes(0);beam(0);await turn(1);await wait(200);
+   // поверила и ползёт дальше, коробка быстрее
+   mouse.at(mouse.x);const follow=(async()=>{await wait(350);rise();await go(box,['cr1','cr2'],stopB-196,1050,120)})();
+   await go(mouse,['ms1','ms2'],stopB,1050,100);await follow;mouse.put('ms1');await wait(120);
+   drop();await turn(-1);beam(1);await wait(480);
+   // подошла вплотную и заглядывает в щель
+   beam(0);mouse.f=-1;await go(mouse,['ms1','ms2'],box.x+28*s+2,620,120);mouse.put('ms3');await wait(330);
+   mouse.pic.animate([{transform:'none'},{transform:'translateX(-9px)'}],{duration:300,fill:'forwards'});await wait(520);
+   eyes(1,1.5,.25);await wait(110);eyes(1,1.5);await wait(560);
+   // обнаружен!
+   mouse.pic.getAnimations().forEach(a=>a.cancel());mouse.put('ms4');const alarm=prop('',0,0);alarm.style.cssText+=`;width:${p.w}px;height:${p.h}px;box-shadow:inset 0 0 46px 12px #ff2424`;alarm.animate([{opacity:0},{opacity:1},{opacity:.25},{opacity:1},{opacity:.25},{opacity:1},{opacity:0}],{duration:1500,fill:'forwards'});
+   mouse.e.animate([0,1,2].map(i=>({transform:`translate(${mouse.x}px,${i%2?-16:0}px)`})),{duration:260});
+   bit(art('bang',4),`left:${mouse.x+8}px;top:${p.h-16*s-66}px;transform-origin:50% 100%`,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.35)',offset:.08},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.9},{opacity:0,transform:'none'}],{duration:1300});
+   head.animate([0,1,2,3].map(i=>({transform:`translate(${i%2?2:-2}px,${i%2?-1:1}px) scale(1.03)`})),{duration:90,iterations:3});
+   // коробку подбросило, под ней кот
+   const lid=prop(art('bx',s),box.x,p.h-18*s),bx=box.x;box.at(bx-4*s);box.put('oops');
+   await lid.animate([{transform:'none',easing:'ease-out'},{transform:'translateY(-93px) rotate(-7deg)'}],{duration:260,fill:'forwards'}).finished;
+   await wait(850);
+   // мышка наутёк, коробка на лапах за ней
+   mouse.f=1;const flee=go(mouse,['ms2','ms1'],p.w+20,620,60);dust(mouse.x,2);
+   await lid.animate([{transform:'translateY(-93px) rotate(-7deg)'},{transform:'none'}],{duration:170,easing:'ease-in',fill:'forwards'}).finished;lid.remove();
+   box.at(bx-9*s);box.put('run1',5*s);eyes(0);dust(bx+14*s);head.animate([{transform:'translateY(3px) scale(1.03)'},{transform:'none'}],{duration:160});await wait(330);
+   dust(bx+10,2);await Promise.all([flee,go(box,['run1','run2'],p.w+30,900,75)]);
+   // тревога кончилась: кот бредёт обратно, а следом крадётся коробочка
+   night.animate([{opacity:1},{opacity:0}],{duration:900,fill:'forwards'});await wait(250);
+   cx=p.w-p.ox+10;pose(0,0,cx,1);cat.style.visibility='';mouse.f=-1;mouse.at(p.w+70);
+   const mid=Math.round(p.yw*.3),sneak=(async()=>{await wait(650);await go(mouse,['mb1','mb2'],p.ox+mid+92,1250,140)})();
+   await dash(mid,0);await sneak;mouse.put('mb1');await wait(150);
+   flip=-1;pose(0,2,cx,flip);pop('?',p.ox+cx+26,p.y-22,900);await wait(950);
+   flip=1;pose(0,2,cx,flip);await wait(180);mouse.f=1;await go(mouse,['mb1','mb2'],p.w+20,700,70);
+  }finally{for(const g of beat)clearInterval(g);line.cancel()}
  }
 };
 const TRICKS={
@@ -2238,7 +2303,7 @@ const TRICKS={
  }
 };
 // Чему кот научился и в какой версии. По этому списку он хвастается после обновления, новое умение вписывать сюда же (hands — кот в руках)
-const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',hands:'2.8.17'};
+const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',box:'2.9.1',hands:'2.8.17'};
 // Сначала те, которых ещё не видели, самые новые вперёд; увиденные помнятся и между запусками
 function nextTrick(){
  const all=Object.keys(TRICKS);let seen=ls.get('fx-tricks')||[];
