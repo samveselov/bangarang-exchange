@@ -1,3 +1,17 @@
+## 2.9 — 2026-12-27
+
+### English
+- New in Add-ons: air quality, with a chart and the history by day
+
+### Русский
+- Новое в «Дополнениях»: качество воздуха, с графиком и историей по дням
+
+### Հայերեն
+- Նոր «Հավելումներ» բաժնում՝ օդի որակը, գրաֆիկով և պատմությամբ ըստ օրերի
+
+### Français
+- Nouveau dans « Compléments » : la qualité de l’air, avec un graphique et l’historique par jour
+
 ## 2.8.19 — 2026-12-26
 
 ### English

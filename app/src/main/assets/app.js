@@ -9,7 +9,8 @@ const LANGS={en,ru,hy,fr};
 const NAME_COL={en:3,ru:4,hy:5,fr:6}; // столбец с названием в currencies.json
 const API='https://open.er-api.com/v6/latest/EUR';
 const API2='https://api.frankfurter.dev/v2/rates'; // смесь курсов центробанков: запас, сверка и график
-const ADDONS='https://raw.githubusercontent.com/samveselov/bangarang-banks/data/'; // дополнения: только данные, кода оттуда нет
+// Дополнения: только данные, кода оттуда нет. Адреса вписаны здесь и в разрешённых страницы, из скачанного файла адрес не берётся
+const BANKS='https://raw.githubusercontent.com/samveselov/bangarang-banks/data/',AIR='https://raw.githubusercontent.com/samveselov/bangarang-air/data/';
 const REPO='samveselov/bangarang-exchange';
 const HOUR=3600e3;
 const AGED=72*HOUR; // курс старше трёх суток считается застрявшим
@@ -293,7 +294,7 @@ function draw(keep){
   inp.style.fontSize='';
   if(inp.scrollWidth>inp.clientWidth+1)inp.style.fontSize=Math.max(13,Math.floor(27*inp.clientWidth/inp.scrollWidth))+'px';
  }
- lit();status();bankButton();
+ lit();status();bankButton();airButton();
 }
 const typing=()=>document.activeElement===$('i-'+act);
 
@@ -388,10 +389,10 @@ $('rf').addEventListener('click',()=>{
  if(manual)dialog(`<h2>${esc(L.reset)}${lang==='fr'?'\u202F':''}?</h2><div class="bt"><button type="button" class="wide" data-close>${L.cancel}</button><button type="button" class="wide fill" id="autoGo" data-close>${L.resetYes}</button></div>`);
  else if(!busy){
   clearTimeout(told);told=1;
-  Promise.all([refresh(),loadAdd()]).then(()=>{told=setTimeout(()=>{told=0;status()},4000);status()});
+  Promise.all([refresh(),loadAdd(),loadAir()]).then(()=>{told=setTimeout(()=>{told=0;status()},4000);status()});
  }
 });
-$('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh();loadAdd()}});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh();loadAdd();loadAir()}});
 
 // Над клавиатурой: быстрые суммы переезжают сюда на время ввода, знаков действий на цифровой клавиатуре нет
 if(N&&N.calc){
@@ -673,15 +674,18 @@ const inLang=o=>o[lang]||o.en||Object.values(o)[0];
 const isFile=f=>typeof f==='string'&&/^[a-z0-9-]+\.json$/.test(f);
 /** Запись каталога или null */
 function readEntry(x){
- if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9-]{1,40}$/.test(x.id)||!isCur(x.currency)||!has(CUR,x.currency)||!isFile(x.rates))return null;
+ if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9-]{1,40}$/.test(x.id))return null;
  const title=labels(x.title,40);
+ if(x.kind==='air')return isFile(x.now)&&title?{id:x.id,kind:'air',now:x.now,history:isFile(x.history)?x.history:'',title,about:labels(x.about,200)}:null; // до 2.9 такую запись пропускают: в ней нет валюты
+ if(!isCur(x.currency)||!has(CUR,x.currency)||!isFile(x.rates))return null;
  return title&&{id:x.id,currency:x.currency,rates:x.rates,history:isFile(x.history)?x.history:'',title,about:labels(x.about,200)};
 }
+/** Адрес сайта из чужого файла или пусто: https://bank.am@чужой.сайт выглядит как банк */
+const webUrl=s=>{try{const u=new URL(s);if(u.href.length<=300&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port)return u.href}catch(e){}return''};
 /** Один банк: негодные числа выпадают, без имени или букв банка нет совсем */
 function readBank(x,home){
- const name=x&&labels(x.name,40),short=x&&labels(x.short,4,/^\p{L}{2,4}$/u),rates={};let url='';
+ const name=x&&labels(x.name,40),short=x&&labels(x.short,4,/^\p{L}{2,4}$/u),rates={},url=webUrl(x&&x.url);
  if(!name||!short)return null;
- try{const u=new URL(x.url);if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port)url=u.href}catch(e){} // https://bank.am@чужой.сайт выглядит как банк
  for(const kind of KINDS){
   const r=Object.entries(x.rates&&x.rates[kind]||{}).filter(([c,k])=>isCur(c)&&c!==home&&Array.isArray(k)&&k.length===2&&k.every(isRate)&&k[0]<=k[1]);
   if(r.length)rates[kind]=Object.fromEntries(r);
@@ -704,7 +708,7 @@ function readRates(j,home,old={}){
 }
 /** Сохранённое дополнение {e: запись каталога, b: банки, t: время данных, f: когда скачаны} */
 function readAdd(s){
- const e=s&&readEntry(s.e);if(!e||!isNum(s.t))return null;
+ const e=s&&readEntry(s.e);if(!e||e.kind||!isNum(s.t))return null;
  const b=Object.fromEntries(banksIn({banks:s.b}).map(([k,x])=>[k,readBank(x,e.currency),x]).filter(x=>x[1]).map(([k,y,x])=>[k,{...y,t:isNum(x.t)?x.t:s.t}]));
  return Object.values(b).some(answers)?{e,b,t:s.t,f:isNum(s.f)?s.f:0}:null;
 }
@@ -750,8 +754,8 @@ function bankButton(){
  $('bank').querySelector('small').textContent=o?L.bn.now(inLang(o.b.name),kindName(P.on.kind).toLowerCase())
   :best?L.bn.best(cash(amt,act),out?cash(amt/best.x[1],c):cash(amt*best.x[0],home))+(P.kind==='cash'?'':', '+kindName(P.kind).toLowerCase()):inLang(add.e.title);
 }
-async function grab(file){
- const r=await fetch(ADDONS+file,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+async function grab(file,from=BANKS){
+ const r=await fetch(from+file,{cache:'no-store',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw 0;
  return body(r);
 }
@@ -786,14 +790,23 @@ function bankNews(all){
  if(all&&stack.includes('hand'))handDraw(document.activeElement.dataset.hand);
  if(all)chartNews();
 }
-// Каталог скачивается каждый раз, когда открыли экран
-let menu=null,menuErr='';
-async function loadMenu(){
- menuErr='';let l=null;
- try{const j=await grab('addons.json');l=Array.isArray(j)?j.slice(0,20).map(readEntry).filter(Boolean):null}catch(e){}
- if(l&&l.length){menu=l;const e=add&&l.find(x=>x.id===add.e.id&&x.currency===add.e.currency);if(e){add.e=e;ls.set('fx-add',add);bankButton()}}
- else menuErr=L.ad.fail;
- plugDraw();
+// Каталоги банков и воздуха скачиваются каждый раз, когда открыли экран. Каждый показан, как только пришёл: молчащий второй не держит.
+// Не ответил: его прежние записи остаются. menuErr — не скачалось само дополнение; menuAsk и menuBad — какие каталоги ещё не ответили и не ответили совсем
+let menu=null,menuErr='',menuAsk=[],menuBad=[],menuRe=false,menuJob=0;
+const MENUS=[['',BANKS],['air',AIR]],kindOf=e=>e.kind||'';
+async function loadMenu(re=false){
+ const job=++menuJob;menuErr='';menuRe=re;menuAsk=MENUS.map(x=>x[0]);menuBad=[];
+ await Promise.all(MENUS.map(async([kind,from])=>{
+  let l=null;try{const j=await grab('addons.json',from);if(Array.isArray(j))l=j.slice(0,20).map(readEntry).filter(e=>e&&kindOf(e)===kind)}catch(e){}
+  if(job!==menuJob)return; // экран открыли снова: слушаем новый запрос
+  menuAsk=menuAsk.filter(k=>k!==kind);
+  if(l){
+   menu=MENUS.flatMap(([k])=>k===kind?l:(menu||[]).filter(e=>kindOf(e)===k));
+   const e=add&&l.find(x=>x.id===add.e.id&&x.currency===add.e.currency);if(e){add.e=e;ls.set('fx-add',add);bankButton()}
+   const w=air&&l.find(x=>x.id===air.e.id&&x.kind==='air');if(w){air.e=w;ls.set('fx-air',air);airButton()}
+  }else menuBad.push(kind);
+  plugDraw();
+ }));
 }
 /** Экраны, где дополнение включают */
 function plugDraw(){for(const n of ['addons','banks'])if(stack.includes(n)&&!(n==='banks'&&add))fill(n)}
@@ -856,11 +869,17 @@ function squeeze(e){
 const setSum=(id,v)=>{const i=$(id);if(document.activeElement!==i)i.value=v>0?fmt(v):'';squeeze(i)};
 const askNote=(t,old)=>`<p class="note${old?' less':''}">${esc((old?L.aged(when(t)):dayClock(t))+'. '+L.bn.ask)}</p>`;
 /** Экран банков без дополнения */
-const askHtml=()=>`<div class="askb">${svg('bank')}<h3>${esc(L.ad.askT)}</h3><p>${esc(L.ad.askP)}</p></div>${(menu||[]).map(e=>plugCard(e,L.ad.on)).join('')}${menuNote()}<p class="note">${esc(L.ad.askN)}</p>`;
+const askHtml=()=>{const l=(menu||[]).filter(e=>!e.kind);return`<div class="askb">${svg('bank')}<h3>${esc(L.ad.askT)}</h3><p>${esc(L.ad.askP)}</p></div>${l.map(e=>plugCard(e,L.ad.on)).join('')}${menuNote('')}<p class="note">${esc(L.ad.askN)}</p>`};
 /** Дополнение из каталога с кнопкой во всю ширину карточки */
-const plugCard=(e,s)=>{const wait=addBusy===e.id;return`<div class="card plug"><div class="item">${text(inLang(e.title),e.about?inLang(e.about):'','addon')}</div><button type="button" class="wide fill" data-plug="${e.id}" data-k="plug-${e.id}"${wait?' disabled':''}>${esc(wait?L.wait:s)}</button></div>`};
-/** Что с каталогом: скачивается, не скачался, не скачалось само дополнение */
-const menuNote=()=>menuErr?`<p class="note" role="alert">${esc(menuErr)}</p>${menuErr===L.ad.addFail?'':`<button type="button" class="wide" id="menuAgain" data-k="menuAgain">${esc(L.retry)}</button>`}`:menu||add?'':`<p class="note wait">${esc(L.wait)}</p>`;
+const plugCard=(e,s)=>{const wait=addBusy===e.id||airBusy===e.id;return`<div class="card plug"><div class="item">${text(inLang(e.title),e.about?inLang(e.about):'','addon')}</div><button type="button" class="wide fill" data-plug="${e.id}" data-k="plug-${e.id}"${wait?' disabled':''}>${esc(wait?L.wait:s)}</button></div>`};
+/** Что с каталогом: скачивается, не скачался, не скачалось само дополнение. only — экрану нужен один каталог, про второй молчим */
+function menuNote(only){
+ const mine=k=>only===undefined||k===only,known=k=>(menu||[]).some(e=>kindOf(e)===k),ask=menuAsk.filter(mine),say=(e,b='')=>`<p class="note" role="alert">${esc(e)}</p>${b}`;
+ if(menuErr)return say(menuErr);
+ if(ask.length)return menuRe||ask.some(k=>!(k?air:add)&&!known(k))?`<p class="note wait">${esc(L.wait)}</p>`:'';
+ const bad=menuBad.filter(mine),e=!(menu||[]).some(x=>mine(kindOf(x)))||bad.length===MENUS.length?L.ad.fail:bad.length&&only===undefined?L.ad.part:'';
+ return e&&say(e,`<button type="button" class="wide" id="menuAgain" data-k="menuAgain">${esc(L.retry)}</button>`);
+}
 /** Список банков: BUY и SELL, под каждым курсом сколько это на вписанную сумму */
 function banksDraw(){
  const box=$('bankRows');if(!box)return;
@@ -897,9 +916,9 @@ function bankSum(id,v){if(id==='bSum'){sums[P.cur]=v;banksDraw()}else{one.v=v;on
 /** Нажатия на экранах дополнений и банков */
 function bankTap(b,d){
  const top=stack[stack.length-1];
- if(d.plug){menuErr='';const e=(menu||[]).find(x=>x.id===d.plug);loadAdd(e).then(ok=>{if(!ok&&e){menuErr=L.ad.addFail;plugDraw()}});plugDraw()}
- else if(d.unplug){dropAdd();draw(false);fill('addons')}
- else if(b.id==='menuAgain'){menu=null;loadMenu();plugDraw()}
+ if(d.plug){menuErr='';const e=(menu||[]).find(x=>x.id===d.plug);(e&&e.kind?loadAir:loadAdd)(e).then(ok=>{if(!ok&&e){menuErr=L.ad.addFail;plugDraw()}});plugDraw()}
+ else if(d.unplug){if(air&&d.unplug===air.e.id)dropAir();else{dropAdd();draw(false)}fill('addons')}
+ else if(b.id==='menuAgain'){loadMenu(true);plugDraw()}
  else if(b.id==='bankOff'){P.on=null;toMain()}
  else if(b.id==='oUse'){P.on={k:one.k,kind:one.kind};manual=null;pick();save();toMain();if(stale())refresh()}
  else if(b.id==='oSwap'){const g=oneGet();one.side=1-one.side;one.v=g>0?neat(g):NaN;fill('bank')}
@@ -920,6 +939,132 @@ function bankSet(id,v){
 }
 /** Банк выбран или снят: сразу на главный экран, чтобы это увидеть */
 function toMain(){keepP();while(back());settle();build()}
+
+// ---------- дополнение: воздух
+// Показания и история лежат на GitHub в своём проекте, к самому источнику приложение не обращается. Город, название, источник и лицензия приходят из данных
+const LEVELS=[50,100,150,200,300,500]; // верх каждой ступени индекса, шкала US EPA
+const levelOf=x=>{const i=LEVELS.findIndex(t=>x<=t);return i<0?5:i};
+const inRange=(x,a,b)=>typeof x==='number'&&x>=a&&x<=b;
+/** Показания из чужого файла или null: без индекса, PM2.5 и времени показывать нечего */
+function readNow(j){
+ const t=Math.min(Date.parse(j&&j.time),Date.now());
+ if(!(t>0)||!inRange(j.aqi,0,1000)||!inRange(j.pm25,0,5000))return null;
+ const o={t,aqi:Math.round(j.aqi),pm25:j.pm25},s=j.source,url=webUrl(s&&s.url);
+ if(inRange(j.temperature,-60,60))o.temperature=j.temperature;
+ if(inRange(j.humidity,0,100))o.humidity=j.humidity;
+ if(Number.isInteger(j.stations)&&inRange(j.stations,1,1e5))o.stations=j.stations;
+ const named=x=>typeof x==='string'&&/^[\p{L}\p{N} .-]{1,40}$/u.test(x),c=s&&s.license,lic=webUrl(c&&c.url);
+ if(url&&named(s.name)){o.source={name:s.name,url};if(lic&&named(c.name))o.source.license={name:c.name,url:lic}}
+ return o;
+}
+/** История: средние за сутки подряд, последние 366 дней. {first — номер первого дня, aqi, pm25}, в днях без данных null */
+function readDays(j){
+ const first=j&&typeof j.first==='string'&&/^\d{4}-\d\d-\d\d$/.test(j.first)?Date.parse(j.first)/DAY:NaN,row=(a,max)=>Array.isArray(a)&&a.length<2e4&&a.some(x=>x!==null)&&a.every(x=>x===null||inRange(x,0,max)),n=row(j&&j.aqi,1000)?j.aqi.length:0;
+ if(!Number.isInteger(first)||!n||!row(j.pm25,5000)||j.pm25.length!==n||first+n-1>today()+1)return null;
+ const from=Math.max(0,n-366);
+ return{first:first+from,aqi:j.aqi.slice(from),pm25:j.pm25.slice(from)};
+}
+/** Сохранённое {e: запись каталога, d: показания, f: когда скачаны} */
+function readAir(s){
+ const e=s&&readEntry(s.e),d=e&&e.kind==='air'&&s.d&&readNow({...s.d,time:isNum(s.d.t)?new Date(s.d.t).toISOString():''});
+ return d?{e,d,f:isNum(s.f)?s.f:0}:null;
+}
+let air=null;try{air=readAir(ls.get('fx-air'))}catch(e){} // время вне границ Date
+let airBusy='',airJob=0,airYear=null,airErr=false,airSpan=1,airRows=30;
+const airStale=()=>auto&&!!air&&Date.now()-past(air.f)>HOUR/2;
+/** Скачивает показания. Негодный ответ или нет сети: остаются прежние со своим временем */
+async function loadAir(e=air&&air.e){
+ if(!e||airBusy)return false;
+ const job=++airJob;let d=null;airBusy=e.id;
+ try{const j=await grab(e.now,AIR);if(!(Date.parse(j.time)>Date.now()+DAY))d=readNow(j)}catch(x){} // время из будущего вечно выглядело бы свежим; сутки — запас на неверные часы телефона
+ if(job!==airJob)return false;
+ airBusy='';
+ if(d){air={e,d:air&&air.e.id===e.id&&air.d.t>d.t?air.d:d,f:Date.now()};ls.set('fx-air',air)}
+ airNews();return!!d;
+}
+function dropAir(){airJob++;airBusy='';air=airYear=null;ls.set('fx-air',null);try{localStorage.removeItem('fx-air-days')}catch(e){}airButton()}
+/** История большая, поэтому, как и у банков, лежит только в localStorage. Новый день появляется раз в сутки: пока вчерашний есть, не скачиваем */
+async function loadDays(){
+ if(!air||!air.e.history)return;
+ const {id,history}=air.e,mine=()=>air&&air.e.id===id;
+ if(!airYear)try{const s=JSON.parse(localStorage.getItem('fx-air-days')),y=s&&s.id===id&&readDays({...s.d,first:new Date(s.d.first*DAY).toISOString().slice(0,10)});if(y)airYear={...y,f:isNum(s.f)?s.f:0}}catch(e){}
+ airErr=false;
+ if(airYear&&(airYear.first+airYear.aqi.length>=today()||Date.now()-past(airYear.f)<HOUR/2))return;
+ let y=null;try{y=readDays(await grab(history,AIR))}catch(e){}
+ if(!mine())return;
+ if(y){airYear={...y,f:Date.now()};try{localStorage.setItem('fx-air-days',JSON.stringify({id,f:airYear.f,d:y}))}catch(e){}}
+ else airErr=!airYear;
+ if(stack.includes('airdays'))fill('airdays');
+}
+/** Новые показания: кнопка на главном и открытый экран */
+function airNews(){airButton();const n=stack[stack.length-1];if(n==='air'||n==='addons'||n==='settings')fill(n)}
+const airOld=()=>Date.now()-air.d.t>3*HOUR;
+const airDot=x=>`<i class="ad lv${levelOf(x)}"></i>`;
+function airButton(){
+ $('airBtn').hidden=!air;if(!air)return;
+ $('airBtn').querySelector('b').textContent=inLang(air.e.title);
+ put($('airBtn').querySelector('small'),airDot(air.d.aqi)+esc(`${air.d.aqi}, ${lower(L.air.lv[levelOf(air.d.aqi)])}${airOld()?' ('+when(air.d.t)+')':''}`));
+}
+const lower=s=>s[0].toLowerCase()+s.slice(1);
+const plain=(x,d=0)=>(+x.toFixed(d)||0).toLocaleString(L.loc,{maximumFractionDigits:d}); // || 0: без «-0»
+const plural=(n,l)=>l[{one:0,few:1}[new Intl.PluralRules(L.loc).select(n)]??2];
+/** Шкала из шести равных ступеней, метка на своём месте внутри ступени */
+function airScale(x){
+ const l=levelOf(x),a=l?LEVELS[l-1]:0,k=Math.min(1,(x-a)/(LEVELS[l]-a));
+ return`<div class="airs" aria-hidden="true">${LEVELS.map((_,i)=>`<i class="lv${i}"></i>`).join('')}<u style="left:${((l+k)/6*100).toFixed(1)}%"></u></div>`;
+}
+/** Источник и лицензия мелкой строкой в самом низу: нажимают их редко, а указать обязаны */
+function airFrom(){
+ const s=air.d.source,l=s&&s.license,a=x=>()=>`<a href="${esc(x.url)}">${esc(x.name)}</a>`;
+ return s?`<p class="note">${esc(l?L.air.lic('\n','\t'):L.air.from('\n')).replace('\n',a(s)).replace('\t',a(l||s))}</p>`:'';
+}
+function airHtml(){
+ const d=air.d,l=levelOf(d.aqi),A=L.air,w=[d.temperature===undefined?'':`${esc(A.temp)} <b>${plain(d.temperature)}\u00a0°C</b>`,d.humidity===undefined?'':`${esc(A.hum)} <b>${percent(d.humidity/100,0)}</b>`].filter(Boolean).join(' · ');
+ return`<div class="card airc lv${l}"><p>${esc(A.now)}</p><div class="airn"><b>${d.aqi}</b><p><strong>${esc(A.lv[l])}</strong><small>${esc(A.pm)} <b>${plain(d.pm25,1)}\u00a0${esc(A.unit)}</b></small></p></div>${airScale(d.aqi)}
+<p class="airt">${esc(A.tip[l])}</p>${w?`<p>${w}</p>`:''}<p>${esc((d.stations?`${plain(d.stations)} ${plural(d.stations,A.st)} · `:'')+when(d.t))}</p></div>
+${airOld()?`<p class="note less">${esc(A.old)}</p>`:''}
+${air.e.history?`<button type="button" class="wide fill airb" data-go="airdays" data-k="go-airdays">${esc(A.hist)}</button>`:''}
+<p class="note">${esc(A.how)}</p>${airFrom()}`;
+}
+/** Столбики за выбранный период: столько дней подряд, сколько в нём есть, последний день в конце */
+function airBars(){
+ const n=airYear.aqi.length,k=Math.min(SPAN[airSpan],n),v=airYear.aqi.slice(-k),x0=airYear.first+n-k,ok=v.map(x=>x!==null);if(!ok.includes(true))return null;
+ const hi=Math.max(60,...v)*1.1;
+ return{t:0,bars:1,days:v.map((_,i)=>x0+i),lines:[{v}],grey:[],ok,last:ok.lastIndexOf(true),lo:0,hi,X:i=>(i+.5)/k*100,Y:r=>(hi-r)/hi*100};
+}
+function barPaths({lines:[{v}],Y}){
+ const w=100/v.length,b=v.length>60?w:w*.78,p=LEVELS.map(()=>'');
+ v.forEach((x,i)=>{if(x!==null)p[levelOf(x)]+=`M${(i*w+(w-b)/2).toFixed(3)} 100V${Y(Math.max(x,1)).toFixed(2)}h${b.toFixed(3)}V100z`});
+ return p.map((d,i)=>d?`<path class="abar lv${i}" d="${d}"/>`:'').join('');
+}
+/** Дни списком, новые сверху. Под индексом, на сколько он изменился за сутки: рост это хуже */
+function airList(){
+ const {first,aqi,pm25}=airYear,n=aqi.length,rows=[];
+ for(let i=n-1;i>=Math.max(0,n-airRows);i--){
+  const x=aqi[i],was=i?aqi[i-1]:null,d=x===null||was===null?0:x-was;
+  rows.push(`<div class="adr"><span>${esc(dayText(first+i,{month:'long'}))}<small>${esc(dayText(first+i,{weekday:'long',day:undefined,month:undefined}))}</small></span><b>${x===null?'–':airDot(x)+x}${d?`<small class="${d>0?'rose':'fell'}">${d>0?'▲':'▼'} ${Math.abs(d)}</small>`:'<small>\u00a0</small>'}</b><span>${pm25[i]===null?'–':plain(pm25[i],1)}</span></div>`);
+ }
+ return`<h3>${esc(L.air.byDay)}</h3><div class="card"><div class="adr adh"><span>${esc(L.air.day)}</span><span>AQI</span><span>PM2.5<small>${esc(L.air.unit)}</small></span></div>${rows.join('')}</div>${n>airRows?`<button type="button" class="wide" id="airMore" data-k="airMore">${esc(L.air.more)}</button>`:''}`;
+}
+function airDaysHtml(){
+ // Пришёл новый день: выбран прежний день, а не прежнее место в ряду
+ const on=at>=0&&drawn?drawn.days[at]:null;drawn=airYear?airBars():null;if(on!==null)at=drawn?drawn.days.findIndex(d=>d>=on):-1;
+ if(!airYear)return`<div class="cho1"><p class="note wait"${airErr?' role="alert"':''}>${esc(airErr?L.histFail:L.wait)}</p>${airErr?`<button type="button" class="wide" id="airAgain" data-k="airAgain">${esc(L.retry)}</button>`:''}</div>`;
+ const tabs=lineTabs('chp','aspan',L.spans,airSpan),foot=`${airList()}<p class="note">${esc(L.air.mean)}</p>${airFrom()}`;
+ if(!drawn)return`<div class="cho1"><p class="note wait">–</p></div>${tabs}${foot}`; // за период ни одного дня с данными
+ const v=drawn.lines[0].v,seen=v.filter(x=>x!==null),hi=v.indexOf(Math.max(...seen)),lo=v.indexOf(Math.min(...seen));
+ return`<p class="pv0"><b id="pval">\u00a0</b><small id="pday"></small></p>${plot()}${tabs}
+<div class="ex">${[[L.air.avg,seen.reduce((a,b)=>a+b,0)/seen.length,''],[L.high,v[hi],hi],[L.low,v[lo],lo]].map(([a,x,i])=>`<div class="chr"><span class="chn">${esc(a)}${i===''?'':`<small>${esc(dayText(drawn.days[i]))}</small>`}</span><b>${airDot(Math.round(x))}${plain(x)}</b></div>`).join('')}</div>
+<p class="note">${esc(L.air.tap)}</p>${foot}`;
+}
+/** Нажатия на экранах воздуха; false — кнопка не отсюда */
+function airTap(b,d){
+ if(d.aspan){airSpan=+d.aspan;at=-1;fill('airdays')}
+ else if(b.id==='airMore'){airRows+=30;fill('airdays')}
+ else if(b.id==='airAgain'){airErr=false;fill('airdays');loadDays()}
+ else return false;
+ return true;
+}
 
 // ---------- график: рынок по дням, с дополнением ещё и банки
 const SPAN=[7,30,182,365]; // дней в каждом из L.spans
@@ -1041,19 +1186,19 @@ function strokes(v,{X,Y}){
 }
 /** Линия тянется по ширине, а подписи — обычный текст: он растёт вместе со шрифтом телефона */
 function plot(){
- const g=drawn,{t,days,lines,grey,lo:a,hi:b,X,Y}=g,x0=days[0],dx=days[days.length-1]-x0;
+ const g=drawn,{t,days,lines,grey,lo:a,hi:b,Y}=g,x0=days[0],dx=days[days.length-1]-x0;
  const raw=(b-a)/4,ten=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*ten>=raw)*ten,digits=[...Array(13).keys()].find(d=>Math.abs(step*10**d-Math.round(step*10**d))<1e-6)??12;
- const ticks=[...Array(12).keys()].map(i=>(Math.ceil(a/step)+i)*step).filter(t=>t<b&&Y(t)>8); // у самого верха надписи нет места: над полем списки
- const mark=t=>dayText(t,span===3?{day:undefined,year:'numeric'}:{});
+ const ticks=g.bars?LEVELS.filter(t=>t<b&&Y(t)>8):[...Array(12).keys()].map(i=>(Math.ceil(a/step)+i)*step).filter(t=>t<b&&Y(t)>8); // у самого верха надписи нет места: над полем списки
+ const mark=t=>dayText(t,(g.bars?airSpan:span)===3?{day:undefined,year:'numeric'}:{});
  const draw=(v,cls,c)=>strokes(v,g).map((d,i)=>d?`<path class="ln ${cls}${i?' chd':''}"${c?` style="--p:${c}"`:''} d="${d}"/>`:'').join('');
  // Подписи у концов: каждая на своей высоте, а если тесно, ниже предыдущей (h — сколько строк --h она занимает)
  const tail=l=>t===3?l.v[g.last]:l.v.filter(x=>x!==null).pop()??null,all=t===3?bankGroups(g.last).l:[],num=t===3?column(all.map(x=>x.v),lines[0]?tail(lines[0]):0):null;
  const ends=t?[...lines.filter(l=>tail(l)!==null).map(l=>({v:tail(l),c:l.c,h:num?1.8:1,s:num?`<i class="gn"></i><b>${num(tail(l))}<br>${esc(l.end)}</b>`:esc(l.end)})),...all.map(x=>({v:x.v,c:x.c,h:1,s:`<i class="gn">${x.ks.length}</i>${num(x.v)}`}))].map(l=>({...l,y:Y(l.v)/100})).sort((p,q)=>p.y-q.y):[];
  const gap=(j,i)=>{let n=0;for(let m=j;m<i;m++)n+=(ends[m].h+ends[m+1].h)/2;return+n.toFixed(2)};
  const top=i=>`min(max(${ends.slice(0,i+1).map((l,j)=>`calc(var(--ph)*${l.y.toFixed(4)} + ${gap(j,i)}*var(--h))`).join()}),calc(var(--ph) - ${gap(i,ends.length-1)}*var(--h)))`;
- return`<div class="chg"><div class="plot" id="plot" role="slider" tabindex="0" data-k="plot" aria-label="${esc(L.chart)}" aria-valuemin="0" aria-valuemax="${days.length-1}">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}<g id="hi"></g></svg>
-${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${(num?[1,2,3]:lines).map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
+ return`<div class="chg"><div class="plot" id="plot" role="slider" tabindex="0" data-k="plot" aria-label="${esc(g.bars?L.air.hist:L.chart)}" aria-valuemin="0" aria-valuemax="${days.length-1}">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(t=>`<path class="gl" d="M0 ${Y(t).toFixed(2)}H100"/>`).join('')}${t||g.bars?'':`<path class="ar" d="${strokes(lines[0].v,g)[0]}V100H0z"/>`}${grey.map(l=>draw(l.v,'cho')).join('')}${g.bars?barPaths(g):lines.map(l=>draw(l.v,l.mk?'chm':'',l.c)).join('')}<g id="hi"></g></svg>
+${ticks.map(t=>`<span class="tk" style="top:${Y(t).toFixed(2)}%">${t.toLocaleString(L.loc,{minimumFractionDigits:digits,maximumFractionDigits:digits})}</span>`).join('')}<i class="vl"></i>${(num?[1,2,3]:g.bars?[]:lines).map(l=>`<i class="dt"${l.c?` style="--p:${l.c}"`:''}></i>`).join('')}</div>
 ${t?`<div class="chl${num?' gl3'+(ends.filter((l,i)=>i&&l.y-ends[i-1].y<.07).length>2?' fan':''):''}" id="chl" aria-hidden="true"><svg></svg>${ends.map((l,i)=>`<span data-y="${l.y}" style="--p:${l.c};top:${top(i)}">${l.s}</span>`).join('')}</div>`:''}
 <div class="days" aria-hidden="true">${(dx%2&&dx<20?[0,1]:[0,.5,1]).map(k=>`<span>${esc(mark(Math.round(x0+dx*k)))}</span>`).join('')}</div></div>`; // у недели посередине нет дня
 }
@@ -1113,6 +1258,7 @@ function plotAt(){
  el.querySelector('.vl').style.left=x;el.classList.toggle('sel',at>=0);
  el.querySelectorAll('.dt').forEach((d,j)=>{const l=g.lines[j],y=l?l.v[i]:null;d.hidden=y===null;if(y!==null){Object.assign(d.style,{left:x,top:g.Y(y)+'%'});if(g.all)d.style.setProperty('--p',l.c)}});
  if(g.t)put($('chday'),dayRows(i));
+ else if(g.bars){const x=g.lines[0].v[i];$('pval').innerHTML=airDot(x)+esc(x+', '+lower(L.air.lv[levelOf(x)]));$('pday').textContent=dayShort(g.days[i])}
  else{const [a,b]=lookPair();$('pval').textContent=`1 ${a} = ${fmt(g.lines[0].v[i])}\u00a0${symOf(b)}`;$('pday').textContent=dayShort(g.days[i])}
  el.setAttribute('aria-valuenow',i);
  el.setAttribute('aria-valuetext',$('pday').textContent+': '+(g.t?g.lines.map(l=>l.name+' '+(l.v[i]===null?'–':tab(+l.v[i].toPrecision(4)))).join(', '):$('pval').textContent));
@@ -1124,7 +1270,9 @@ function snap(i,to=0){
  return-1;
 }
 function plotTo(e){
- const g=drawn,b=$('plot').getBoundingClientRect(),n=g.days[0]+(e.clientX-b.left)/b.width*(g.days[g.days.length-1]-g.days[0]);
+ const g=drawn,b=$('plot').getBoundingClientRect();
+ if(g.bars){at=snap(Math.max(0,Math.min(g.days.length-1,Math.floor((e.clientX-b.left)/b.width*g.days.length))));return plotAt()}
+ const n=g.days[0]+(e.clientX-b.left)/b.width*(g.days[g.days.length-1]-g.days[0]);
  at=snap(g.days.reduce((m,x,i)=>Math.abs(x-n)<Math.abs(g.days[m]-n)?i:m,0));plotAt();
 }
 let pull1=null,was1=-1; // палец, который ведёт по графику; день до касания
@@ -1208,7 +1356,7 @@ const SCREENS={
    ...(N?[go('icon',L.icon,iconName(N.icon()),'icon',face(N.icon(),'tiny'))]:[]),
    `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,picked?L.name:L.modes[0],'lang')}${ICON.go}</button>`)
   +group(L.gCur,go('currencies',L.curs,shown().slice(0,8).join(', ')+(shown().length>8?'…':''),'cur'))
-  +group(L.gRates,toggle('tgAuto',auto,L.auto,manual?L.paused:L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'),go('addons',L.ad.title,add?inLang(add.e.title):L.ad.hint,'addon'))
+  +group(L.gRates,toggle('tgAuto',auto,L.auto,manual?L.paused:L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'),go('addons',L.ad.title,[add,air].filter(Boolean).map(x=>inLang(x.e.title)).join(', ')||L.ad.hint,'addon'))
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'))
   +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)
   +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button></div>`},
@@ -1280,10 +1428,12 @@ ${lineTabs('chp','span',L.spans,span)}${drawn?chartFoot():''}`},
  addons:{title:()=>L.ad.title,
   open(){loadMenu()},
   html:()=>{
-   const l=menu&&!add?menu:[...(add?[add.e]:[]),...(menu||[]).filter(e=>!add||e.id!==add.e.id)];
-   return`${l.map(e=>add&&add.e.id===e.id?`<div class="card plug"><div class="item">${text(inLang(e.title),e.about?inLang(e.about):'','addon')}</div><div class="duo2"><button type="button" class="wide" data-unplug="${e.id}">${esc(L.ad.drop)}</button><button type="button" class="wide fill" data-go="banks" data-k="plug-${e.id}">${esc(L.ad.open)}</button></div></div>`:plugCard(e,L.ad.add)).join('')}
+   const own=[add,air].filter(Boolean).map(x=>x.e),mine=e=>own.some(x=>x.id===e.id),l=[...own.filter(e=>!(menu||[]).some(x=>x.id===e.id)),...(menu||[])];
+   return`${l.map(e=>mine(e)?`<div class="card plug"><div class="item">${text(inLang(e.title),e.about?inLang(e.about):'','addon')}</div><div class="duo2"><button type="button" class="wide" data-unplug="${e.id}">${esc(L.ad.drop)}</button><button type="button" class="wide fill" data-go="${e.kind?'air':'banks'}" data-k="plug-${e.id}">${esc(L.ad.open)}</button></div></div>`:plugCard(e,L.ad.add)).join('')}
 ${menuNote()}
 <p class="note">${esc(L.ad.why)}</p><p class="note">${esc(L.ad.from)}</p>`}},
+ air:{title:()=>inLang(air.e.title),can:()=>!!air,open(){if(airStale())loadAir();loadDays()},html:airHtml},
+ airdays:{title:()=>L.air.hist,can:()=>!!air&&!!air.e.history,open(){at=-1;airRows=30;loadDays()},html:airDaysHtml,after(){plotAt()}},
  // Дополнения ещё нет: экран предлагает его включить и сразу после этого показывает курсы
  banks:{title:()=>add?inLang(add.e.title):L.bn.title,
   side:()=>add&&add.e.history?`<button type="button" id="toChart" data-k="toChart" aria-label="${esc(L.chart)}">${svg('chart')}<span>${esc(L.ch.go)}</span></button>`:'',
@@ -1442,7 +1592,7 @@ $('screens').addEventListener('click',e=>{
  else if(b.id==='handBack'){manual=null;pick();build();save();handDraw();refresh()}
  else if(b.id==='updNow')checkUpdate(true);
  else if(b.id==='updOffer')offerUpdate(true);
- else if(!chartTap(b,d))bankTap(b,d);
+ else if(!chartTap(b,d)&&!airTap(b,d))bankTap(b,d);
 });
 $('screens').addEventListener('input',e=>{
  if(e.target.id==='find')found();
@@ -1779,7 +1929,7 @@ function bit(html,css,frames,opt){
 const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRect();return{x:c.left-h.left,y:c.top-h.top,w:h.width,h:h.height}};
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
-const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4]},SHEET=863;
+const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27]},SHEET=1450;
 const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
@@ -1968,6 +2118,77 @@ const FUN={
   const bite=prop(art('fish',2),p.ox+to+46,p.y+11);bite.animate([{transform:`translateX(${-70-to}px)`},{transform:'none'}],{duration:ms});
   await dash(to,0);await wait(260);jump(10,260);
   await bite.animate([{transform:'none'},{transform:'translate(-4px,-14px) rotate(-40deg)'},{transform:'translate(-6px,2px) scale(.1)'}],{duration:380,fill:'forwards'}).finished;await wait(300);
+ },
+ async smog(){
+  // кот-фильтр: вдыхает смог, раздувается, чихает чистым воздухом
+  const p=stage(),s=3,line=$('st').animate({opacity:.12},{duration:300,fill:'forwards'}),HOT=['#6fe09a','#e2bd4b','#e68a44','#ff6b6c','#b794e6','#d9748f'],FY=[12,11,10,9,6];
+  const haze=prop('',0,0);haze.style.cssText+=`;width:${p.w}px;height:${p.h}px;background:linear-gradient(#5d5b56e6,#8b887fcc)`;
+  const x0=Math.round(p.w/2-22*s-26),y0=p.h-40*s,yard=prop('',0,0),e=prop('',x0,y0);e.style.transformOrigin='50% 60%';
+  const sensor=()=>prop(art('aqi',s)+'<span style="position:absolute;left:6px;top:12px;width:60px;height:30px;display:flex;align-items:center;justify-content:center"><b style="font:800 19px/1 sans-serif;white-space:nowrap;flex:none">287</b></span>',p.w-24*s-12,p.h-27*s-2);
+  let fat=0;
+  const meter=n=>{led.textContent=Math.round(n);led.style.color=HOT[levelOf(n)]};
+  const put=(b,f)=>{fat=b;e.innerHTML=art('sm'+b,s)+`<span style="position:absolute;left:${14*s}px;top:${FY[b]*s}px">${art('fc_'+f,s)}</span>`;e.querySelector('span i').style.filter='none'};
+  const mouth=()=>[x0+22*s,y0+(FY[fat]+9)*s];
+  const swell=()=>e.animate([{transform:'none'},{transform:'scale(1.1,.94)'},{transform:'scale(.97,1.04)'},{transform:'none'}],{duration:260});
+  // чем больше пылинок и туч, тем темнее; всё это потом уйдёт коту в рот
+  const speck=(x,y,to,ms)=>bit('',`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${Math.random()<.5?'#5a5852':'#a3a097'}`,to,{duration:ms,easing:'ease-in'});
+  const puff=(x,y,dx)=>bit(art('smog3',2),`left:${x-14}px;top:${y-8}px`,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:`translate(${dx}px,-26px) scale(1.2)`}],{duration:800,easing:'ease-out'});
+  const sky=[[1,-24,-8],[2,.27*p.w,4],[1,.44*p.w,-12],[2,.8*p.w,2],[3,.17*p.w,44],[2,-14,60],[1,.62*p.w,14],[3,.58*p.w,56],[3,.02*p.w,38]].map(([n,x,y],i)=>{
+   const c=prop(art('smog'+n,s),x,y),side=x+20*s<p.w/2?-1:1;c.style.opacity=.93;c.animate([{transform:`translateX(${side*(p.w/2+130)}px)`},{transform:'none'}],{duration:950+i%3*200,delay:i*55,fill:'backwards',easing:'ease-out'});
+   return{c,x:x+(n===1?20:n===2?13:7)*s,y:y+8*s,drift:c.firstChild.animate([{transform:'none'},{transform:`translateX(${-side*9}px)`}],{duration:1500,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})}});
+  const box=sensor(),led=box.querySelector('b');led.style.transform=`scale(${Math.min(1,50/led.offsetWidth)})`; // и при крупном шрифте телефона число внутри экранчика
+  try{
+   haze.animate([{opacity:0},{opacity:1}],{duration:1300});box.animate([{transform:`translateY(${30*s}px)`},{transform:'none'}],{duration:350,easing:'ease-out'});
+   for(let i=0;i<=24;i++){meter(34+253*(i/24)**2);if(i===10||i===17){puff(p.ox+cx+(flip<0?56:4),p.y+14,-flip*22);cat.animate([0,1,2,3].map(k=>({transform:move(cx+(k%2?2:-2),0,k%2?6:-3,flip)})),{duration:110,iterations:3})}await wait(56)}
+   // засучил рукава
+   cat.style.visibility='hidden';put(0,'cough');await e.animate([{transform:`translateY(${31*s}px)`},{transform:'none'}],{duration:260,easing:'ease-out'}).finished;
+   for(let i=0;i<2;i++){put(0,'cough');puff(...mouth(),i?26:-26);swell();await wait(270);put(0,'calm');await wait(110)}
+   put(0,'firm');await wait(380);put(0,'suck');
+   // вдох: тучи по одной в рот, с каждой он толще
+   const N=56,order=[...sky].sort((a,b)=>Math.hypot(a.x-p.w/2,a.y-90)-Math.hypot(b.x-p.w/2,b.y-90)),pale=haze.animate([{opacity:1},{opacity:0}],{duration:N*45,fill:'forwards'});
+   for(let i=0;i<=N;i++){
+    const t=i/N,b=Math.min(4,Math.floor(t*4.99)),[mx,my]=mouth();
+    if(b!==fat){put(b,'suck');swell()}
+    if(i%6===0&&order.length&&i<N-6){const q=order.shift();q.drift.cancel();q.c.animate([{opacity:.93,transform:'none'},{opacity:.93,transform:`translate(${(mx-q.x)*.55}px,${(my-q.y)*.4}px) scale(.8,.6) rotate(${q.x<mx?14:-14}deg)`,offset:.6},{opacity:.8,transform:`translate(${mx-q.x}px,${my-q.y}px) scale(.06)`}],{duration:520,easing:'ease-in',fill:'forwards'}).finished.then(()=>q.c.remove(),()=>{})}
+    if(i<N-6)for(let k=0;k<2;k++){const a=rnd(0,Math.PI*2),x=mx+Math.cos(a)*rnd(90,190),y=my+Math.sin(a)*rnd(40,100);speck(x,y,[{opacity:0,transform:'none'},{opacity:1,offset:.25},{opacity:1,transform:`translate(${mx-x}px,${my-y}px)`}],rnd(300,480))}
+    meter(287-279*Math.min(1,t*1.04));e.style.transform=`translateX(${(i%2?1:-1)*(.5+t)}px)`;await wait(45);
+   }
+   e.style.transform='';put(4,'full');swell();await wait(420);
+   // всплыл, как шарик, и тут последняя пылинка садится на нос
+   e.style.transform='translateY(-9px)';e.animate([{transform:'none'},{transform:'translateY(-9px)'}],{duration:500,easing:'ease-in-out'});
+   const [nx,ny]=[x0+21.5*s,y0+(FY[4]+4)*s-9],dust=prop('',nx,ny);dust.style.cssText+=`;width:${s+1}px;height:${s+1}px;background:#3f3d39;box-shadow:0 0 0 1px #fff8`;
+   await dust.animate([{transform:'translate(26px,-60px)'},{transform:'translate(-18px,-40px)'},{transform:'translate(14px,-20px)'},{transform:'none'}],{duration:850,easing:'ease-in-out'}).finished;
+   put(4,'itch');talk(L.smog[0],900,-8);$('say').style.top='-14px';
+   await e.animate([{transform:'translateY(-9px)'},{transform:'translateY(-11px) scale(1.03)'},{transform:'translateY(-9px) scale(.99)'},{transform:'translateY(-13px) scale(1.07)'}],{duration:850}).finished;
+   // апчхи: летает, как сдувающийся шарик, а вылетает уже чистое
+   dust.remove();$('say').hidden=true;put(4,'boom');
+   bit(`<b style="font-weight:900">${esc(L.smog[1])}</b>`,`left:0;top:${p.h/2-26}px;width:${p.w}px;z-index:1;display:flex;justify-content:center;font-size:40px;white-space:nowrap;color:#fff;text-shadow:${[[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,2],[2,-2],[-2,-2],[0,4]].map(([x,y])=>`${x}px ${y}px 0 #1b2b22`)}`,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.1) rotate(-4deg)',offset:.15},{opacity:1,transform:'scale(1) rotate(-4deg)',offset:.7},{opacity:0,transform:'scale(1.2) rotate(-4deg)'}],{duration:1000});
+   const word=fx.lastChild.firstChild;word.style.transform=`scale(${Math.min(1,(p.w-16)/word.offsetWidth)})`; // крупный шрифт телефона
+   head.animate([0,1,2,3].map(i=>({transform:`translate(${i%2?2:-2}px,${i%2?-2:2}px) scale(1.04)`})),{duration:100,iterations:3});
+   const F=54,grown=[];
+   for(let i=0;i<=F;i++){
+    const t=i/F,k=1-t,x=Math.sin(t*Math.PI*4)*(p.w/2-46)*Math.min(1,t*5)*Math.min(1,k*4)+26*Math.min(1,t*3)*k,y=-9-Math.abs(Math.sin(t*Math.PI*3))*30*k+Math.cos(t*Math.PI*6)*14*Math.min(1,t*6)*k,b=Math.max(0,4-Math.floor(t*5.2));
+    if(b!==fat)put(b,'boom');
+    e.style.transform=`translate(${x}px,${y+9*t}px) rotate(${1080*t*(2-t)}deg) scale(${1-.22*Math.sin(t*Math.PI)})`;
+    const ox=x0+22*s+x,oy=y0+22*s+y;
+    if(i<F-4){bit(i%3?art('leaf',2):art('fresh',2),`left:${ox-8}px;top:${oy-8}px`,[{opacity:1,transform:`scale(.6) rotate(${rnd(0,360)}deg)`},{opacity:1,offset:.6},{opacity:0,transform:`translate(${rnd(-46,46)}px,${rnd(-10,56)}px) rotate(${i%3?rnd(-200,500):0}deg)`}],{duration:rnd(800,1300),easing:'ease-out'});
+     if(i%2)bit('✦',`left:${ox}px;top:${oy}px;font-size:${rnd(12,20)}px;color:#fff;text-shadow:0 0 2px #1f7a3c`,[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${rnd(-60,60)}px,${rnd(-50,30)}px) rotate(90deg)`}],{duration:700})}
+    // где пролетел, вырос цветок
+    if(i>5&&i%5===0&&grown.length<8){const g=grown.length,f=document.createElement('span');f.innerHTML=art('flower'+(1+g%2),2.5);f.style.cssText=`position:absolute;left:${[.02,.62,.13,.2,.68,.57,.075,.265][g]*p.w}px;top:${p.h-27-(g%3)*2}px;transform-origin:50% 100%`;yard.append(f);f.animate([{transform:'scale(0)'},{transform:'scale(1.25)',offset:.7},{transform:'none'}],{duration:380});grown.push(f)}
+    if(i%9===0)meter(8-i/F*3);await wait(36);
+   }
+   // приземлился
+   e.style.transform='';put(0,'dizzy');e.animate([{transform:'translateY(-26px)',easing:'ease-in'},{transform:'none',offset:.45},{transform:'scale(1.12,.86)',offset:.6},{transform:'none'}],{duration:420});await wait(800);
+   // ик: крошечное облачко смога, и оно отправляется обратно
+   put(0,'calm');await wait(260);put(0,'hic');swell();const [mx,my]=mouth(),oops=prop(art('smog3',2),mx-15,my-8),up='translate(24px,-34px)';oops.style.transform=up;meter(19);
+   await oops.animate([{transform:'scale(.2)'},{transform:up}],{duration:420,easing:'ease-out'}).finished;put(0,'up');await wait(520);
+   put(0,'gulp');await oops.animate([{transform:up},{transform:'translate(0,2px) scale(.1)'}],{duration:200,easing:'ease-in',fill:'forwards'}).finished;oops.remove();meter(5);
+   put(0,'glad');swell();for(let i=0;i<6;i++)bit('✦',`left:${x0+rnd(20,110)}px;top:${y0+rnd(30,80)}px;font-size:${rnd(12,20)}px;color:#fff;text-shadow:0 0 2px #1f7a3c`,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'},{opacity:0,transform:'scale(.3) rotate(90deg)'}],{duration:700,delay:i*150});
+   for(const f of grown)f.animate([{transform:'rotate(-7deg)'},{transform:'rotate(7deg)'}],{duration:500,iterations:3,direction:'alternate',easing:'ease-in-out'});
+   await wait(1300);
+   const off=(q,d)=>q.animate([{transform:'none'},{transform:`translateY(${d}px)`}],{duration:300,easing:'ease-in',fill:'forwards'}).finished;
+   await Promise.all([off(e,31*s),off(box,30*s),off(yard,40)]);
+  }finally{line.cancel();$('say').style.top='';for(const q of sky)q.drift.cancel()}
  }
 };
 const TRICKS={
@@ -2017,7 +2238,7 @@ const TRICKS={
  }
 };
 // Чему кот научился и в какой версии. По этому списку он хвастается после обновления, новое умение вписывать сюда же (hands — кот в руках)
-const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',hands:'2.8.17'};
+const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',hands:'2.8.17'};
 // Сначала те, которых ещё не видели, самые новые вперёд; увиденные помнятся и между запусками
 function nextTrick(){
  const all=Object.keys(TRICKS);let seen=ls.get('fx-tricks')||[];
@@ -2265,6 +2486,8 @@ document.addEventListener('visibilitychange',()=>{
  takeIn();offerLater();
  if(stale())refresh();
  if(addStale())loadAdd();
+ if(airStale())loadAir();else airButton();
+ if(stack.includes('airdays'))loadDays(); // мог появиться новый день
  chartNews();
  if(!su&&updDue())checkUpdate(false);
 });
@@ -2274,6 +2497,7 @@ shade();dress(document.documentElement,theme);
 pull();pick();build();push();showUpd();
 if(stale())refresh();
 if(addStale())loadAdd();
+if(airStale())loadAir();
 const seen=ls.get('fx-ver');
 ls.set('fx-ver',VERSION);
 const half=ls.get('fx-setup');

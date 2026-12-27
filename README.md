@@ -52,7 +52,7 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
 
 ### Add-ons
 
-Add-ons are extra data that not everyone needs. The app works without them and downloads their data only after you add them. For example, with bank rates you can compare banks with the market rate, convert at the rate of the bank you choose and see how its rate changed. Bank rates are not available for every country yet.
+Add-ons are extra data that not everyone needs. The app works without them and downloads their data only after you add them. For example, with bank rates you can compare banks with the market rate, convert at the rate of the bank you choose and see how its rate changed. Bank rates are not available for every country yet. Another add-on shows the air quality index with a chart and the history by day, for one city so far.
 
 ### Widgets
 
@@ -124,7 +124,7 @@ The app reads `releases/latest` from the GitHub API and takes the version from t
 
 - [Rates By Exchange Rate API](https://www.exchangerate-api.com), updated once a day.
 - Second source and rate chart: [Frankfurter](https://frankfurter.dev), a daily blend of rates from central banks and other official sources.
-- Optional add-ons: [bangarang-banks](https://github.com/samveselov/bangarang-banks), downloaded only if you add them.
+- Optional add-ons, downloaded only if you add them: [bangarang-banks](https://github.com/samveselov/bangarang-banks) for bank rates and [bangarang-air](https://github.com/samveselov/bangarang-air) for air quality (data under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
 - Backup rates: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
 - Currency names and symbols: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
 
@@ -206,7 +206,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 
 - [Rates By Exchange Rate API](https://www.exchangerate-api.com), курсы обновляются раз в день.
 - Второй источник и график курса: [Frankfurter](https://frankfurter.dev), ежедневная смесь курсов центробанков и других официальных источников.
-- Необязательные дополнения: [bangarang-banks](https://github.com/samveselov/bangarang-banks), скачиваются, только если вы их добавили.
+- Необязательные дополнения, скачиваются, только если вы их добавили: [bangarang-banks](https://github.com/samveselov/bangarang-banks), курсы банков, и [bangarang-air](https://github.com/samveselov/bangarang-air), качество воздуха (данные по лицензии [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
 - Запасные курсы: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
 - Названия и знаки валют: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
 

@@ -30,11 +30,19 @@ There is one exception that depends on you: if backup is turned on in your Andro
 - the rates: together with the first source, usually no more than twice a day;
 - the chart: when you open it or choose another pair, if the saved chart is more than six hours old.
 
-**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** on GitHub (`raw.githubusercontent.com`), for the optional add-ons:
+**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** on GitHub (`raw.githubusercontent.com`), for the optional add-on with bank rates:
 
-- the list of add-ons: when you open the Add-ons screen, or Bank rates before you have added the add-on;
+- its name and description for the list of add-ons: when you open the Add-ons screen, or Bank rates before you have added the add-on;
 - the rates: only after you add the add-on, then when you open the app or return to it, if they are more than three hours old, and when you tap ↻;
 - the history of these rates: when you open it, if the saved one is more than six hours old.
+
+**[bangarang-air](https://github.com/samveselov/bangarang-air)** on GitHub (`raw.githubusercontent.com`), for the optional add-on with air quality:
+
+- its name and description for the list of add-ons: at the same moments as above;
+- the air reading: only after you add the add-on, then when you open the app or return to it, if the saved one was downloaded more than half an hour ago, and when you tap ↻;
+- the history by day: when you open the add-on or return to its history, if yesterday is not in the saved one yet.
+
+The app never contacts the site that measures the air.
 
 **GitHub** (`api.github.com`, `github.com` and the file server it redirects to), for new versions of the app:
 
@@ -106,11 +114,19 @@ bangarang exchange ничего о вас не собирает. В нём не�
 - курсы: вместе с первым источником, обычно не чаще двух раз в день;
 - график: когда вы открываете его или выбираете другую пару, а сохранённому графику больше шести часов.
 
-**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** на GitHub (`raw.githubusercontent.com`), для необязательных дополнений:
+**[bangarang-banks](https://github.com/samveselov/bangarang-banks)** на GitHub (`raw.githubusercontent.com`), для необязательного дополнения с курсами банков:
 
-- список дополнений: когда вы открываете экран «Дополнения» или «Курсы банков», пока дополнение не добавлено;
+- его название и описание для списка дополнений: когда вы открываете экран «Дополнения» или «Курсы банков», пока дополнение не добавлено;
 - курсы: только после того, как вы добавили дополнение; дальше, когда вы открываете приложение или возвращаетесь в него, если курсам больше трёх часов, и по кнопке ↻;
 - история этих курсов: когда вы её открываете, а сохранённой больше шести часов.
+
+**[bangarang-air](https://github.com/samveselov/bangarang-air)** на GitHub (`raw.githubusercontent.com`), для необязательного дополнения о качестве воздуха:
+
+- его название и описание для списка дополнений: в те же моменты, что и выше;
+- показания: только после того, как вы добавили дополнение; дальше, когда вы открываете приложение или возвращаетесь в него, если прошлые скачаны больше получаса назад, и по кнопке ↻;
+- история по дням: когда вы открываете дополнение или возвращаетесь к его истории, а вчерашнего дня в сохранённой ещё нет.
+
+К сайту, который измеряет воздух, приложение не обращается.
 
 **GitHub** (`api.github.com`, `github.com` и файловый сервер, куда он перенаправляет), для новых версий приложения:
 

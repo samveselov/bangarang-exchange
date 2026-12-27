@@ -52,8 +52,12 @@ The names in four languages and the symbols in `app/src/main/assets/currencies.j
 
 - [Rates By Exchange Rate API](https://www.exchangerate-api.com). The app uses the [open access endpoint](https://www.exchangerate-api.com/docs/free): attribution is required, caching is allowed, redistributing the data is not. The service has its own [terms](https://www.exchangerate-api.com/terms). The rates are downloaded by each phone or browser and are not part of this repository.
 - Second source and the rate chart: [Frankfurter](https://frankfurter.dev), a daily blend of rates from central banks and other official sources. It is free to use, and a credit is welcome but not required. The rates are downloaded by each phone or browser and are not part of this repository.
-- Optional add-ons: [bangarang-banks](https://github.com/samveselov/bangarang-banks), rates collected from the banks' own websites. The rates belong to the banks that publish them, and the code of that repository is under the MIT License. The app downloads the list when you open the Add-ons screen, or Bank rates before you have added the add-on, and the rates only after you add it. They are not part of this repository.
+- Optional add-on with bank rates: [bangarang-banks](https://github.com/samveselov/bangarang-banks), rates collected from the banks' own websites. The rates belong to the banks that publish them, and the code of that repository is under the MIT License. The app downloads the list when you open the Add-ons screen, or Bank rates before you have added the add-on, and the rates only after you add it. They are not part of this repository.
 - The backup rates in `app/src/main/assets/currencies.json` come from [exchange-api](https://github.com/fawazahmed0/exchange-api) by fawazahmed0, CC0 1.0.
+
+## Air quality
+
+- Optional add-on: [bangarang-air](https://github.com/samveselov/bangarang-air). Contains information from [AirQuality.am](https://airquality.am/en/open-data), which is made available there under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), its contents under the [Database Contents License (DbCL) 1.0](https://opendatacommons.org/licenses/dbcl/1-0/). The app downloads the reading and the history only after you add the add-on. They are not part of this repository, and the code of bangarang-air is under the MIT License.
 
 ## Tools
 

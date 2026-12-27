@@ -81,7 +81,7 @@ def main(assets, out, extra, live):
     v['app.js'] = app.encode()
 
     csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; " \
-          "connect-src 'self' https://open.er-api.com https://api.frankfurter.dev https://raw.githubusercontent.com/samveselov/bangarang-banks/data/; form-action 'none'; base-uri 'none'"
+          "connect-src 'self' https://open.er-api.com https://api.frankfurter.dev https://raw.githubusercontent.com/samveselov/bangarang-banks/data/ https://raw.githubusercontent.com/samveselov/bangarang-air/data/; form-action 'none'; base-uri 'none'"
     page, n = re.subn(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)', lambda m: m[1] + csp + m[2], page)
     if n != 1:
         sys.exit('index.html: политика безопасности не найдена')
