@@ -39,7 +39,7 @@ h1{font:600 min(clamp(18px,5.9vw,26px),calc(8.66vw - .7ch))/1.1 Georgia,"Times N
 #yard{position:relative;height:45px;margin-top:4px;overflow:hidden}
 #head.trick #yard{overflow:visible}
 .cat{width:60px;height:45px;background:url(cat.png) 0 0/360px 225px no-repeat;image-rendering:pixelated}
-#cat{position:absolute;left:0;bottom:0;border:0;padding:0;will-change:transform;z-index:1}
+#cat{position:absolute;left:0;bottom:0;border:0;padding:0;will-change:transform;z-index:1;touch-action:none} /* палец на коте достаётся коту: иначе браузер листает страницу или обновляет её (жалоба пользователя) */
 #cat:focus-visible{outline-offset:-2px}
 #head,.su-top{-webkit-user-select:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} /* палец долго на коте: телефон не должен выделять соседний заголовок */
 /* Кот в руках: слой поверх главного экрана, пиксель как у кота, и его реплика */
@@ -73,10 +73,10 @@ small{font-size:13px;color:var(--mute);line-height:1.25}
 #two{display:flex;gap:8px}
 #pick{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
 #look{flex:none;width:58px;padding:0;display:grid;place-items:center}
-#pick svg,#check svg,#bank svg{flex:none}
-#check,#bank{display:flex;align-items:center;gap:14px;min-height:58px;padding:7px 18px;text-align:left;line-height:1.3}
-#check b,#bank b{display:block;font-weight:600}
-#check small,#bank small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+#pick svg,#check svg,#bank svg,#airBtn svg{flex:none}
+#check,#bank,#airBtn{display:flex;align-items:center;gap:14px;min-height:58px;padding:7px 18px;text-align:left;line-height:1.3}
+#check b,#bank b,#airBtn b{display:block;font-weight:600}
+#check small,#bank small,#airBtn small{display:block;color:var(--mute);font-size:13px;font-weight:400}
 #apart{color:var(--warn);border-color:currentColor}
 @media(max-width:340px){#pick{gap:6px;padding:0 6px}#look{width:50px}} /* «Изменить валюты» в одну строку на узком экране */
 .wide.fill{background:var(--band);border-color:transparent;color:var(--on)}
@@ -360,7 +360,42 @@ input.tg:checked::before{transform:translateX(20px);background:var(--L,#fff) var
 .inb .go{flex:none;color:var(--mute)}
 /* График. Поле здесь главное (просьба пользователя), поэтому управление ниже обычного, 36 точек, и без заливки:
    вкладки и периоды текстом с чертой под выбранным, остальное списками. Цвета --p0…--p2 закреплены за местами линий */
-#s-chart{--ph:clamp(200px,40vh,340px);--p0:var(--L,#257de0) var(--D,#338ced);--p1:var(--L,#f47230) var(--D,#e76624);--p2:var(--L,#00b894) var(--D,#00a888)}
+/* Воздух. Цвета ступеней индекса общепринятые, рядом всегда число или название */
+.lv0{--v:var(--L,#3f9d57) var(--D,#4fb86b)}
+.lv1{--v:var(--L,#e2b93b) var(--D,#e2bd4b)}
+.lv2{--v:var(--L,#e07f35) var(--D,#e68a44)}
+.lv3{--v:var(--L,#d0494c) var(--D,#dd5f60)}
+.lv4{--v:var(--L,#7d5ba6) var(--D,#9c7ac6)}
+.lv5{--v:var(--L,#7a3548) var(--D,#a8536b)}
+.ad{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--v)}
+.airc{position:relative;margin-top:14px;padding:14px 16px 16px;line-height:1.4}
+.airc::before{content:"";position:absolute;inset:0;background:var(--v);opacity:.13}
+.airc>*{position:relative}
+.airc>p+p{margin-top:8px}
+.airn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:2px 0 12px}
+.airn>b{font-size:68px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.airn>p{flex:1 1 150px}
+.airn strong{display:block;font-size:20px;line-height:1.25;font-weight:600}
+.airn small{display:block;margin-top:4px;font-size:14px;color:inherit}
+.airs{display:flex;position:relative;height:10px;margin:0 0 14px}
+.airs i{flex:1;background:var(--v)}
+.airs i:first-child{border-radius:5px 0 0 5px}
+.airs i:nth-child(6){border-radius:0 5px 5px 0}
+.airs u{position:absolute;top:-5px;width:8px;height:20px;margin-left:-4px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.airc .airt{margin-bottom:12px;font-size:17px}
+.airb{margin-top:12px}
+.plot .abar{fill:var(--v);shape-rendering:crispEdges}
+.adr{display:grid;grid-template-columns:minmax(0,1fr) 4.500em 5em;align-items:center;gap:10px;min-height:52px;padding:5px 14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.adr+.adr{border-top:1px solid var(--line)}
+.adr small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.adr>:nth-child(n+2){text-align:right}
+.adr b{font-size:17px;font-weight:600}
+.adr .rose{color:var(--warn)}
+.adr .fell{color:var(--good)}
+.adh{min-height:44px;color:var(--mute)}
+.adh>span{font-size:14px}
+#airMore{margin-top:12px}
+#s-chart,#s-airdays{--ph:clamp(200px,40vh,340px);--p0:var(--L,#257de0) var(--D,#338ced);--p1:var(--L,#f47230) var(--D,#e76624);--p2:var(--L,#00b894) var(--D,#00a888)}
 .cht,.chp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 /* Вкладки: общая дорожка, выбранная приподнята. Залито слабее, чем кнопки, чтобы не спорить с графиком */
 .cht{margin-top:8px;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
@@ -453,7 +488,7 @@ button.chr{width:100%;min-height:48px}
 .best button{border-color:var(--good);color:var(--good)}
 .none button{color:var(--mute)}
 .gbs [aria-pressed=true]{border-color:var(--p);background:var(--soft);box-shadow:inset 0 0 0 1px var(--p);font-weight:600}
-#s-chart .note{margin-left:0;margin-right:0}
+#s-chart .note,#s-airdays .note{margin-left:0;margin-right:0}
 #s-chart .chi{margin:6px 0 0}
 .wait{margin:40px 4px;text-align:center}
 select{display:block;width:100%;margin-top:8px;min-height:48px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
