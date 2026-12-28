@@ -1,5 +1,6 @@
 package com.fx.converter;
 
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -25,6 +26,20 @@ final class Share {
 
     static void link(Context c, String text) {
         send(c, new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text));
+    }
+
+    /** Письмо человек отправляет сам из своей почты. false: почтовой программы нет. */
+    static boolean mail(Context c, String to, String subject, String text) {
+        try {
+            c.startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to))
+                    .putExtra(Intent.EXTRA_EMAIL, new String[]{to})
+                    .putExtra(Intent.EXTRA_SUBJECT, subject)
+                    .putExtra(Intent.EXTRA_TEXT, text)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        }
     }
 
     /** Отправляет установленный APK под понятным именем. Вызывать не из главного потока. */

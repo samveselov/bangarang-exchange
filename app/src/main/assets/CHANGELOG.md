@@ -1,3 +1,21 @@
+## 2.9.5 — 2026-12-28
+
+### English
+- “Report a problem” at the bottom of the menu: write what happened, and your e-mail opens with a ready message. You see the whole text first and send it yourself
+- The air button shows the temperature and humidity, and the reading is updated about every 3 hours. When it is more than 12 hours old, the weather is hidden
+
+### Русский
+- «Сообщить о проблеме» внизу меню: напишите, что случилось, и откроется ваша почта с готовым письмом. Весь текст видно заранее, отправляете вы сами
+- На кнопке воздуха видны температура и влажность, а показания обновляются примерно раз в 3 часа. Если им больше 12 часов, погода скрывается
+
+### Հայերեն
+- «Հայտնել խնդրի մասին» մենյուի ներքևում. գրեք, թե ինչ է պատահել, և կբացվի ձեր փոստը՝ պատրաստի նամակով։ Ամբողջ տեքստը տեսնում եք նախապես և ուղարկում եք ինքներդ
+- Օդի կոճակի վրա երևում են ջերմաստիճանը և խոնավությունը, իսկ տվյալները թարմացվում են մոտ 3 ժամը մեկ։ Եթե դրանք 12 ժամից հին են, եղանակը չի երևում
+
+### Français
+- « Signaler un problème » en bas du menu : écrivez ce qui s’est passé, et votre messagerie s’ouvre avec un message prêt. Vous voyez tout le texte avant et vous l’envoyez vous-même
+- Le bouton de l’air affiche la température et l’humidité, et le relevé est actualisé environ toutes les 3 heures. S’il a plus de 12 heures, la météo est masquée
+
 ## 2.9.4 — 2026-12-28
 
 ### English

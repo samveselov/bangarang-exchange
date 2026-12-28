@@ -12,6 +12,7 @@ const API2='https://api.frankfurter.dev/v2/rates'; // смесь курсов ц
 // Дополнения: только данные, кода оттуда нет. Адреса вписаны здесь и в разрешённых страницы, из скачанного файла адрес не берётся
 const BANKS='https://raw.githubusercontent.com/samveselov/bangarang-banks/data/',AIR='https://raw.githubusercontent.com/samveselov/bangarang-air/data/';
 const REPO='samveselov/bangarang-exchange';
+const MAIL='bangarang.exchange.app@gmail.com'; // сюда уходит «Сообщить о проблеме»; других почтовых адресов release.sh не пропустит
 const HOUR=3600e3;
 const AGED=72*HOUR; // курс старше трёх суток считается застрявшим
 const LAG=36*HOUR;  // первый источник обновляется раз в сутки; пока его курс моложе, на второй не переходим
@@ -148,7 +149,7 @@ let leftAt=Date.now(),cameAt=0,lateTap=null; // lateTap: вернулись по
 let syncBar=()=>{}; // ряд знаков над клавиатурой, если он есть
 const here=()=>!document.hidden&&document.hasFocus()&&Date.now()-cameAt>1500; // сразу после возвращения размер ещё меняется сам
 const nameIt=i=>i.id||i.dataset.k||'',isNumber=i=>i.inputMode==='decimal';
-const writing=()=>document.activeElement.matches('input:not([type=checkbox],[type=range])');
+const writing=()=>document.activeElement.matches('input:not([type=checkbox],[type=range]),#repText');
 /** Меньше часа назад курсор на прежнем месте. Больше часа: число выделено целиком, новое набирается поверх */
 function caretTo(i,{s,e,t}){
  if(s==null)return;
@@ -188,7 +189,7 @@ function ownFresh(){
  страницу могут загрузить заново и у него на глазах (упал WebView, сменили шрифт), и прежнее место было бы уже не тем */
 function keepPlace(){
  const a=document.activeElement;
- ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,sums,one,draft:stack.includes('theme')?draft:null,add:!!add});
+ ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,rept,sums,one,draft:stack.includes('theme')?draft:null,add:!!add});
 }
 const forgetPlace=()=>{if(ls.get('fx-at'))ls.set('fx-at',null)};
 /** Открывает то, что было до выгрузки. Чего больше нет, на том и останавливаемся: верхние экраны стояли на нём */
@@ -198,6 +199,7 @@ function openAgain(){
  if(location.hash!=='#again'||!g||g.v!==VERSION||!Array.isArray(g.s)||g.n>4||g.add&&!add)return; // add: дополнение было, а теперь его нет
  const h=g.hand,o=g.one,m=market();
  if(typeof g.where==='string')where=g.where;
+ if(g.rept&&typeof g.rept.x==='string')rept={x:g.rept.x.slice(0,REPLONG),more:g.rept.more!==false};
  if(o&&isKey(o.k)&&KINDS.includes(o.kind)&&isCur(o.cur))one={k:o.k,kind:o.kind,cur:o.cur,side:+(o.side===1),v:isNum(o.v)?o.v:NaN};
  for(const [n,y] of g.s){
   if(!Object.keys(SCREENS).includes(n)||n==='bank'&&!oneOk())break;
@@ -1020,12 +1022,17 @@ async function loadDays(){
 }
 /** Новые показания: кнопка на главном и открытый экран */
 function airNews(){airButton();const n=stack[stack.length-1];if(n==='air'||n==='addons'||n==='settings')fill(n)}
-const airOld=h=>Date.now()-air.d.t>h*HOUR; // собирают раз в 6 часов: на кнопке время после трёх, предупреждение на экране после двенадцати
+const airOld=()=>Date.now()-air.d.t>12*HOUR; // собирают раз в 3 часа; после двенадцати на кнопке вместо погоды «данные старые», на экране предупреждение
 const airDot=x=>`<i class="ad lv${levelOf(x)}"></i>`;
+const DROP='<svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M5 1C3 4 1.300 5.600 1.300 7.600a3.700 3.700 0 0 0 7.400 0C8.700 5.600 7 4 5 1z"/></svg>';
+/** Кнопка на главном: слева индекс, справа погода. Время показаний только на экране воздуха */
 function airButton(){
  $('airBtn').hidden=!air;if(!air)return;
+ const d=air.d,old=airOld(),box=$('airW');
  $('airBtn').querySelector('b').textContent=inLang(air.e.title);
- put($('airBtn').querySelector('small'),airDot(air.d.aqi)+esc(`${air.d.aqi}, ${lower(L.air.lv[levelOf(air.d.aqi)])}${airOld(3)?' ('+when(air.d.t)+')':''}`));
+ put($('airBtn').querySelector('small'),airDot(d.aqi)+esc(`${d.aqi}, ${lower(L.air.lv[levelOf(d.aqi)])}`));
+ box.className=old?'less':'';
+ put(box,old?esc(L.air.late):(d.temperature===undefined?'':`<b>${plain(d.temperature)}\u00a0°C</b>`)+(d.humidity===undefined?'':`<i role="img" aria-label="${esc(L.air.hum)}">${DROP}</i>${percent(d.humidity/100,0)}`));
 }
 const lower=s=>s[0].toLowerCase()+s.slice(1);
 const plain=(x,d=0)=>(+x.toFixed(d)||0).toLocaleString(L.loc,{maximumFractionDigits:d}); // || 0: без «-0»
@@ -1050,7 +1057,7 @@ function airHtml(){
  const d=air.d,l=levelOf(d.aqi),A=L.air,rows=[d.temperature===undefined?'':`${esc(A.temp)} <b>${plain(d.temperature)}\u00a0°C</b>`,d.humidity===undefined?'':`${esc(A.hum)} <b>${percent(d.humidity/100,0)}</b>`,d.stations?esc(`${plain(d.stations)} ${plural(d.stations,A.st)}`):'',esc(when(d.t))];
  return`<div class="card airc lv${l}"><p>${esc(A.now)}</p><div class="airn"><b>${d.aqi}</b><p><strong>${esc(A.lv[l])}</strong><small>${esc(A.pm)} <b>${plain(d.pm25,1)}\u00a0${esc(A.unit)}</b></small></p></div>${airScale(d.aqi)}
 <p class="airt">${esc(A.tip[l])}</p><div class="airw">${rows.filter(Boolean).map(x=>`<p>${x}</p>`).join('')}</div>${airCat(l)}</div>
-${airOld(12)?`<p class="note less">${esc(A.old)}</p>`:''}
+${airOld()?`<p class="note less">${esc(A.old)}</p>`:''}
 ${air.e.history?`<button type="button" class="wide fill airb" data-go="airdays" data-k="go-airdays">${esc(A.hist)}</button>`:''}
 <p class="note">${esc(A.how)}</p>${airFrom()}`;
 }
@@ -1392,7 +1399,16 @@ const SCREENS={
    `<button type="button" class="item" id="wipeRow" data-k="wipeRow">${text(L.wipe.t,L.wipe.hint,'wipe')}${ICON.go}</button>`)
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'))
   +group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,off?L.net.wait:L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)
-  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button>${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,'','share')}${ICON.go}</button>`:''}</div>`},
+  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button>${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,'','share')}${ICON.go}</button>`:''}</div>
+<button type="button" class="wide" id="repRow" data-go="report" data-k="go-report">${esc(L.rep.t)}</button>`},
+
+ // Кнопка в самом низу меню, отдельный экран и письмо целиком перед глазами: выбор пользователя, 28.12.2026
+ report:{title:()=>L.rep.t,
+  html:()=>`<h3>${esc(L.rep.what)}</h3><textarea class="tx" id="repText" data-k="repText" maxlength="${REPLONG}" aria-label="${esc(L.rep.what)}">${esc(rept.x)}</textarea>
+<div class="card">${toggle('repMore',rept.more,L.rep.more[N?0:1],L.rep.moreHint)}</div>
+<h3>${esc(L.rep.see)}</h3><p id="repSee"></p><p class="note">${esc(L.rep.note)}</p><p class="note" id="repLong" hidden>${esc(L.rep.long)}</p>${N?'':`<p class="note">${esc(L.rep.no)} <b class="mailbox">${MAIL.replace('@','<wbr>@')}</b></p>`}`,
+  foot:()=>`<button type="button" class="wide" id="repCopy" data-k="repCopy"></button><button type="button" class="wide fill" id="repSend" data-k="repSend">${esc(L.rep.send)}</button>`,
+  after(){repDraw()}},
 
  theme:{title:()=>L.theme,
   open(){draft={...theme};stop=0},
@@ -1537,6 +1553,7 @@ function open(n){
  // Экран уже лежит ниже (история → табло → история): переносим его наверх, «Назад» вернёт туда, откуда нажали
  if(stack.includes(n)){$('s-'+n).remove();stack.splice(stack.indexOf(n),1);stack.forEach((x,i)=>{$('s-'+x).style.zIndex=10+i})}
  settle();if(rawSum)foldSum();
+ if(n!=='settings'&&n!=='report')lastSeen=n;
  const s=SCREENS[n],el=document.createElement('section');
  el.className='screen';el.id='s-'+n;el.style.zIndex=10+stack.length;
  el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2>${s.side?'<span class="bs"></span>':''}</div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
@@ -1598,6 +1615,8 @@ $('screens').addEventListener('click',e=>{
  if(b.id==='langRow')chooseLang();
  else if(b.id==='modeRow')chooseMode();
  else if(b.id==='shareRow')shareApp();
+ else if(b.id==='repSend')sendLetter();
+ else if(b.id==='repCopy')copyLetter().then(ok=>{if($('repCopy'))$('repCopy').textContent=ok?L.file.copied:L.file.self});
  else if(b.id==='againRow')startSetup(false);
  else if(b.id==='fileRow')moveIt();
  else if(b.id==='wipeRow')wipeAsk();
@@ -1631,6 +1650,7 @@ $('screens').addEventListener('click',e=>{
 $('screens').addEventListener('input',e=>{
  if(e.target.id==='find')found();
  else if(e.target.id==='boothNote')where=e.target.value;
+ else if(e.target.id==='repText'){rept.x=e.target.value;repDraw()}
  else if(e.target.dataset.own){comma(e);ownTyped=e.target}
  else if(e.target.dataset.sum){comma(e);bankSum(e.target.dataset.sum,parse(e.target.value))}
  else if(e.target.dataset.hand){
@@ -1652,6 +1672,7 @@ $('screens').addEventListener('change',e=>{
  if(t.id==='tgAuto'){auto=t.checked;save();if(stale())refresh()}
  else if(t.id==='tgOff'){off=t.checked;if(off&&state==='fail')state='ok';newMark();save();status();fill('settings');if(!off)catchUp()}
  else if(t.id==='tgUpd'){updAuto=t.checked;save();if(hasUpdate())showUpd()} // строка о новой версии вверху меню
+ else if(t.id==='repMore'){rept.more=t.checked;repDraw()}
  else if(t.id==='tgAnim'){anim=t.checked;save()}
  else if(d.i){
   const p=duo(),i=+d.i;
@@ -1696,6 +1717,48 @@ $('screens').addEventListener('keydown',e=>{
  if(e.key==='ArrowDown'&&n)$('items').insertBefore(n,el);
  readOrder();h.focus();
 });
+
+// ---------- сообщить о проблеме
+// Уходит ровно то, что человек видит на экране, и только из его почты. Суммы, свои курсы, банк и записи обменников сюда не попадают
+const REPLONG=1500,LINK=1900; // LINK: Chrome на Windows молча не открывает ссылку длиннее примерно 2046 знаков, а русская буква занимает в ней шесть
+let rept={x:'',more:true}; // написанное держится, пока открыто приложение: за снимком экрана уходят и возвращаются
+let lastSeen=''; // последний экран, кроме меню и этого
+const phone=()=>N&&N.phone?N.phone():'';
+const seenName=()=>{const n=lastSeen==='bank'?'banks':lastSeen;return n&&!(SCREENS[n].can&&!SCREENS[n].can())?SCREENS[n].title():L.rep.main}; // у экрана банка в заголовке сам банк, его не называем
+function repTech(){
+ const web=N&&/Chrome\/(\d+)/.exec(navigator.userAgent);
+ return[`${L.rep.app[N?0:1]} ${VERSION}`,phone(),web?`WebView ${web[1]}`:'',`${L.rep.lang}: ${L.name}`,`${L.rep.before}: ${seenName()}`].filter(Boolean).join('\n').replace(/\u00ad/g,''); // мягкие переносы нужны экрану, а не письму
+}
+const letter=()=>[rept.x.trim(),rept.more?repTech():''].filter(Boolean).join('\n\n');
+const mailTo=s=>`mailto:${MAIL}?subject=${encodeURIComponent('bangarang exchange: '+L.rep.t)}&body=${encodeURIComponent(s.replace(/\p{Surrogate}/gu,'').replace(/\n/g,'\r\n'))}`; // половинка смайлика, обрезанного на 1500-м знаке, ссылку бы сломала
+function repDraw(){
+ const x=rept.x.trim(),t=rept.more?repTech():'';
+ $('repSee').innerHTML=esc(x)+(t?`<i>${x?'\n\n':''}${esc(t)}</i>`:'')||'…';
+ $('repCopy').textContent=L.file.copy;$('repCopy').disabled=$('repSend').disabled=!x;
+ $('repLong').hidden=!!N||mailTo(letter()).length<=LINK;
+}
+/** Копирует текст, не трогая поле и клавиатуру: выделяем письмо на экране, а в буфер кладём его же без оформления */
+async function copyLetter(){
+ const s=letter(),sel=getSelection(),put=e=>{e.clipboardData.setData('text/plain',s);e.preventDefault();e.stopImmediatePropagation();done=true};
+ let done=false;
+ addEventListener('copy',put,true);
+ try{sel.selectAllChildren($('repSee'));document.execCommand('copy')}catch(e){}
+ removeEventListener('copy',put,true);
+ if(!done)try{await navigator.clipboard.writeText(s);done=true}catch(e){}
+ if(done)sel.removeAllRanges(); // не вышло: письмо осталось выделенным, скопировать можно самому
+ return done;
+}
+const noMail=ok=>dialog(`<h2>${esc(N?L.rep.none:L.rep.t)}</h2><p>${esc(ok?L.rep.copied:L.rep.self)} <b class="mailbox">${MAIL.replace('@','<wbr>@')}</b></p><div class="bt"><button type="button" class="wide fill" data-close autofocus>${esc(L.ok)}</button></div>`);
+async function sendLetter(){
+ const s=letter(),subject='bangarang exchange: '+L.rep.t;
+ if(N&&N.mail){
+  if(N.mail(MAIL,subject,s))return;
+  return noMail(await copyLetter());
+ }
+ let url=mailTo(s);
+ if(url.length>LINK){if(!await copyLetter())return noMail(false);url=mailTo(L.rep.paste)}
+ const a=document.createElement('a');a.href=url;document.body.append(a);a.click();a.remove();
+}
 
 // ---------- окно поверх
 function dialog(html){

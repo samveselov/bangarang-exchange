@@ -2,7 +2,7 @@
 
 [Русский](#русский)
 
-bangarang exchange collects nothing about you. It has no accounts, ads or analytics, and its author receives no data from it.
+bangarang exchange collects nothing about you. It has no accounts, ads or analytics, and its author receives nothing from it unless you write to them.
 
 ## What is stored on your phone
 
@@ -67,6 +67,17 @@ You can turn off automatic rate updates and the daily update check in the app me
 
 With **Stay offline** in the same menu, the app downloads nothing by itself, and neither do the widgets. When something needs the internet, it asks first, and your permission covers that one time only.
 
+## If you report a problem
+
+**Report a problem** at the bottom of the menu opens your own e-mail app, or the one in your browser, with a message to `bangarang.exchange.app@gmail.com`. The app does not send it: you do. The screen shows the whole message first. It contains:
+
+- what you wrote;
+- unless you turn it off: the app version, the Android version, the phone model, the WebView version, the language and the last screen you opened. On the website it is the site version, the browser and the kind of device instead of the phone details.
+
+It never contains your amounts, your own rates, the bank you chose or the booth history, unless you write them there yourself.
+
+The author sees the address you write from and whatever you attach. The mailbox is at Gmail, so Google handles the messages under its own [privacy policy](https://policies.google.com/privacy).
+
 ## Permissions
 
 - `INTERNET`: to download rates and updates.
@@ -87,11 +98,11 @@ The app has no access to your location, contacts or camera. It has no access to 
 
 ## Contact
 
-Open an issue on [GitHub](https://github.com/samveselov/bangarang-exchange/issues). Issues are public, so please do not include personal data.
+Write to bangarang.exchange.app@gmail.com, or open an issue on [GitHub](https://github.com/samveselov/bangarang-exchange/issues). Issues are public, so please do not include personal data there.
 
 ## Русский
 
-bangarang exchange ничего о вас не собирает. В нём нет аккаунтов, рекламы и аналитики, и автор не получает от приложения никаких данных.
+bangarang exchange ничего о вас не собирает. В нём нет аккаунтов, рекламы и аналитики, и автор ничего от приложения не получает, если вы сами ему не напишете.
 
 ### Что хранится на телефоне
 
@@ -156,6 +167,17 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 В режиме **«Без интернета»**, он в том же меню, приложение ничего не скачивает само, и виджеты тоже. Если для чего-то нужен интернет, оно сначала спросит, и разрешение действует только на этот раз.
 
+### Если вы сообщаете о проблеме
+
+Кнопка **«Сообщить о проблеме»** внизу меню открывает вашу почтовую программу, на сайте ту, что выбрана в браузере, с письмом на `bangarang.exchange.app@gmail.com`. Отправляет его не приложение, а вы. Сначала экран показывает письмо целиком. В нём:
+
+- то, что вы написали;
+- если вы это не выключили: версия приложения, версия Android, модель телефона, версия WebView, язык и последний открытый экран. На сайте вместо сведений о телефоне версия сайта, браузер и вид устройства.
+
+Сумм, своих курсов, выбранного банка и истории обменников там нет, если вы сами о них не напишете.
+
+Автор видит адрес, с которого вы пишете, и всё, что вы приложили. Ящик находится в Gmail, поэтому с письмами работает и Google по своей [политике конфиденциальности](https://policies.google.com/privacy).
+
 ### Разрешения
 
 - `INTERNET`: скачивать курсы и обновления.
@@ -176,4 +198,4 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 ### Связь
 
-Пишите в [GitHub Issues](https://github.com/samveselov/bangarang-exchange/issues). Обращения там видны всем, поэтому не указывайте личные данные.
+Пишите на bangarang.exchange.app@gmail.com или в [GitHub Issues](https://github.com/samveselov/bangarang-exchange/issues). Обращения на GitHub видны всем, поэтому не указывайте там личные данные.

@@ -129,6 +129,10 @@ The app reads `releases/latest` from the GitHub API and takes the version from t
 - Backup rates: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
 - Currency names and symbols: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
 
+## Something wrong?
+
+Tap **Report a problem** at the bottom of the menu, write to bangarang.exchange.app@gmail.com or open an [issue](https://github.com/samveselov/bangarang-exchange/issues). Issues are public.
+
 ## License
 
 The code is under the [MIT License](LICENSE). Libraries, pictures and data have their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). What the app stores and sends is described in [PRIVACY.md](PRIVACY.md).
@@ -210,6 +214,10 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 - Необязательные дополнения, скачиваются, только если вы их добавили: [bangarang-banks](https://github.com/samveselov/bangarang-banks), курсы банков, и [bangarang-air](https://github.com/samveselov/bangarang-air), качество воздуха (данные по лицензии [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
 - Запасные курсы: [exchange-api](https://github.com/fawazahmed0/exchange-api), CC0.
 - Названия и знаки валют: [Unicode CLDR](https://cldr.unicode.org), Unicode License v3.
+
+### Что-то не так?
+
+Нажмите **«Сообщить о проблеме»** внизу меню, напишите на bangarang.exchange.app@gmail.com или откройте [обращение на GitHub](https://github.com/samveselov/bangarang-exchange/issues). Обращения видны всем.
 
 ### Лицензия
 

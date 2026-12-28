@@ -75,14 +75,14 @@ const SAFARI_WORDS={en:['Share','Add to Home Screen'],ru:['Поделиться'
 const T=()=>TEXT[root.lang]||TEXT.en;
 function retext(){
  for(const [k,L] of Object.entries(A.LANGS)){
-  const t=TEXT[k],addons=L.priv.find(p=>p.includes('raw.githubusercontent.com'));
+  const t=TEXT[k],addons=L.priv.find(p=>p.includes('raw.githubusercontent.com')),mail=L.priv.find(p=>p.includes('@'));
   L.shareText=t.share;
   if(L.su.can)L.su.can[0][1]=t.can;
   if(L.su.rest)L.su.rest=t.rest;
   L.bn.wid=''; // строка о виджетах на экране банка
   // Сам сайт при открытии проверяет браузер, страница этого запретить не может, поэтому подсказка другая
   L.net.hint=t.net;L.file.not='';L.wipe.not=t.wiped;
-  L.priv=[...t.priv,...(addons?[addons]:[])];
+  L.priv=[...t.priv,...(addons?[addons]:[]),...(mail?[mail]:[])];
   // Без exp4j и библиотек Android: их здесь нет
   L.legal=L.legal.filter(x=>!/exp4j|developer\.android/.test(x[2])).map(([a,b,c])=>[a,b.replace(', Android Studio, Gradle',''),c]);
  }
@@ -251,7 +251,15 @@ async function offline(){
 /** Ушёл меньше часа назад, а страницу за это время выгрузила система: app.js откроет прежнее место. В приложении об этом знает Java */
 const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
-window.FxWeb={calc,share,again,under:()=>probe?covered():0,start(app){
+// Какой браузер и на чём, для письма о проблеме. Версию самой системы браузеры теперь пишут неверную, её не называем
+function phone(){
+ let name='';
+ for(const [re,n] of [[/Edg(?:iOS|A)?\/(\d+)/,'Edge'],[/(?:OPR|OPiOS|OPT)\/(\d+)/,'Opera'],[/YaBrowser\/(\d+)/,'Yandex Browser'],[/SamsungBrowser\/(\d+)/,'Samsung Internet'],[/(?:Firefox|FxiOS)\/(\d+)/,'Firefox'],[/(?:Chrome|CriOS)\/(\d+)/,'Chrome'],[/Version\/(\d+).*Safari/,'Safari']]){const m=re.exec(UA);if(m){name=n+' '+m[1];break}}
+ const on=IPHONE?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':(/Android/.exec(UA)||/Windows|Macintosh|CrOS|Linux/.exec(UA)||[''])[0].replace('Macintosh','Mac').replace('CrOS','ChromeOS');
+ return[name,on].filter(Boolean).join(', ')||UA.slice(0,80);
+}
+
+window.FxWeb={calc,share,again,phone,under:()=>probe?covered():0,start(app){
  A=app;retext();keyboard();backs();paint();
  new MutationObserver(()=>{paint();tip();news()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась

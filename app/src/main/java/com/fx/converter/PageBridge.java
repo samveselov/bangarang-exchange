@@ -3,9 +3,12 @@ package com.fx.converter;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
+
+import java.util.Locale;
 
 /** Мост со страницей: в JavaScript доступен как window.FxNative. */
 final class PageBridge {
@@ -110,6 +113,20 @@ final class PageBridge {
     @JavascriptInterface
     public void shareFile() {
         Share.file(context);
+    }
+
+    /** Версия Android и модель: для письма о проблеме, человек видит их до отправки. */
+    @JavascriptInterface
+    public String phone() {
+        String maker = Build.MANUFACTURER, model = Build.MODEL;
+        boolean named = model.toLowerCase(Locale.ROOT).startsWith(maker.toLowerCase(Locale.ROOT));
+        return "Android " + Build.VERSION.RELEASE + ", " + (named ? model : maker + " " + model);
+    }
+
+    /** Открывает почтовую программу с готовым письмом. false: такой программы нет. */
+    @JavascriptInterface
+    public boolean mail(String to, String subject, String text) {
+        return Share.mail(context, to, subject, text);
     }
 
     @JavascriptInterface

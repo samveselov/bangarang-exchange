@@ -28,6 +28,9 @@ EDITS = [
  ('прежнее место после выгрузки', [(
   "if(location.hash!=='#again'||!g||",
   "if(location.hash!=='#again'&&!(W&&W.again(g))||!g||")]),
+ ('чем открыли, для письма о проблеме', [(
+  "const phone=()=>N&&N.phone?N.phone():'';",
+  "const phone=()=>N&&N.phone?N.phone():W?W.phone():'';")]),
  ('чем делиться', [(
   "function shareApp(){\n",
   "function shareApp(){\n if(W)return W.share(L);\n")]),
