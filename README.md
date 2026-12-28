@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="bangarang exchange: a currency converter for Android with a cat">
+  <img src="docs/banner.png" alt="bangarang exchange: a currency converter and piggy bank for Android with a cat">
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <a href="#русский">Русский</a>
 </h3>
 
-A small currency converter for Android with home screen widgets and a cat. Enter an amount in one currency and see it in all the others at once. At an exchange booth, type in the rates from the board and see how much you would lose compared with the market. No account, no ads, no analytics.
+A small currency converter and piggy bank for Android, with home screen widgets and a cat. Enter an amount in one currency and see it in all the others at once. Write down your money in different currencies, and the encrypted piggy bank shows what it adds up to. At an exchange booth, type in the rates from the board and see how much you would lose compared with the market. No account, no ads, no analytics.
 
 To install it, download the APK on your phone, open the file and tap Install. [Step by step](#install)
 
@@ -24,14 +24,14 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
 
 <p align="center">
   <img src="docs/screenshots/main.png" width="23%" alt="Main screen: one amount in several currencies at once">
+  <img src="docs/screenshots/piggy.png" width="23%" alt="Piggy bank: money in four currencies and what it adds up to">
   <img src="docs/screenshots/booth.png" width="23%" alt="Booth rate check: rates from the board next to the market rate, and how much you would lose">
   <img src="docs/screenshots/history.png" width="23%" alt="Booth history: the best rate of the day comes first">
   <img src="docs/screenshots/banks.png" width="23%" alt="Bank rates: banks sorted by rate, next to the market rate">
   <img src="docs/screenshots/chart.png" width="23%" alt="Rate chart for six months">
-  <img src="docs/screenshots/compare.png" width="23%" alt="Rates of two banks and the market rate on one chart, with a button to add one more">
   <img src="docs/screenshots/themes.png" width="23%" alt="Color themes: solid colors and gradients with a preview">
   <img src="docs/screenshots/welcome.png" width="23%" alt="First launch: the cat offers to set up the app">
-  <br><sub>Banks, booths and their rates in the pictures are examples.</sub>
+  <br><sub>Banks, booths, their rates and the amounts in the pictures are examples.</sub>
 </p>
 
 ## Features
@@ -45,18 +45,20 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
 - With “Stay offline” on, the app goes online only when you allow it, each time. You can also move your settings to another phone as a file or text, or erase everything.
 - Your own rates instead of the automatic ones, for example, from an exchange booth.
 
+### Piggy bank
+
+- **All your money in one total.** Write down how much you have in each currency and see what it adds up to, in up to five currencies at once. Tap the pig at the top, next to the gear.
+- **The rate you exchanged at.** Give an amount your own rate, or enter how much you paid and the app works out the rate.
+- **History.** Everything you added or took out, with comments. It shows what the money was worth on the day you added it.
+- **Encrypted.** The amounts stay on your phone. You can lock them with a PIN, slow down anyone who tries to guess it, and hide the amounts in the list of recent apps.
+- **A copy with a password** moves the piggy bank to another device. Android backups do not include it, so without a copy it will be empty on a new phone.
+- The app only counts: it holds no real money. In the web version the protection is weaker, because the key is kept in the same browser. [More about it](PRIVACY.md#web-version)
+
 ### Exchange booths and chart
 
 - **Booth rate check.** Copy the rates from the board of an exchange booth. Before you exchange, you see how much you would lose compared with the market rate.
 - **Booth history.** Save the booths you pass and add a comment. The best rate of the day comes first.
 - **Rate chart** for a week, a month, six months or a year. Slide your finger along it to see the rate on any day.
-
-### Piggy bank
-
-- Enter your money in different currencies and see what it adds up to. Tap the pig at the top, next to the gear.
-- Give an amount the rate you exchanged it at. The history shows what the money was worth on the day you added it.
-- The amounts are encrypted and stay on your phone. You can lock them with a PIN and move a password-protected copy to another device.
-- The web version has a piggy bank too, but its protection is weaker: the key is kept in the same browser. [More about it](PRIVACY.md#web-version)
 
 ### Add-ons
 
@@ -148,7 +150,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 
 ## Русский
 
-Небольшой конвертер валют для Android с виджетами и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. У обменника впишите курсы с табло и увидите, сколько потеряете по сравнению с рыночным курсом. Без аккаунтов, рекламы и аналитики.
+Небольшой конвертер валют и копилка для Android, с виджетами и котом. Вводите сумму в одной валюте и сразу видите её во всех остальных. Впишите свои деньги в разных валютах, и зашифрованная копилка покажет, сколько это вместе. У обменника впишите курсы с табло и увидите, сколько потеряете по сравнению с рыночным курсом. Без аккаунтов, рекламы и аналитики.
 
 Чтобы установить, скачайте APK на телефон, откройте файл и нажмите «Установить». [По шагам](#установка)
 
@@ -164,18 +166,20 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 - Работает без сети по последним сохранённым курсам и предупреждает, если им больше трёх дней. Для первого запуска без сети есть встроенные запасные курсы.
 - Свои курсы вместо автоматических, например из обменника.
 
+#### Копилка
+
+- **Все деньги одной суммой.** Впишите, сколько у вас в каждой валюте, и увидите, сколько это вместе. Итог можно показать сразу в нескольких валютах, до пяти. Нажмите на свинку вверху, рядом с шестерёнкой.
+- **Курс, по которому вы меняли.** К сумме можно вписать свой курс или сколько вы заплатили, тогда курс посчитает приложение.
+- **История.** Всё, что вы добавили и взяли, с комментариями. Видно, сколько эти деньги стоили в тот день, когда вы их добавили.
+- **Всё зашифровано.** Суммы остаются на вашем телефоне. Вход можно закрыть ПИН-кодом, включить паузы от подбора и спрятать суммы в списке недавних приложений.
+- **Копия с паролем** переносит копилку на другое устройство. В резервную копию Android она не входит, поэтому без своей копии на новом телефоне копилка будет пустой.
+- Приложение только считает, самих денег в нём нет. В веб-версии защита слабее: ключ лежит в том же браузере. [Подробнее](PRIVACY.md#веб-версия)
+
 #### Обменники и график
 
 - **Сверить курс обменника.** Впишите курсы с табло и ещё до обмена увидите, сколько потеряете по сравнению с рыночным курсом.
 - **История обменников.** Записывайте обменники по дороге и добавляйте комментарий. Лучший курс дня будет первым.
 - **График курса** за неделю, месяц, полгода или год. Ведите по нему пальцем, чтобы увидеть курс на любой день.
-
-#### Копилка
-
-- Впишите деньги в разных валютах и увидите, сколько это вместе. Нажмите на свинку вверху, рядом с шестерёнкой.
-- К сумме можно вписать курс, по которому вы меняли. В истории видно, сколько эти деньги стоили в тот день, когда вы их добавили.
-- Суммы зашифрованы и остаются на вашем телефоне. Вход можно закрыть ПИН-кодом, а копию с паролем перенести на другое устройство.
-- В веб-версии копилка тоже есть, но защита слабее: ключ лежит в том же браузере. [Подробнее](PRIVACY.md#веб-версия)
 
 #### Дополнения
 
