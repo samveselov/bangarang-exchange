@@ -23,16 +23,27 @@ const $=id=>document.getElementById(id);
 const N=window.FxNative; // мост с Android; в обычном браузере его нет, и страница работает без него
 const W=window.FxWeb;    // веб-версия: счёт, «Поделиться» и всё, чего нет в приложении, лежит в web/extra/web.js; в приложении пусто
 // WebView пишет localStorage на диск с задержкой, поэтому в приложении главная копия лежит в настройках Android
+let sealed=false; // настройки стёрты или заменены: уходящая страница не должна записать поверх прежние
 const ls={
  get(k){try{return JSON.parse((N&&N.kept&&N.kept(k))||localStorage.getItem(k)||'null')}catch(e){return null}},
- set(k,v){const s=JSON.stringify(v);if(N&&N.keep)N.keep(k,s);try{localStorage.setItem(k,s)}catch(e){}}
+ set(k,v){if(sealed||aside())return;const s=JSON.stringify(v);if(N&&N.keep)N.keep(k,s);try{localStorage.setItem(k,s)}catch(e){}}
 };
+// Сайт открыт в двух вкладках: в одной всё стёрли, загрузили настройки или выключили сеть, а другая записала бы поверх свои прежние.
+// Поэтому такие действия меняют метку, и вкладка с чужой меткой больше ничего не пишет и не скачивает, а открывается заново
+const mark=()=>{try{return localStorage.getItem('fx-gen')}catch(e){return null}};
+let gen=mark();
+function aside(){
+ if(N||sealed||mark()===gen)return sealed;
+ sealed=true;setTimeout(()=>location.reload());return true;
+}
+const newMark=()=>{if(N)return;try{localStorage.setItem('fx-gen',String(Date.now()))}catch(e){}gen=mark()}; // память полна: метка осталась прежней
+addEventListener('storage',aside);addEventListener('pageshow',aside);document.addEventListener('visibilitychange',aside);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const db=await(await fetch('v-ae8c845c2e/currencies.json')).json();
+const db=await(await fetch('v-70e0418406/currencies.json')).json();
 const CUR=Object.fromEntries(db.list.map(x=>[x[0],x]));
 const BACKUP=Object.fromEntries(db.list.filter(x=>x[2]).map(x=>[x[0],x[2]]));
-const log=parseLog(await(await fetch('v-ae8c845c2e/CHANGELOG.md')).text());
+const log=parseLog(await(await fetch('v-70e0418406/CHANGELOG.md')).text());
 const VERSION=N&&N.version?N.version():log[0].v;
 
 // ---------- состояние
@@ -47,6 +58,11 @@ let manual=S.manual&&typeof S.manual==='object'?S.manual:null;
 let pair=Array.isArray(S.pair)?S.pair:[];        // выбранная пара для виджетов «2 валюты» и 1×1
 let theme=S.theme&&hex(S.theme.c1)?{c1:S.theme.c1,c2:hex(S.theme.c2)?S.theme.c2:null,dir:S.theme.dir==='down'?'down':'right',p:Array.isArray(S.theme.p)?S.theme.p:[]}:{c1:'#b6f000',c2:'#4fd68a',dir:'right',p:[]}; // «Мохито», как у значка; то же в Rates.java и colors.xml
 let auto=S.auto!==false,updAuto=S.upd!==false,anim=S.anim!==false;
+// «Без интернета»: сама страница в сеть не ходит совсем. auto и updAuto при этом не меняются и потом вернутся. pass — человек разрешил один раз
+let off=S.off===true,pass=0;
+const shut=()=>off&&!pass;
+/** Все запросы страницы наружу только через неё: забытое место тоже не выйдет в сеть без разрешения */
+const net=(u,o)=>shut()?Promise.reject(Error('no internet mode')):fetch(u,o);
 let mode=[1,2].includes(S.mode)?S.mode:0; // 0 как на устройстве, 1 светлый, 2 тёмный
 const shade=()=>{const d=document.documentElement;d.style.colorScheme=d.dataset.mode=['','light','dark'][mode]};
 let live=ls.get('fx-live');       // {r: курсы, t: на какое время, f: когда скачаны, s: 1, если из второго источника}
@@ -65,16 +81,17 @@ pick();
 let act=shown().includes(S.a)?S.a:shown()[0];
 let amt=saved?(typeof S.v==='number'&&isFinite(S.v)?S.v:NaN):1000;
 
+const settings=()=>({a:act,v:isFinite(amt)?amt:null,lang:picked,manual,sel,pair,theme,auto,upd:updAuto,anim,mode,off});
 function save(){
- ls.set('fx',{a:act,v:isFinite(amt)?amt:null,lang:picked,manual,sel,pair,theme,auto,upd:updAuto,anim,mode});
+ ls.set('fx',settings());
  push();
 }
 // Пара виджета — только из включённых в приложении; убранную заменяет следующая по порядку
 const duo=()=>[...new Set([...pair.filter(c=>shown().includes(c)),...shown()])].slice(0,2);
 let pushed='';
 function push(){
- if(!N)return;
- const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:inked(theme.c1),ink:light(theme.c1),dir:theme.dir,auto,anim,mode});
+ if(!N||sealed)return;
+ const s=JSON.stringify({live,manual,lang:picked,act,shown:shown(),pair:duo(),color:theme.c1,color2:theme.c2,accent:inked(theme.c1),ink:light(theme.c1),dir:theme.dir,auto:auto&&!off,offline:off,anim,mode});
  if(s!==pushed){pushed=s;N.push(s)}
 }
 // Время из будущего (часы телефона переводили) не считается, иначе старые курсы казались бы свежими
@@ -240,7 +257,7 @@ const outdated=()=>!!live&&(settled||!stale())&&Date.now()-live.t>AGED+(live.s?2
 // В шапке обычно пусто (просьба пользователя). Текст: курс старый, нет сети, свои курсы и несколько секунд после ↻
 function status(){
  const t=asOf(),wait=state==='loading',bt=bankOld();
- $('st').textContent=manual?L.manual:wait&&told?L.loading:bt?L.aged(when(bt)):outdated()?L.aged(t):wait?'':!live?L.fallback(t):state==='fail'?L.old(t):told?(live.s?L.second:L.got)(t):'';
+ $('st').textContent=manual?L.manual:wait&&told?L.loading:bt?L.aged(when(bt)):outdated()?L.aged(t):wait?'':!live?(off?L.net.backup:L.fallback)(t):state==='fail'?L.old(t):told?(live.s?L.second:L.got)(t):'';
  const far=apart();if(far&&$('apart').hidden)settle();$('apart').hidden=!far;if(far)$('apart').textContent=L.apart(far[0],percent(far[1],0));
  $('check').querySelector('small').textContent=manual||chosen()?L.vs:L.real;
 }
@@ -315,7 +332,7 @@ const near=()=>!!(spare&&spare.r&&Date.now()-spare.t<AGED+24*HOUR);
 // Датой считается самый старый день среди валют на экране: у каждой валюты там свой. То же в Rates.second
 async function second(){
  try{
-  const r=await fetch(API2+'?base=EUR',{cache:'no-store',signal:AbortSignal.timeout(8000)}),j=await body(r),x={},d={};
+  const r=await net(API2+'?base=EUR',{cache:'no-store',signal:AbortSignal.timeout(8000)}),j=await body(r),x={},d={};
   if(!r.ok)throw 0;
   for(const q of j)if(CUR[q.quote]&&Date.now()-Date.parse(q.date)<30*24*HOUR){x[q.quote]=q.rate;d[q.quote]=Date.parse(q.date+'T12:00Z')}
   const rates={...clean(x),EUR:1},t=Math.min(...shown().map(c=>d[c]).filter(Boolean));
@@ -327,12 +344,12 @@ async function second(){
 let busy=false;
 // Правила выбора источника те же, что в Rates.fetch
 async function refresh(){
- if(busy||manual)return;
+ if(busy||manual||shut())return;
  busy=true;state='loading';$('rf').classList.add('spin');status();
  const check=!spare||Date.now()-past(spare.f||0)>12*HOUR?second():null; // для сверки хватает двух раз в день
  let a=null,helped=false;
  try{
-  const r=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  const r=await net(API,{cache:'no-store',signal:AbortSignal.timeout(8000)});
   const j=await body(r),rates=clean(j.rates);
   if(j.result!=='success'||!rates.USD||!rates.EUR)throw 0;
   a={r:rates,t:(j.time_last_update_unix||Date.now()/1000)*1000};
@@ -359,7 +376,7 @@ function renew(){
  if(stack.includes('hand')){handDraw(document.activeElement.dataset.hand);boothsDraw()}
  ownFresh();bankNews();
 }
-const stale=()=>auto&&(!live||state==='fail'||Date.now()-past(live.f||0)>HOUR);
+const stale=()=>!off&&auto&&(!live||state==='fail'||Date.now()-past(live.f||0)>HOUR);
 
 $('list').addEventListener('focusin',e=>{
  const c=e.target.dataset.c;if(!c)return;
@@ -388,12 +405,12 @@ $('quick').addEventListener('click',e=>{
 });
 $('rf').addEventListener('click',()=>{
  if(manual)dialog(`<h2>${esc(L.reset)}${lang==='fr'?'\u202F':''}?</h2><div class="bt"><button type="button" class="wide" data-close>${L.cancel}</button><button type="button" class="wide fill" id="autoGo" data-close>${L.resetYes}</button></div>`);
- else if(!busy){
+ else if(!busy)once(()=>{
   clearTimeout(told);told=1;
-  Promise.all([refresh(),loadAdd(),loadAir()]).then(()=>{told=setTimeout(()=>{told=0;status()},4000);status()});
- }
+  return Promise.all([refresh(),loadAdd(),loadAir()]).then(()=>{told=setTimeout(()=>{told=0;status()},4000);status()});
+ });
 });
-$('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh();loadAdd();loadAir()}});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh();if(!off){loadAdd();loadAir()}}});
 
 // Над клавиатурой: быстрые суммы переезжают сюда на время ввода, знаков действий на цифровой клавиатуре нет
 if(N&&N.calc||W){
@@ -401,7 +418,7 @@ if(N&&N.calc||W){
  const show=()=>{
   const on=!!field(),kb=$('kb');
   if(kb.hidden===on){kb.hidden=!on;on?kb.prepend($('quick')):$('list').after($('quick'))}
-  const h=on?kb.offsetHeight+8+'px':'';
+  const h=on?kb.offsetHeight+8+(W?W.under():0)+'px':'';
   document.body.style.paddingBottom=document.documentElement.style.scrollPaddingBottom=h;
   if(on)field().closest('.row').scrollIntoView({block:'nearest'});
  };
@@ -518,6 +535,13 @@ const PIC={
  day:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
  down:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
  addon:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8.500v7M8.500 12h7"/>',
+ air:'<path d="M3 9.500h10.500a2.700 2.700 0 1 0-2.500-3.700M3 13.500h15a2.700 2.700 0 1 1-2.500 3.700M3 17.500h7"/>',
+ compass:'<circle cx="12" cy="12" r="9.500"/><path d="M17.200 6.800l-3.400 7-7 3.400 3.400-7z" stroke-width="1.300"/><path d="M17.200 6.800l-3.400 7-3.600-3.600z" fill="currentColor" stroke="none"/>', // подпись про Safari: компас нарисован свой
+ nonet:'<path d="M4 4l16 16M12 19h.01M8.600 15.600a5 5 0 0 1 6.200-.6M5.200 12.200a10 10 0 0 1 4.600-2.500M14.200 9.600a10 10 0 0 1 4.600 2.600"/>',
+ copy:'<path d="M8.500 8.500h11v11h-11zM5.500 15.500h-1v-11h11v1"/>',
+ paste:'<path d="M8.500 5.500h-3v14h13v-14h-3M9 3.500h6v3.500H9zM9 11.500h6M9 15h4"/>',
+ folder:'<path d="M3.500 18.500v-13h6l2 2.500h9v10.500z"/>',
+ wipe:'<path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l1 12.500h9l1-12.500M10.200 10.500v5.500M13.800 10.500v5.500"/>',
  bank:'<path d="M3 9.500L12 4l9 5.500zM5.500 10v7M12 10v7M18.500 10v7M3 20.500h18"/>',
  swap:'<path d="M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"/>',
  eye:'<path d="M3 12c4.500-7.500 13.500-7.500 18 0-4.500 7.500-13.500 7.500-18 0z"/><circle cx="12" cy="12" r="2.600"/>',
@@ -605,7 +629,7 @@ function handDraw(skip=''){
 /** Другая строка табло: под неё итог и история */
 function pickLine(c,skip){if(c===hand.a)return;hand.a=c;keepBoard();handDraw(skip)}
 // История обменников: {by: колонка для порядка, x: [{t, b: местная, n: номер за день, c: где это, k:{RUB:[BUY, SELL]}, m:{RUB: рыночный курс в ту минуту}}]}
-const BOOTHS=300;
+const BOOTHS=500;
 let where=''; // недописанный комментарий
 const diary=()=>{
  const d=ls.get('fx-booths')||{},ok=c=>/^[A-Z]{3}$/.test(c);
@@ -717,9 +741,9 @@ let add=readAdd(ls.get('fx-add'));
 const bankAt=k=>add&&has(add.b,k)?add.b[k]:null;
 /** Что выбрано на экранах банков: вид, наличные или безнал, валюта, направление (0 сдать, 1 купить), a — валюта главного экрана в тот раз;
  on — банк для главного экрана {k,kind}; для графика: cmp — банки сравнения по местам, hl — выделенный, one — банк на своей вкладке, tab — вкладка, open — раскрыт ли список всех банков */
-const P=(s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'RUB',side:+(s.side===1),a:isCur(s.a)?s.a:'',
+const readP=s=>({kind:KINDS.includes(s.kind)?s.kind:'cash',cur:isCur(s.cur)?s.cur:'RUB',side:+(s.side===1),a:isCur(s.a)?s.a:'',
  on:s.on&&isKey(s.on.k)&&KINDS.includes(s.on.kind)?{k:s.on.k,kind:s.on.kind}:null,
- cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0}))(ls.get('fx-bank')||{});
+ cmp:Array.isArray(s.cmp)?s.cmp.slice(0,3).map(k=>isKey(k)?k:null):[],hl:isKey(s.hl)?s.hl:'',one:isKey(s.one)?s.one:'',tab:[1,2,3].includes(s.tab)?s.tab:0}),P=readP(ls.get('fx-bank')||{});
 const keepP=()=>ls.set('fx-bank',P);
 /** Банк, по которому считает главный экран, или null. Свои курсы важнее */
 const chosen=()=>{const b=!manual&&add&&P.on&&bankAt(P.on.k),r=b&&b.rates[P.on.kind];return r?{b,r}:null};
@@ -732,7 +756,7 @@ function deal(a,c){
 }
 const aged=b=>Date.now()-b.t>AGED;
 let addTried=false; // первая попытка обновить закончилась: до неё о старом курсе не предупреждаем
-const addStale=()=>auto&&!!add&&Date.now()-past(add.f)>3*HOUR;
+const addStale=()=>!off&&auto&&!!add&&Date.now()-past(add.f)>3*HOUR;
 const bankOld=()=>{const o=chosen();return o&&aged(o.b)&&(addTried||!addStale())?o.b.t:0};
 /** Число с табло: 4,00, а не 4 */
 const tab=v=>v<.01?fmt(v):v.toLocaleString(L.loc,{minimumFractionDigits:v<100?2:0,maximumFractionDigits:v<100?4:2});
@@ -756,7 +780,7 @@ function bankButton(){
   :best?L.bn.best(cash(amt,act),out?cash(amt/best.x[1],c):cash(amt*best.x[0],home))+(P.kind==='cash'?'':', '+kindName(P.kind).toLowerCase()):inLang(add.e.title);
 }
 async function grab(file,from=BANKS){
- const r=await fetch(from+file,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+ const r=await net(from+file,{cache:'no-store',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw 0;
  return body(r);
 }
@@ -770,10 +794,8 @@ async function loadAdd(e=add&&add.e){
  addBusy='';addTried=true;
  if(n){
   if(add&&!same())dropAdd();
-  const first=!add;
   add=same()&&n.t<add.t?{...add,f:Date.now()}:{e,...n,f:Date.now()}; // назад не откатываемся
   ls.set('fx-add',add);
-  if(first&&stack.includes('banks'))SCREENS.banks.open(); // включили прямо на этом экране: валюта и сторона как при открытии
  }
  draw(typing());bankNews(true);return!!n;
 }
@@ -796,7 +818,8 @@ function bankNews(all){
 let menu=null,menuErr='',menuAsk=[],menuBad=[],menuRe=false,menuJob=0;
 const MENUS=[['',BANKS],['air',AIR]],kindOf=e=>e.kind||'';
 async function loadMenu(re=false){
- const job=++menuJob;menuErr='';menuRe=re;menuAsk=MENUS.map(x=>x[0]);menuBad=[];
+ const job=++menuJob;menuErr='';menuRe=re;menuAsk=shut()?[]:MENUS.map(x=>x[0]);menuBad=[];
+ if(shut())return;
  await Promise.all(MENUS.map(async([kind,from])=>{
   let l=null;try{const j=await grab('addons.json',from);if(Array.isArray(j))l=j.slice(0,20).map(readEntry).filter(e=>e&&kindOf(e)===kind)}catch(e){}
   if(job!==menuJob)return; // экран открыли снова: слушаем новый запрос
@@ -809,8 +832,7 @@ async function loadMenu(re=false){
   plugDraw();
  }));
 }
-/** Экраны, где дополнение включают */
-function plugDraw(){for(const n of ['addons','banks'])if(stack.includes(n)&&!(n==='banks'&&add))fill(n)}
+function plugDraw(){if(stack.includes('addons'))fill('addons')}
 
 // Год истории большой, поэтому лежит только в localStorage, мимо моста: потеряется — скачаем снова
 let year=null,yearBusy=null; // {days:[номера дней], b:{ключ:{cash:{RUB:[[BUY по дням],[SELL по дням]]}}}, f}, в днях без курса null
@@ -832,7 +854,7 @@ function loadYear(){
  return yearBusy=yearBusy||(async()=>{
   const {id,history,currency}=add.e,mine=()=>add&&add.e.id===id;
   if(!year)try{const s=JSON.parse(localStorage.getItem('fx-year')),y=s&&s.id===id&&readYear(s.d,currency);if(y)year={...y,f:isNum(s.f)?s.f:0}}catch(e){}
-  if(!year||Date.now()-past(year.f)>6*HOUR||past(year.f)<add.t)try{
+  if(!shut()&&(!year||Date.now()-past(year.f)>6*HOUR||past(year.f)<add.t))try{
    const d=await grab(history),y=readYear(d,currency),f=Date.now();
    if(y&&mine()){year={...y,f};localStorage.setItem('fx-year',JSON.stringify({id,f,d}))}
   }catch(e){}
@@ -869,17 +891,16 @@ function squeeze(e){
 }
 const setSum=(id,v)=>{const i=$(id);if(document.activeElement!==i)i.value=v>0?fmt(v):'';squeeze(i)};
 const askNote=(t,old)=>`<p class="note${old?' less':''}">${esc((old?L.aged(when(t)):dayClock(t))+'. '+L.bn.ask)}</p>`;
-/** Экран банков без дополнения */
-const askHtml=()=>{const l=(menu||[]).filter(e=>!e.kind);return`<div class="askb">${svg('bank')}<h3>${esc(L.ad.askT)}</h3><p>${esc(L.ad.askP)}</p></div>${l.map(e=>plugCard(e,L.ad.on)).join('')}${menuNote('')}<p class="note">${esc(L.ad.askN)}</p>`};
 /** Дополнение из каталога с кнопкой во всю ширину карточки */
 const plugCard=(e,s)=>{const wait=addBusy===e.id||airBusy===e.id;return`<div class="card plug"><div class="item">${text(inLang(e.title),e.about?inLang(e.about):'','addon')}</div><button type="button" class="wide fill" data-plug="${e.id}" data-k="plug-${e.id}"${wait?' disabled':''}>${esc(wait?L.wait:s)}</button></div>`};
-/** Что с каталогом: скачивается, не скачался, не скачалось само дополнение. only — экрану нужен один каталог, про второй молчим */
-function menuNote(only){
- const mine=k=>only===undefined||k===only,known=k=>(menu||[]).some(e=>kindOf(e)===k),ask=menuAsk.filter(mine),say=(e,b='')=>`<p class="note" role="alert">${esc(e)}</p>${b}`;
+/** Что с каталогом: скачивается, не скачался, не скачалось само дополнение */
+function menuNote(){
+ const known=k=>(menu||[]).some(e=>kindOf(e)===k),say=(e,b='')=>`<p class="note" role="alert">${esc(e)}</p>${b}`,more=t=>`<button type="button" class="wide" id="menuAgain" data-k="menuAgain">${esc(t)}</button>`;
  if(menuErr)return say(menuErr);
- if(ask.length)return menuRe||ask.some(k=>!(k?air:add)&&!known(k))?`<p class="note wait">${esc(L.wait)}</p>`:'';
- const bad=menuBad.filter(mine),e=!(menu||[]).some(x=>mine(kindOf(x)))||bad.length===MENUS.length?L.ad.fail:bad.length&&only===undefined?L.ad.part:'';
- return e&&say(e,`<button type="button" class="wide" id="menuAgain" data-k="menuAgain">${esc(L.retry)}</button>`);
+ if(shut())return menu?'':(add||air?'':`<p class="note">${esc(L.net.none)}</p>`)+more(L.net.load);
+ if(menuAsk.length)return menuRe||menuAsk.some(k=>!(k?air:add)&&!known(k))?`<p class="note wait">${esc(L.wait)}</p>`:'';
+ const e=!(menu||[]).length||menuBad.length===MENUS.length?L.ad.fail:menuBad.length?L.ad.part:'';
+ return e&&say(e,more(L.retry));
 }
 /** Список банков: BUY и SELL, под каждым курсом сколько это на вписанную сумму */
 function banksDraw(){
@@ -917,9 +938,9 @@ function bankSum(id,v){if(id==='bSum'){sums[P.cur]=v;banksDraw()}else{one.v=v;on
 /** Нажатия на экранах дополнений и банков */
 function bankTap(b,d){
  const top=stack[stack.length-1];
- if(d.plug){menuErr='';const e=(menu||[]).find(x=>x.id===d.plug);(e&&e.kind?loadAir:loadAdd)(e).then(ok=>{if(!ok&&e){menuErr=L.ad.addFail;plugDraw()}});plugDraw()}
+ if(d.plug)once(()=>{menuErr='';const e=(menu||[]).find(x=>x.id===d.plug),job=(e&&e.kind?loadAir:loadAdd)(e).then(ok=>{if(!ok&&e){menuErr=L.ad.addFail;plugDraw()}});plugDraw();return job});
  else if(d.unplug){if(air&&d.unplug===air.e.id)dropAir();else{dropAdd();draw(false)}fill('addons')}
- else if(b.id==='menuAgain'){loadMenu(true);plugDraw()}
+ else if(b.id==='menuAgain')once(()=>{const job=wanted().length?bring():loadMenu(true);plugDraw();return job});
  else if(b.id==='bankOff'){P.on=null;toMain()}
  else if(b.id==='oUse'){P.on={k:one.k,kind:one.kind};manual=null;pick();save();toMain();if(stale())refresh()}
  else if(b.id==='oSwap'){const g=oneGet();one.side=1-one.side;one.v=g>0?neat(g):NaN;fill('bank')}
@@ -972,7 +993,7 @@ function readAir(s){
 }
 let air=null;try{air=readAir(ls.get('fx-air'))}catch(e){} // время вне границ Date
 let airBusy='',airJob=0,airYear=null,airErr=false,airSpan=1,airRows=30;
-const airStale=()=>auto&&!!air&&Date.now()-past(air.f)>HOUR/2;
+const airStale=()=>!off&&auto&&!!air&&Date.now()-past(air.f)>HOUR/2;
 /** Скачивает показания. Негодный ответ или нет сети: остаются прежние со своим временем */
 async function loadAir(e=air&&air.e){
  if(!e||airBusy)return false;
@@ -990,7 +1011,8 @@ async function loadDays(){
  const {id,history}=air.e,mine=()=>air&&air.e.id===id;
  if(!airYear)try{const s=JSON.parse(localStorage.getItem('fx-air-days')),y=s&&s.id===id&&readDays({...s.d,first:new Date(s.d.first*DAY).toISOString().slice(0,10)});if(y)airYear={...y,f:isNum(s.f)?s.f:0}}catch(e){}
  airErr=false;
- if(airYear&&(airYear.first+airYear.aqi.length>=today()||Date.now()-past(airYear.f)<HOUR/2))return;
+ if(airYear&&(airYear.first+airYear.aqi.length>=today()||Date.now()-past(airYear.f)<HOUR/2||shut()))return;
+ if(shut()){airErr=true;if(stack.includes('airdays'))fill('airdays');return}
  let y=null;try{y=readDays(await grab(history,AIR))}catch(e){}
  if(!mine())return;
  if(y){airYear={...y,f:Date.now()};try{localStorage.setItem('fx-air-days',JSON.stringify({id,f:airYear.f,d:y}))}catch(e){}}
@@ -999,12 +1021,12 @@ async function loadDays(){
 }
 /** Новые показания: кнопка на главном и открытый экран */
 function airNews(){airButton();const n=stack[stack.length-1];if(n==='air'||n==='addons'||n==='settings')fill(n)}
-const airOld=()=>Date.now()-air.d.t>3*HOUR;
+const airOld=h=>Date.now()-air.d.t>h*HOUR; // собирают раз в 6 часов: на кнопке время после трёх, предупреждение на экране после двенадцати
 const airDot=x=>`<i class="ad lv${levelOf(x)}"></i>`;
 function airButton(){
  $('airBtn').hidden=!air;if(!air)return;
  $('airBtn').querySelector('b').textContent=inLang(air.e.title);
- put($('airBtn').querySelector('small'),airDot(air.d.aqi)+esc(`${air.d.aqi}, ${lower(L.air.lv[levelOf(air.d.aqi)])}${airOld()?' ('+when(air.d.t)+')':''}`));
+ put($('airBtn').querySelector('small'),airDot(air.d.aqi)+esc(`${air.d.aqi}, ${lower(L.air.lv[levelOf(air.d.aqi)])}${airOld(3)?' ('+when(air.d.t)+')':''}`));
 }
 const lower=s=>s[0].toLowerCase()+s.slice(1);
 const plain=(x,d=0)=>(+x.toFixed(d)||0).toLocaleString(L.loc,{maximumFractionDigits:d}); // || 0: без «-0»
@@ -1019,11 +1041,17 @@ function airFrom(){
  const s=air.d.source,l=s&&s.license,a=x=>()=>`<a href="${esc(x.url)}">${esc(x.name)}</a>`;
  return s?`<p class="note">${esc(l?L.air.lic('\n','\t'):L.air.from('\n')).replace('\n',a(s)).replace('\t',a(l||s))}</p>`:'';
 }
+/** Кот справа внизу: облака, хвост, сам кот, веки или цветок. Шевелится одними стилями, при выключенных анимациях сидит */
+const FOG=[[],[],[[4,3,5]],[[3,0,3]],[[3,0,1],[4,2,13]],[[3,0,3],[4,0,14],[3,0,24]]];
+function airCat(l,s=2.55){
+ const b=(c,n,x=0,y=0,more='')=>`<b class="${c}" style="left:${x*s}px;top:${y*s}px${more}">${art(n,s)}</b>`;
+ return`<span class="airk" aria-hidden="true">${FOG[l].map(([n,x,y],i)=>b('akc','smog'+n,x,y,`;animation-delay:${-2.6*i}s`)).join('')+b('akt1','akt1')+b('akt2','akt2')+b('akb','ak'+l)+(l?b('akl','akl'+(l===1?1:l===5?5:2)):b('akf1','akf1')+b('akf2','akf2'))}</span>`;
+}
 function airHtml(){
- const d=air.d,l=levelOf(d.aqi),A=L.air,w=[d.temperature===undefined?'':`${esc(A.temp)} <b>${plain(d.temperature)}\u00a0°C</b>`,d.humidity===undefined?'':`${esc(A.hum)} <b>${percent(d.humidity/100,0)}</b>`].filter(Boolean).join(' · ');
+ const d=air.d,l=levelOf(d.aqi),A=L.air,rows=[d.temperature===undefined?'':`${esc(A.temp)} <b>${plain(d.temperature)}\u00a0°C</b>`,d.humidity===undefined?'':`${esc(A.hum)} <b>${percent(d.humidity/100,0)}</b>`,d.stations?esc(`${plain(d.stations)} ${plural(d.stations,A.st)}`):'',esc(when(d.t))];
  return`<div class="card airc lv${l}"><p>${esc(A.now)}</p><div class="airn"><b>${d.aqi}</b><p><strong>${esc(A.lv[l])}</strong><small>${esc(A.pm)} <b>${plain(d.pm25,1)}\u00a0${esc(A.unit)}</b></small></p></div>${airScale(d.aqi)}
-<p class="airt">${esc(A.tip[l])}</p>${w?`<p>${w}</p>`:''}<p>${esc((d.stations?`${plain(d.stations)} ${plural(d.stations,A.st)} · `:'')+when(d.t))}</p></div>
-${airOld()?`<p class="note less">${esc(A.old)}</p>`:''}
+<p class="airt">${esc(A.tip[l])}</p><div class="airw">${rows.filter(Boolean).map(x=>`<p>${x}</p>`).join('')}</div>${airCat(l)}</div>
+${airOld(12)?`<p class="note less">${esc(A.old)}</p>`:''}
 ${air.e.history?`<button type="button" class="wide fill airb" data-go="airdays" data-k="go-airdays">${esc(A.hist)}</button>`:''}
 <p class="note">${esc(A.how)}</p>${airFrom()}`;
 }
@@ -1050,8 +1078,8 @@ function airList(){
 function airDaysHtml(){
  // Пришёл новый день: выбран прежний день, а не прежнее место в ряду
  const on=at>=0&&drawn?drawn.days[at]:null;drawn=airYear?airBars():null;if(on!==null)at=drawn?drawn.days.findIndex(d=>d>=on):-1;
- if(!airYear)return`<div class="cho1"><p class="note wait"${airErr?' role="alert"':''}>${esc(airErr?L.histFail:L.wait)}</p>${airErr?`<button type="button" class="wide" id="airAgain" data-k="airAgain">${esc(L.retry)}</button>`:''}</div>`;
- const tabs=lineTabs('chp','aspan',L.spans,airSpan),foot=`${airList()}<p class="note">${esc(L.air.mean)}</p>${airFrom()}`;
+ if(!airYear)return`<div class="cho1"><p class="note wait"${airErr?' role="alert"':''}>${esc(airErr?shut()?L.net.none:L.histFail:L.wait)}</p>${airErr?`<button type="button" class="wide" id="airAgain" data-k="airAgain">${esc(shut()?L.net.load:L.retry)}</button>`:''}</div>`;
+ const tabs=lineTabs('chp','aspan',L.spans,airSpan),foot=`${off&&airYear.first+airYear.aqi.length<today()?`<button type="button" class="wide" id="airAgain" data-k="airAgain">${esc(L.net.load)}</button>`:''}${airList()}<p class="note">${esc(L.air.mean)}</p>${airFrom()}`;
  if(!drawn)return`<div class="cho1"><p class="note wait">–</p></div>${tabs}${foot}`; // за период ни одного дня с данными
  const v=drawn.lines[0].v,seen=v.filter(x=>x!==null),hi=v.indexOf(Math.max(...seen)),lo=v.indexOf(Math.min(...seen));
  return`<p class="pv0"><b id="pval">\u00a0</b><small id="pday"></small></p>${plot()}${tabs}
@@ -1062,7 +1090,7 @@ function airDaysHtml(){
 function airTap(b,d){
  if(d.aspan){airSpan=+d.aspan;at=-1;fill('airdays')}
  else if(b.id==='airMore'){airRows+=30;fill('airdays')}
- else if(b.id==='airAgain'){airErr=false;fill('airdays');loadDays()}
+ else if(b.id==='airAgain')once(()=>{airErr=false;fill('airdays');return loadDays()});
  else return false;
  return true;
 }
@@ -1080,12 +1108,12 @@ const lookPair=()=>{const m=market(),[a,b]=chartTab()?[chartOf()[0],add.e.curren
 const points=()=>{const p=hist&&hist.p||[];if(!p.length)return p;const m=p.filter(x=>x[0]>=p[p.length-1][0]-SPAN[span]);return m.length>1?m:p.slice(-2)};
 async function loadHist(){
  const [a,b]=lookPair(),key=a+'>'+b,all=ls.get('fx-hist')||{},own=all[key]&&Array.isArray(all[key].p)&&all[key].p.length>1&&all[key].p.every(x=>x&&x[1]>0&&x[0]>=Math.max(SINCE[a]||0,SINCE[b]||0))?all[key]:null,mine=()=>stack.includes('chart')&&lookPair().join('>')===key;
- hist=own?{p:own.p}:null;histOf=key;
+ hist=own?{p:own.p,f:own.f}:shut()?{err:L.net.none,again:true}:null;histOf=key;
  fill('chart');
- if(own&&Date.now()-past(own.f)<6*HOUR||histBusy===key)return;
+ if(own&&Date.now()-past(own.f)<6*HOUR||histBusy===key||shut())return;
  let next;histBusy=key;
  try{
-  const r=await fetch(`${API2}?base=${a}&quotes=${b}&from=${new Date((today()-365)*DAY).toISOString().slice(0,10)}`,{signal:AbortSignal.timeout(12000)});
+  const r=await net(`${API2}?base=${a}&quotes=${b}&from=${new Date((today()-365)*DAY).toISOString().slice(0,10)}`,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok&&r.status<500&&r.status!==429)next={err:L.noHist};
   else{
    if(!r.ok)throw 0;
@@ -1093,7 +1121,7 @@ async function loadHist(){
    // Одиночный выброс: день далеко от обоих соседей, а соседи рядом друг с другом
    const far=(x,y,k)=>Math.abs(x[1]/y[1]-1)>k;
    p=p.filter((x,i)=>!i||i===p.length-1||!(far(x,p[i-1],.08)&&far(x,p[i+1],.08)&&!far(p[i-1],p[i+1],.03)));
-   next=p.length>1?{p}:{err:L.noHist};
+   next=p.length>1?{p,f:Date.now()}:{err:L.noHist};
    if(next.p){delete all[key];const keep=Object.entries(all).slice(-3);ls.set('fx-hist',{...Object.fromEntries(keep),[key]:{f:Date.now(),p}})}
   }
  }catch(e){next=hist||{err:L.histFail,again:true}}
@@ -1102,14 +1130,14 @@ async function loadHist(){
 }
 /** Открытый график собрать заново: данные могли устареть, а банк из них пропасть. Выбранный день остаётся */
 function chartNews(){if(stack.includes('chart')){hist=null;loadChart()}}
-/** Всё для открытой вкладки: рынок нужен каждой, история банков трём из четырёх */
+/** Всё для открытой вкладки: рынок нужен каждой, история банков трём из четырёх. Обещание исполнится, когда ответят оба */
 function loadChart(){
- const rates=()=>{if(histOf===lookPair().join('>')&&hist&&hist.p)fill('chart');else loadHist()};
+ const rates=()=>{if(histOf===lookPair().join('>')&&hist&&hist.p)fill('chart');else return loadHist()};let banks;
  if(chartTab()){
   yearErr=false;const job=loadYear(),seen=year; // сохранённая история уже в year, а сеть ещё отвечает
-  job.then(y=>{if(stack.includes('chart')&&chartTab()&&(y!==seen||!y)){yearErr=!y;rates()}});
+  banks=job.then(y=>{if(stack.includes('chart')&&chartTab()&&(y!==seen||!y)){yearErr=!y;return rates()}});
  }
- rates();
+ return Promise.all([rates(),banks]);
 }
 /** День истории словами. Пояс всегда UTC: в местном восточнее UTC+12 вышел бы следующий день */
 const dayText=(n,o)=>new Date(n*DAY).toLocaleDateString(L.loc,{day:'numeric',month:'short',...o,timeZone:'UTC'});
@@ -1170,6 +1198,7 @@ function bankDays(){
  }
  const some=(i,l)=>l.some(x=>x.v[i]!==null),until=l=>days.reduce((n,_,i)=>some(i,l)?i:n,-1),end=all?until(all):-1;
  if(end>=0)for(const l of lines)l.v.fill(null,end+1); // «Все»: рынок кончается в один день с банками, иначе у конца линии и в таблице разные числа
+ if(note&&note!==L.ch.none)note+=' '+L.ch.idle; // история короткая и бывает вся из выходных: ровная линия не поломка
  const every=[...lines,...grey],ok=days.map((_,i)=>some(i,every)),own=all||lines.filter(l=>!l.mk);
  if(!ok.includes(true))return null;
  const last=[own,every].map(until).find(i=>i>=0);
@@ -1324,7 +1353,7 @@ function chartFoot(){
 function chartTap(b,d){
  if(d.ctab){if(!chartTab()||d.ctab==='0')at=-1;P.tab=+d.ctab;keepP();loadChart()}
  else if(d.span){span=+d.span;at=-1;fill('chart')}
- else if(b.id==='again')loadChart();
+ else if(b.id==='again')once(()=>{hist=null;return loadChart()});
  else if(b.id==='cadd')chooseBank();
  else if(d.cdrop){const p=places();settle();p[d.cdrop]=null;P.cmp=p;keepP();fill('chart');if($('cadd'))$('cadd').focus({preventScroll:true})}
  else if(d.chl){P.hl=P.hl===d.chl?'':d.chl;keepP();fill('chart')}
@@ -1339,14 +1368,15 @@ function chartSet(id,v){
  keepP();loadChart();
 }
 /** Плитка меню: a — атрибуты кнопки, t — полное имя, nick — короткое для узкой плитки */
-const feat=(a,t,ic,nick='')=>`<button type="button" class="fe" ${a}${nick?` aria-label="${esc(t)}"`:''}>${text(nick||t,'',ic)}</button>`;
+const feat=(a,t,ic,nick='',now='')=>`<button type="button" class="fe" ${a}${nick?` aria-label="${esc(now?t+', '+now:t)}"`:''}>${text(nick||t,now,ic)}</button>`;
 const featGo=(to,...x)=>feat(`data-go="${to}" data-k="go-${to}"`,...x);
-// Первая строка: где менять сейчас, вторая: как было раньше, третья: само приложение. «Курсы банков» есть всегда: без дополнения этот экран предлагает его включить
+// Первая строка: где менять сейчас, вторая: как было раньше, третья: чем дополнить приложение, под ней кнопками уже добавленное. Банков среди первых нет: после включения они стояли бы дважды (просьба пользователя, 28.12.2026)
 const feats=()=>[
- [featGo('hand',L.hand,'hand',L.nick.hand),featGo('banks',L.bn.title,'bank',L.nick.banks)],
+ [featGo('hand',L.hand,'hand',L.nick.hand),featGo('own',L.own,'own',L.nick.own,manual?L.ownOn:'')],
  [featGo('booths',L.booths,'log',L.nick.booths),featGo('chart',L.chart,'chart')],
- N?[featGo('widget',L.addRow,'widget'),feat('id="shareRow" data-k="shareRow"',L.share,'share',L.nick.share)]:W?[feat('id="shareRow" data-k="shareRow"',L.share,'share')]:[]
-].filter(r=>r.length).map((r,i)=>`<div class="fr${i>1?' low':''}">${r.join('')}</div>`).join('');
+ [...(N?[featGo('widget',L.addRow,'widget')]:[]),featGo('addons',L.ad.title,'addon')]
+].map((r,i)=>`<div class="fr${i>1?' low':''}">${r.join('')}</div>`).join('')
+ +[add,air].filter(Boolean).map(({e,d})=>`<div class="fr low my"><button type="button" class="fe" data-go="${e.kind?'air':'banks'}" data-k="my-${e.id}">${text(inLang(e.title),'',e.kind?'air':'bank')}${e.kind?`<span class="aq">${airDot(d.aqi)}${d.aqi}</span>`:''}${ICON.go}</button></div>`).join('');
 const SCREENS={
  // Открывает шестерёнка: сверху возможности плитками, под ними настройки одним списком
  settings:{title:()=>L.menu,html:()=>
@@ -1357,10 +1387,13 @@ const SCREENS={
    ...(N?[go('icon',L.icon,iconName(N.icon()),'icon',face(N.icon(),'tiny'))]:[]),
    `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,picked?L.name:L.modes[0],'lang')}${ICON.go}</button>`)
   +group(L.gCur,go('currencies',L.curs,shown().slice(0,8).join(', ')+(shown().length>8?'…':''),'cur'))
-  +group(L.gRates,toggle('tgAuto',auto,L.auto,manual?L.paused:L.autoHint,'sync'),go('own',L.own,manual?L.ownOn:L.ownHint,'own'),go('addons',L.ad.title,[add,air].filter(Boolean).map(x=>inLang(x.e.title)).join(', ')||L.ad.hint,'addon'))
+  +group(L.gRates,toggle('tgAuto',auto,L.auto,off?L.net.wait:manual?L.paused:L.autoHint,'sync'))
+  +group(L.gData,toggle('tgOff',off,L.net.t,L.net.hint,'nonet'),
+   `<button type="button" class="item" id="fileRow" data-k="fileRow">${text(L.file.t,L.file.hint,'file')}${ICON.go}</button>`,
+   `<button type="button" class="item" id="wipeRow" data-k="wipeRow">${text(L.wipe.t,L.wipe.hint,'wipe')}${ICON.go}</button>`)
   +group(L.gAbout,go('news',L.news,'','news'),go('legal',L.licenses,'','legal'),go('privacy',L.privacy,'','privacy'))
-  +(W?'':group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`))
-  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button></div>`},
+  +(W?'':group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,off?L.net.wait:L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`))
+  +`<div class="card" style="margin-top:20px"><button type="button" class="item" id="againRow" data-k="againRow">${text(L.su.again,'','again')}${ICON.go}</button>${N||W?`<button type="button" class="item" id="shareRow" data-k="shareRow">${text(L.share,'','share')}${ICON.go}</button>`:''}</div>`},
 
  theme:{title:()=>L.theme,
   open(){draft={...theme};stop=0},
@@ -1420,10 +1453,11 @@ ${cs.map((c,n)=>`<div class="bdl" data-line="${c}"><button type="button" data-ro
   html:()=>{
    // Пришли свежие данные: выбран прежний день, а не прежнее место в ряду
    const t=chartTab(),on=at>=0&&drawn?drawn.days[at]:null;drawn=t?bankDays():marketDays();if(on!==null)at=drawn?drawn.days.findIndex(d=>d>=on):-1;
-   const err=t?year?L.ch.none:yearErr&&L.histFail:hist&&hist.err,again=t?!year:err&&hist.again;
+   const err=t?year?L.ch.none:yearErr&&(shut()?L.net.none:L.histFail):hist&&hist.err,again=t?!year:err&&hist.again;
+   const old=off&&drawn&&[t?year:null,hist].some(x=>x&&Date.now()-past(x.f||0)>6*HOUR); // с «Без интернета» сохранённый график сам не обновится
    return`${add&&add.e.history?lineTabs('cht','ctab',L.ch.tabs,t):''}<div class="chs">${chartPick(t)}</div>
-${t?'':'<p class="pv0"><b id="pval">\u00a0</b><small id="pday"></small></p>'}${drawn?plot():`<div class="cho1"><p class="note wait">${esc(err||L.wait)}</p>${err&&again?`<button type="button" class="wide" id="again">${esc(L.retry)}</button>`:''}</div>`}
-${lineTabs('chp','span',L.spans,span)}${drawn?chartFoot():''}`},
+${t?'':'<p class="pv0"><b id="pval">\u00a0</b><small id="pday"></small></p>'}${drawn?plot():`<div class="cho1"><p class="note wait">${esc(err||L.wait)}</p>${err&&again?`<button type="button" class="wide" id="again">${esc(shut()?L.net.load:L.retry)}</button>`:''}</div>`}
+${lineTabs('chp','span',L.spans,span)}${old?`<button type="button" class="wide" id="again" data-k="again">${esc(L.net.load)}</button>`:''}${drawn?chartFoot():''}`},
   after(){plotAt();leadsAgain.disconnect();for(const s of document.querySelectorAll('#chl span'))leadsAgain.observe(s)}},
 
  addons:{title:()=>L.ad.title,
@@ -1435,18 +1469,16 @@ ${menuNote()}
 <p class="note">${esc(L.ad.why)}</p><p class="note">${esc(L.ad.from)}</p>`}},
  air:{title:()=>inLang(air.e.title),can:()=>!!air,open(){if(airStale())loadAir();loadDays()},html:airHtml},
  airdays:{title:()=>L.air.hist,can:()=>!!air&&!!air.e.history,open(){at=-1;airRows=30;loadDays()},html:airDaysHtml,after(){plotAt()}},
- // Дополнения ещё нет: экран предлагает его включить и сразу после этого показывает курсы
- banks:{title:()=>add?inLang(add.e.title):L.bn.title,
-  side:()=>add&&add.e.history?`<button type="button" id="toChart" data-k="toChart" aria-label="${esc(L.chart)}">${svg('chart')}<span>${esc(L.ch.go)}</span></button>`:'',
+ banks:{title:()=>inLang(add.e.title),can:()=>!!add,
+  side:()=>add.e.history?`<button type="button" id="toChart" data-k="toChart" aria-label="${esc(L.chart)}">${svg('chart')}<span>${esc(L.ch.go)}</span></button>`:'',
   // Открыли с главного экрана с другой валютой: показываем её же, иначе то, на чём остановились
   open(){
-   if(!add){loadMenu();return}
    sums={};if(P.a===act)return;
    const home=add.e.currency,out=act===home,c=out?shown().find(x=>x!==home&&tops(x,1,P.kind).length):act;
    P.a=act;if(c&&offers(c,0,P.kind).length){P.cur=c;P.side=+out}keepP();
   },
-  html:()=>{if(!add)return askHtml();aim();return`<div class="sumr"><div class="fld">${sumField('bSum',L.howMuch)}${curPick('b',cursOf(P.kind),P.cur)}</div>${kindPick('b',kindsOf(),P.kind)}</div><div id="bankRows"></div>`},
-  after(){if(add)banksDraw()}},
+  html:()=>{aim();return`<div class="sumr"><div class="fld">${sumField('bSum',L.howMuch)}${curPick('b',cursOf(P.kind),P.cur)}</div>${kindPick('b',kindsOf(),P.kind)}</div><div id="bankRows"></div>`},
+  after(){banksDraw()}},
  bank:{title:()=>inLang(bankAt(one.k).name),can:()=>!!add,gone:()=>!oneOk(), // банк мог пропасть из данных, пока поверх был график
   open(){if(!oneOk()){aim();const o=offers(P.cur,P.side,P.kind)[0];one={k:o.k,kind:P.kind,cur:P.cur,side:0,v:sumOf(P.cur)}}},
   html:()=>{
@@ -1533,7 +1565,7 @@ function layers(){
  stack.forEach((n,i)=>{$('s-'+n).inert=!!su||i<stack.length-1});
 }
 window.fxOpen=n=>{if(su||!Object.keys(SCREENS).includes(n)||stack[stack.length-1]===n)return;while(window.fxBack());open(n)};
-window.fxBack=()=>{if($('dlg').open){$('dlg').close();return true}return su?suBack():letGo()||back()};
+window.fxBack=()=>{if($('dlg').open){if($('dlg').querySelector('.qr'))shareApp();else $('dlg').close();return true}return su?suBack():letGo()||back()};
 
 function tracks(){
  const h=+$('sl-h').value,s=+$('sl-s').value,b=+$('sl-l').value,g=a=>`linear-gradient(90deg,${a.join()})`;
@@ -1568,6 +1600,8 @@ $('screens').addEventListener('click',e=>{
  else if(b.id==='modeRow')chooseMode();
  else if(b.id==='shareRow')shareApp();
  else if(b.id==='againRow')startSetup(false);
+ else if(b.id==='fileRow')moveIt();
+ else if(b.id==='wipeRow')wipeAsk();
  else if(d.solid){draft={...draft,c1:SOLID[d.solid],c2:null};stop=0;fill('theme')}
  else if(d.grad){[draft.c1,draft.c2]=GRAD[d.grad];stop=0;fill('theme')}
  else if(d.kind){
@@ -1591,7 +1625,7 @@ $('screens').addEventListener('click',e=>{
  else if(d.row)pickLine(d.row);
  else if(b.id==='boothsClear')dialog(`<h2>${esc(L.clearAsk)}</h2><p>${esc(L.clearAll(diary().x.length))}</p><div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide fill" data-ball="1">${esc(L.boothsClear)}</button></div>`);
  else if(b.id==='handBack'){manual=null;pick();build();save();handDraw();refresh()}
- else if(b.id==='updNow')checkUpdate(true);
+ else if(b.id==='updNow')once(()=>checkUpdate(true));
  else if(b.id==='updOffer')offerUpdate(true);
  else if(!chartTap(b,d)&&!airTap(b,d))bankTap(b,d);
 });
@@ -1617,6 +1651,7 @@ $('screens').addEventListener('input',e=>{
 $('screens').addEventListener('change',e=>{
  const t=e.target,d=t.dataset;
  if(t.id==='tgAuto'){auto=t.checked;save();if(stale())refresh()}
+ else if(t.id==='tgOff'){off=t.checked;if(off&&state==='fail')state='ok';newMark();save();status();fill('settings');if(!off)catchUp()}
  else if(t.id==='tgUpd'){updAuto=t.checked;save();if(hasUpdate())showUpd()} // строка о новой версии вверху меню
  else if(t.id==='tgAnim'){anim=t.checked;save()}
  else if(d.i){
@@ -1667,29 +1702,38 @@ $('screens').addEventListener('keydown',e=>{
 function dialog(html){
  const d=$('dlg');
  d.innerHTML=`<div class="dl"><button type="button" class="x" data-close aria-label="${esc(L.close)}">${ICON.x}</button>${html}</div>`;
- if(!d.open)d.showModal();
+ if(!d.open)d.showModal();else{const f=d.querySelector('[autofocus]');if(f)f.focus({preventScroll:true})} // окно сменилось на месте: браузер сам курсор уже не поставит
  d.scrollTop=0;
 }
-$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('[data-close]'))$('dlg').close()});
+let outside=false; // нажатие началось за окном. Иначе окно закрывалось, когда мышью выделяли текст и отпускали снаружи
+$('dlg').addEventListener('pointerdown',e=>{outside=e.target===$('dlg')});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&outside||e.target.closest('[data-close]'))$('dlg').close()});
 const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 
-// QR-код в share-qr.svg ведёт по этому же адресу
-const LATEST=`https://github.com/${REPO}/releases/latest`;
+// QR-коды рисует tools/qr.py: share-qr.svg ведёт на PAGE, share-web-qr.svg на SITE
+const PAGE=`https://github.com/${REPO}`,SITE=`https://${REPO.replace('/','.github.io/')}/`;
+/** Три способа, по строке на каждый (выбор пользователя, 28.12.2026). В сообщении сразу обе ссылки: какой у друга телефон, знать не нужно */
 function shareApp(){
  if(W)return W.share(L);
- dialog(`<h2>${esc(L.share)}</h2><div class="card">${[['link','share'],['file','file'],['qr','qr']].map(([k,ic],i)=>`<button type="button" class="item" data-share="${k}"${i?'':' autofocus'}>${text(...L.shareBy[i],ic)}</button>`).join('')}</div>`);
+ dialog(`<h2>${esc(L.share)}</h2><div class="card">${[['link','share'],['qr','qr'],['file','file']].map(([k,ic],i)=>`<button type="button" class="item" data-share="${k}"${i?'':' autofocus'}>${text(...L.shareBy[i],ic)}</button>`).join('')}</div>`);
+}
+/** Оба кода в одном окне: 0 страница приложения на GitHub, 1 сайт. «Назад» возвращает к трём строкам */
+function shareCode(i){
+ dialog(`<h2>${esc(L.qr.t)}</h2>${segment('qr',L.qr.by,i)}<img class="qr" src="${['share-qr','share-web-qr'][i]}.svg" alt="${esc(L.qr.t+' '+L.qr.by[i])}"><p class="note qrn">${i?svg('compass')+' ':''}${esc(L.qr.note[i])}</p>`);
+ $('dlg').querySelector(`[data-qr="${i}"]`).focus({preventScroll:true});
 }
 $('dlg').addEventListener('click',e=>{
+ const q=e.target.closest('[data-qr]');if(q){shareCode(+q.dataset.qr);return}
  const b=e.target.closest('[data-share]');if(!b)return;
- if(b.dataset.share==='qr'){dialog(`<h2>${esc(L.shareBy[2][0])}</h2><img class="qr" src="share-qr.svg" alt="${LATEST}"><p class="note">${esc(L.qrNote)}</p>`);return}
+ const k=b.dataset.share;if(k==='qr'){shareCode(0);return}
  $('dlg').close();
- if(b.dataset.share==='link')N.shareLink(`${L.shareText}\n${LATEST}`);else N.shareFile();
+ if(k==='file')N.shareFile();else N.shareLink(`${L.shareText}\n${L.shareTo[0]} ${PAGE}\n${L.shareTo[1]} ${SITE}`);
 });
 function chooseMode(){
  dialog(`<h2>${esc(L.mode)}</h2><div class="card" role="radiogroup" aria-label="${esc(L.mode)}">${L.modes.map((x,i)=>`<button type="button" class="item rd" role="radio" aria-checked="${i===mode}" data-mode="${i}"${i===mode?' autofocus':''}>${text(x)}</button>`).join('')}</div>`);
 }
 $('dlg').addEventListener('click',e=>{
- const b=e.target.closest('[data-mode]');if(!b)return;
+ const b=e.target.closest('button[data-mode]');if(!b)return; // data-mode есть и у самой страницы: без button любое нажатие в любом окне сбрасывало выбранный вид
  mode=+b.dataset.mode;shade();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 function chooseLang(){
@@ -1750,7 +1794,7 @@ const STEPS=[
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall">${wTiles()}</div></div><div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide${su.added?' fill':''}" data-su="next">${esc(su.added?L.su.next:L.su.skip)}</button></div></div>`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.bt)}</h2><p>${esc(L.su.bx)}</p>${suBoard()}${suList([['hand',L.hand,L.su.at[0]],['log',L.booths,L.su.bh]])}</div>${suFoot()}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.lt)}</h2><p>${esc(L.su.lx)}</p>${suBanks()}<p class="note">${esc(L.su.ln)}</p></div>${suFoot()}`,
- ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','bank','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','addon','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
  ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].map((x,i)=>[...x,L.su.at[i]]))}</div>${suEndFoot(['go',L.hiGo,1])}`
 ];
 const suFindHtml=()=>`<div class="bar"><div class="wrap"><button type="button" class="bk" data-su="back" aria-label="${esc(L.back)}">${ICON.back}</button><h2>${esc(L.su.find)}</h2></div></div><div class="wrap su-body"><input class="find" id="suFind" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div id="suFound"></div></div>`;
@@ -1814,6 +1858,158 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='suFind')suFound()});
 
+// ---------- ваши данные: «Без интернета», перенос файлом, «Стереть всё»
+/** Нажатие, которому нужна сеть. С «Без интернета» сначала спрашивает; разрешение действует, пока не кончится go */
+let onceGo=null;
+function once(go){
+ if(!off)return go();
+ onceGo=go;
+ dialog(`<h2>${esc(L.net.ask)}</h2><p>${esc(L.net.askP)}</p><div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide fill" id="netGo" data-close>${esc(L.net.yes)}</button></div>`);
+}
+$('dlg').addEventListener('click',e=>{
+ if(e.target.id!=='netGo'||!onceGo)return;
+ const go=onceGo;onceGo=null;pass++;Promise.resolve(go()).catch(()=>{}).finally(()=>{pass--});
+});
+const tell=t=>dialog(`<h2>${esc(t)}</h2><div class="bt"><button type="button" class="wide fill" data-close autofocus>${esc(L.ok)}</button></div>`);
+/** Начинает с чистого листа: место, где человек был, и адрес экрана к новым настройкам не относятся */
+function restart(){
+ ls.set('fx-at',null);ls.set('fx-typed',null);sealed=true;
+ history.replaceState(history.state,'',location.pathname+location.search);location.reload();
+}
+
+const FILE='bangarang-exchange-settings',FILE_MAX=1<<20;
+/** Настройки одним файлом или текстом. Скачанных курсов и сумм в нём нет, от дополнений только имена: их данные приложение берёт само */
+function pack(gap){
+ const {a,v,...fx}=settings();
+ return JSON.stringify({file:FILE,format:1,app:VERSION,saved:new Date().toISOString(),settings:fx,look:ls.get('fx-look'),addons:[...new Set([...[add,air].filter(Boolean).map(x=>x.e.id),...wanted()])],pick:P,booths:diary().x},
+  (k,x)=>typeof x==='number'&&!Number.isInteger(x)?+x.toPrecision(8):x,gap);
+}
+const wanted=(w=ls.get('fx-want'))=>[...new Set((Array.isArray(w)?w:[]).filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,40}$/.test(id)))].slice(0,5);
+/** Чужой файл: каждое поле проверяется, лишнее выпадает. Не наш файл или в нём нет валют — null */
+function unpack(s){
+ let j;try{if(typeof s!=='string'||s.length>FILE_MAX)return null;j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){return null} // вокруг текста могло скопироваться лишнее
+ const x=j&&j.file===FILE&&j.settings;if(!x||typeof x!=='object')return null;
+ const known=c=>isCur(c)&&has(CUR,c),some=a=>[...new Set(Array.isArray(a)?a.filter(known):[])],flag=(y,d)=>typeof y==='boolean'?y:d,colour=c=>typeof c==='string'&&hex(c)?c:null;
+ const sel=some(x.sel),own=Object.fromEntries(Object.entries(clean(x.manual)).filter(([c,v])=>has(CUR,c)&&isRate(v))),t=x.theme||{},pair=some(x.pair),look=some(j.look);if(sel.length<2)return null;
+ const manual_=own.EUR===1&&own[sel[0]]?own:null;
+ return{saved:typeof j.saved==='string'?Date.parse(j.saved):NaN,look:look.length===2?look:null,booths:readBooths(j.booths),
+  want:wanted(j.addons||[]),pick:j.pick&&typeof j.pick==='object'?readP(manual_?{...j.pick,on:null}:j.pick):null, // свои курсы и банк вместе не бывают
+  fx:{lang:typeof x.lang==='string'&&has(LANGS,x.lang)?x.lang:'',manual:manual_,sel,pair:pair.length===2?pair:[],auto:flag(x.auto,true),anim:flag(x.anim,true),off:flag(x.off,false),
+   mode:[1,2].includes(x.mode)?x.mode:0,theme:colour(t.c1)?{c1:t.c1,c2:colour(t.c2),dir:t.dir==='down'?'down':'right',p:[]}:null}};
+}
+/** Записи обменников из файла: те же правила, что у своих, но проверено всё до последнего числа */
+const readBooths=a=>(Array.isArray(a)?a:[]).slice(-BOOTHS).map(e=>{
+ if(!e||!Number.isInteger(e.t)||!inRange(e.t,1,Date.now()+DAY)||!isCur(e.b)||!has(CUR,e.b))return null;
+ const k={},m={};
+ for(const [c,x] of Object.entries(e.k||{})){
+  const two=Array.isArray(x)?[0,1].map(i=>isRate(x[i])?x[i]:null):[];
+  if(isCur(c)&&has(CUR,c)&&(two[0]||two[1])&&e.m&&isRate(e.m[c])){k[c]=two;m[c]=e.m[c]}
+ }
+ return Object.keys(k).length?{t:e.t,b:e.b,k,m,n:inRange(e.n,1,1e4)?Math.floor(e.n):1,c:typeof e.c==='string'?e.c.slice(0,60):''}:null;
+}).filter(Boolean);
+
+const canSend=()=>{try{return !!(N?N.sendFile:navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.txt',{type:'text/plain'})]}))}catch(e){return false}};
+function moveIt(){
+ const F=L.file,row=(k,ic)=>`<button type="button" class="item" data-file="${k}">${text(...F.by[k],ic)}</button>`; // загрузка отдельной карточкой (просьба пользователя, 28.12.2026)
+ dialog(`<h2>${esc(F.t)}</h2><p>${esc(F.what)}</p><div class="card">${row('save','down')}${canSend()?row('send','share'):''}${row('text','copy')}</div>${F.not?`<p class="note">${esc(F.not)}</p>`:''}<div class="card">${row('open','folder')}${row('paste','paste')}</div>`);
+}
+/** Те же настройки текстом: скопировать здесь и вставить там */
+const area=(id,x)=>`<textarea class="tx" id="${id}" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ${x}></textarea>`;
+function textOut(){
+ dialog(`<h2>${esc(L.file.by.text[0])}</h2><p>${esc(L.file.out)}</p>${area('txOut',`readonly aria-label="${esc(L.file.t)}"`)}<button type="button" class="wide fill" id="txCopy" autofocus>${esc(L.file.copy)}</button>`);
+ $('txOut').value=pack();
+}
+function textIn(){ // курсор сразу в поле только с мышью: на телефоне клавиатура закрыла бы половину окна
+ dialog(`<h2>${esc(L.file.by.paste[0])}</h2>${area('txIn',`aria-label="${esc(L.file.by.paste[0])}" aria-describedby="txBad" placeholder="${esc(L.file.here)}"${matchMedia('(pointer:fine)').matches?' autofocus':''}`)}<p class="note warn" id="txBad" role="alert"></p><div class="bt"><button type="button" class="wide" data-close>${esc(L.cancel)}</button><button type="button" class="wide fill" id="txGo">${esc(L.file.yes)}</button></div>`);
+}
+$('dlg').addEventListener('click',async e=>{
+ const b=e.target.closest('#txCopy,#txGo');if(!b)return;
+ if(b.id==='txGo'){if(unpack($('txIn').value))offerFile($('txIn').value);else $('txBad').textContent=L.file.badText;return}
+ const f=$('txOut');f.focus();f.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+ if(!ok)try{await navigator.clipboard.writeText(f.value);ok=true}catch(x){}
+ b.textContent=ok?L.file.copied:L.file.self; // не вышло: текст выделен, скопировать можно самому
+});
+$('dlg').addEventListener('click',e=>{
+ const b=e.target.closest('[data-file]');if(!b)return;
+ const k=b.dataset.file,d=new Date(),name=`bangarang-exchange-${[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}.json`;
+ if(k==='text'){textOut();return}
+ if(k==='paste'){textIn();return}
+ $('dlg').close();
+ if(N){if(k==='open')N.openFile();else N[k+'File'](name,pack(1));return}
+ if(k==='open'){
+  let i=$('fromFile');if(i)i.remove();
+  i=document.createElement('input');i.type='file';i.id='fromFile';i.hidden=true;i.accept='.json,.txt,application/json,text/plain';document.body.append(i); // вне страницы Safari мог бы его забыть
+  i.addEventListener('change',async()=>{const f=i.files[0];i.remove();if(f)offerFile(f.size>FILE_MAX?'':await f.text().catch(()=>''))});i.click();return; // не прочитался: удалён или лежит в облаке без сети
+ }
+ // .json браузеры через «Поделиться» не отдают, .txt отдают
+ const send=k==='send',f=new File([pack(1)],send?name.replace('.json','.txt'):name,{type:send?'text/plain':'application/json'});
+ if(send){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')tell(L.file.fail)});return}
+ const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+});
+let brought=null; // прочитанный файл, пока человек решает
+/** Чужие курсы показываем числами: «Свои курсы» без них читалось бы как «ваши останутся» */
+const ownLine=(m,[b,...cs])=>{const l=cs.filter(c=>m[c]).map(c=>{const x=m[c]/m[b];return x>=1?`1 ${b} = ${six(x)} ${c}`:`1 ${c} = ${six(1/x)} ${b}`});return l.slice(0,4).map(x=>x.replace(/ /g,'\u00a0')).join(', ')+(l.length>4?'…':'')};
+function offerFile(s){
+ const x=unpack(s);if(!x){tell(L.file.bad);return}
+ brought=x;settle(); // второе из двух быстрых нажатий попало бы в «Загрузить» этого окна, и вопрос проскочил бы
+ // Файл может только убавить сеть, и окно об этом говорит. Включить её, снять «Без интернета» или выключить проверку новых версий он не может
+ x.fx.auto=x.fx.auto&&auto;x.fx.off=x.fx.off||off;x.fx.upd=updAuto;
+ const F=L.file,bank=x.pick&&x.pick.on&&(x.want.length||add)?x.pick.on.k:'',c=x.fx.sel,rows=[[L.curs,c.slice(0,8).join(', ')+(c.length>8?'…':''),'cur'],...(x.fx.manual?[[F.own,ownLine(x.fx.manual,c),'own']]:manual?[[L.own,F.gone,'own']]:[]),...(x.booths.length?[[L.booths,L.entries(x.booths.length),'log']]:[]),...(x.want.length?[[L.ad.title,F.net,'addon']]:[]),...(bank?[[F.bank,bank,'bank']]:[]),
+  ...(x.fx.off&&!off?[[L.net.t,F.on,'nonet']]:[]),...(auto&&!x.fx.auto?[[L.auto,F.off,'sync']]:[])];
+ dialog(`<h2>${esc(L.file.ask)}</h2>${x.saved>0&&x.saved<Date.now()+DAY?`<p class="note" style="margin:0">${esc(L.file.from(day(x.saved)))}</p>`:''}<div class="card">${rows.map(r=>`<div class="item">${text(...r)}</div>`).join('')}</div><p>${esc(L.file.warn)}</p><div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide fill" id="fileGo">${esc(L.file.yes)}</button></div>`);
+}
+$('dlg').addEventListener('click',e=>{
+ if(e.target.id!=='fileGo'||!brought)return;
+ const x=brought,keep=x.fx.sel.includes(act),mine=diary();brought=null;
+ newMark();
+ ls.set('fx',{a:keep?act:x.fx.sel[0],v:keep?isFinite(amt)?amt:null:1000,...x.fx,theme:x.fx.theme||theme});
+ if(x.look)ls.set('fx-look',x.look);
+ // Свои записи остаются все, из файла добавляются самые новые из тех, которых ещё нет: вытеснить свои чужими нельзя. Сотня мест остаётся свободной, иначе каждая новая запись стирала бы самую старую
+ const got=new Set(mine.x.map(e=>e.t)),room=BOOTHS-100-mine.x.length,more=room>0?[...new Map(x.booths.filter(e=>!got.has(e.t)).map(e=>[e.t,e])).values()].sort((p,q)=>p.t-q.t).slice(-room):[];
+ if(more.length)ls.set('fx-booths',{by:mine.by,x:[...mine.x,...more].sort((p,q)=>p.t-q.t)});
+ if(x.want.length)ls.set('fx-want',x.want);
+ if(x.pick)ls.set('fx-bank',x.pick);
+ const now=ls.get('fx');if(!now||String(now.sel)!==String(x.fx.sel)){tell(L.file.fail);return} // память браузера закрыта или полна
+ restart();
+});
+/** Дополнения из перенесённых настроек: ищем их в своём каталоге и качаем оттуда. Чужой файл может назвать только имя */
+let bringing=false;
+async function bring(){
+ const want=wanted();if(!want.length||bringing||shut())return;
+ bringing=true;
+ try{
+  const n=menuJob+1;await loadMenu();if(n!==menuJob)return; // каталог открыли на экране: вернёмся к этому в следующий раз
+  const left=[];
+  for(const id of want){const e=(menu||[]).find(x=>x.id===id);if(e?!(e.kind?air:add)&&!await(e.kind?loadAir:loadAdd)(e):menuBad.length)left.push(id)}
+  ls.set('fx-want',left.length?left:null);plugDraw();
+ }finally{bringing=false}
+}
+/** Android выбрал или сохранил файл. Прочитанный ждёт в Java: пока было открыто системное окно, страницу могли выгрузить */
+function fileIn(){const s=N&&N.takeFile?N.takeFile():null;if(s===null||s===undefined)return false;offerFile(s);return true}
+window.fxFile=how=>{if(su)return;if(how==='open')fileIn();else tell(how==='saved'?L.file.done:L.file.fail)};
+
+const HOLD=2000;
+function wipeAsk(){
+ const X=L.wipe;
+ dialog(`<h2>${esc(X.ask)}</h2><p>${esc(X.p)}</p>${[X.not,off&&X.off].filter(Boolean).map(t=>`<p class="note">${esc(t)}</p>`).join('')}<div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide hold" id="wipeGo"><i></i><span>${esc(X.yes)}<small>${esc(X.hold)}</small></span></button></div>`);
+ // Держать две секунды (просьба пользователя, 28.12.2026): случайно не сотрёшь. Клавиатурой так же, Enter или пробел
+ const b=$('wipeGo');let t=0;
+ const stop=()=>{clearTimeout(t);t=0;b.classList.remove('on')},start=()=>{if(t)return;b.classList.add('on');t=setTimeout(()=>{if(b.isConnected&&$('dlg').open)wipeAll()},HOLD)};
+ // Палец браузер закрепляет за тем, чего он коснулся, и о том, что его увели с кнопки, не сообщает. Отпускаем: увёл, значит передумал
+ b.addEventListener('pointerdown',e=>{if(e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);if(e.isPrimary&&!e.button)start()});
+ for(const n of ['pointerup','pointercancel','pointerleave','blur'])b.addEventListener(n,stop);
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}else stop()});
+ b.addEventListener('keyup',stop);b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function wipeAll(){
+ sealed=true;clearTimeout(rawTimer);
+ try{for(const k of Object.keys(localStorage))if(k.startsWith('fx'))localStorage.removeItem(k)}catch(x){}
+ newMark();
+ if(N&&N.wipe)N.wipe(); // настройки Android, виджеты, временные файлы; затем приложение запускается заново и удаляет папку WebView
+ restart();
+}
+
 // ---------- что нового: CHANGELOG.md и описание релиза на GitHub в одном виде
 function parseLog(md){
  return md.split(/^## /m).slice(1).map(s=>{const [h,...b]=s.split('\n'),[v,date]=h.split('—').map(x=>x.trim());return{v,date,body:b.join('\n')}});
@@ -1842,7 +2038,7 @@ async function checkUpdate(byHand){
  if(checking)return;
  checking=true;if(byHand){updMsg=()=>L.checking;showUpd()}
  try{
-  const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store',headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(8000)});
+  const r=await net(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store',headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(8000)});
   if(!r.ok&&r.status!==404)throw 0; // 404 — релизов ещё нет
   const j=r.ok?await r.json():{},a=(j.assets||[]).find(x=>x.name.endsWith('.apk'));
   U={...(r.ok?{}:U),t:Date.now(),skip:U.skip,...(a?{v:j.tag_name.replace(/^v/,''),url:a.browser_download_url,sha:(a.digest||'').replace(/^sha256:/,''),notes:j.body||'',page:j.html_url}:{})};
@@ -1875,7 +2071,7 @@ window.fxUpdate=(s,v)=>{
  else if(s==='confirm')box.innerHTML=`<p>${esc(L.confirm)}</p>`;
  else box.innerHTML=`<p>${esc(L.updErr)}</p><div class="bt"><a class="wide" style="flex:1;display:grid;place-items:center;text-decoration:none;margin:0;min-height:48px" href="${esc(U.page)}">${L.openPage}</a><button type="button" class="wide fill" id="updGo">${L.update}</button></div>`;
 };
-const updDue=()=>!W&&updAuto&&!(Date.now()-past(U.t||0)<24*HOUR);
+const updDue=()=>!W&&updAuto&&!off&&!(Date.now()-past(U.t||0)<24*HOUR);
 
 // ---------- кот в шапке: пять анимаций по кругу
 // row — ряд на листе, f — тактов на кадр, n — сколько тактов длится, to — до какой доли ширины идти
@@ -1931,8 +2127,8 @@ function bit(html,css,frames,opt){
 const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRect();return{x:c.left-h.left,y:c.top-h.top,w:h.width,h:h.height}};
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
-const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27]},SHEET=1450;
-const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-ae8c845c2e/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
+const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27],cr1:[1450,45,27],cr2:[1496,45,27],bx:[1542,28,18],beye:[1571,9,3],oops:[1581,37,30],run1:[1619,38,25],run2:[1658,38,25],ms1:[1697,22,8],ms2:[1720,22,8],ms3:[1743,13,15],ms4:[1757,16,16],bang:[1774,7,15],mb1:[1782,23,14],mb2:[1806,23,14],smog4:[1830,11,7],ak0:[1860,44,36],akf1:[1920,44,36],akf2:[1980,44,36],ak1:[2040,44,36],ak2:[2100,44,36],ak3:[2160,44,36],ak4:[2220,44,36],ak5:[2280,44,36],akt1:[2340,44,36],akt2:[2400,44,36],akl1:[2460,44,36],akl2:[2520,44,36],akl5:[2580,44,36]},SHEET=2674;
+const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(v-70e0418406/fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
 const talk=(t,ms,left)=>{say(t,ms);if(left!==undefined)$('say').style.left=left+'px'};
@@ -2191,6 +2387,68 @@ const FUN={
    const off=(q,d)=>q.animate([{transform:'none'},{transform:`translateY(${d}px)`}],{duration:300,easing:'ease-in',fill:'forwards'}).finished;
    await Promise.all([off(e,31*s),off(box,30*s),off(yard,40)]);
   }finally{line.cancel();$('say').style.top='';for(const q of sky)q.drift.cancel()}
+ },
+ async box(){
+  // мышка ползёт, кот в бандане крадётся следом в коробке; обернулась — коробка просто стоит
+  const p=stage(),s=3,line=$('st').animate({opacity:.12},{duration:300,fill:'forwards'}),beat=new Set();
+  const night=prop('',0,0);night.style.cssText+=`;width:${p.w}px;height:${p.h}px;background:linear-gradient(#0f2a2ee0,#17393cb8)`;
+  // кто на сцене: x — левый край рисунка, f — куда смотрит (1 вправо), низ всегда на полу
+  const actor=()=>{const e=prop('<span style="position:absolute"></span>',0,0),o={e,pic:e.firstChild,x:0,f:1,put(n,dy=0){o.n=n;o.pic.innerHTML=art(n,s,o.f);o.pic.style.top=p.h-ART[n][2]*s+dy+'px'},at(x){o.x=x;e.style.transform=`translateX(${x}px)`}};return o};
+  const go=async(o,frames,to,ms,every=130)=>{
+   let i=0;o.put(frames[0]);const g=setInterval(()=>o.put(frames[++i%frames.length]),every),from=o.x;beat.add(g);o.at(to);
+   await o.e.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:ms}).finished;clearInterval(g);beat.delete(g)};
+  const pop=(html,x,y,ms,size=22)=>bit(html,`left:${x}px;top:${y}px;font:800 ${size}px/1 sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #0a1c1e`,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.15)',offset:.12},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(-6px)'}],{duration:ms});
+  const dust=(x,n=3)=>{for(let i=0;i<n*2;i++)bit('',`left:${x+(i%2?1:-1)*rnd(4,40)}px;top:${p.h-8}px;width:6px;height:6px;border-radius:50%;background:#fffc`,[{opacity:.9,transform:'none'},{opacity:0,transform:`translate(${(i%2?1:-1)*rnd(8,26)}px,${rnd(-16,-4)}px) scale(1.8)`}],{duration:rnd(350,550)})};
+  const box=actor(),mouse=actor(),BX=9; // коробка в кадрах ползущего кота начинается на BX точек правее
+  // взгляд мышки: луч, который видно в темноте
+  const look=document.createElement('span'),beam=(on,c='#b8ffcb')=>{look.style.cssText=`position:absolute;top:${p.h-62}px;left:${mouse.f>0?ART[mouse.n][1]*s-6:6-120}px;width:120px;height:62px;transition:opacity .15s;opacity:${on?1:0};background:linear-gradient(${mouse.f>0?90:270}deg,${c}b0,${c}00);clip-path:polygon(${mouse.f>0?'0 38%,100% 0,100% 100%,0 52%':'100% 38%,0 0,0 100%,100% 52%'})`};mouse.e.prepend(look);
+  // коробка на полу: щель, а в ней глаза
+  const eyes=(on,dx=0,k=1)=>{box.pic.querySelector('b')?.remove();if(on)box.pic.insertAdjacentHTML('beforeend',`<b style="position:absolute;left:${(9.5+dx)*s}px;top:${7.5*s}px;transform:scaleY(${k})">${art('beye',s)}</b>`)};
+  const drop=()=>{box.at(box.x+4*s);box.put('bx');dust(box.x+14*s);box.pic.style.transformOrigin='50% '+18*s+'px';box.pic.animate([{transform:'translateY(-9px) rotate(-9deg)'},{transform:'none',offset:.45},{transform:'scale(1.06,.88)',offset:.65},{transform:'none'}],{duration:240})};
+  const rise=()=>box.at(box.x-4*s);
+  const turn=async f=>{mouse.f=f;mouse.put('ms3');await wait(70)};
+  try{
+   box.at(-150);mouse.at(-70);mouse.put('ms1');box.put('cr1');beam(0);
+   night.animate([{opacity:0},{opacity:1}],{duration:900});
+   pop('?',p.ox+cx+24,p.y-24,600);await wait(420);await dash(-p.ox-70);cat.style.visibility='hidden';
+   // мышка впереди, коробка за ней
+   const stopA=p.w*.5-6,stopB=p.w-84,tail=(async()=>{await wait(900);await go(box,['cr1','cr2'],stopA-172,1400,190)})();
+   await go(mouse,['ms1','ms2'],p.w*.27,900);mouse.put('ms1');await wait(200);await go(mouse,['ms1','ms2'],stopA,900);await tail;
+   mouse.put('ms1');await wait(120);
+   // обернулась: коробка как коробка
+   drop();await turn(-1);beam(1);await wait(260);pop('?',mouse.x+12,p.h-78,1500);
+   eyes(1);await wait(380);eyes(1,0,.2);await wait(90);eyes(1);await wait(160);pop(esc(L.box),Math.max(8,box.x+2*s),p.h-18*s-26,1500,16);
+   await wait(1050);eyes(0);beam(0);await turn(1);await wait(200);
+   // поверила и ползёт дальше, коробка быстрее
+   mouse.at(mouse.x);const follow=(async()=>{await wait(350);rise();await go(box,['cr1','cr2'],stopB-196,1050,120)})();
+   await go(mouse,['ms1','ms2'],stopB,1050,100);await follow;mouse.put('ms1');await wait(120);
+   drop();await turn(-1);beam(1);await wait(480);
+   // подошла вплотную и заглядывает в щель
+   beam(0);mouse.f=-1;await go(mouse,['ms1','ms2'],box.x+28*s+2,620,120);mouse.put('ms3');await wait(330);
+   mouse.pic.animate([{transform:'none'},{transform:'translateX(-9px)'}],{duration:300,fill:'forwards'});await wait(520);
+   eyes(1,1.5,.25);await wait(110);eyes(1,1.5);await wait(560);
+   // обнаружен!
+   mouse.pic.getAnimations().forEach(a=>a.cancel());mouse.put('ms4');const alarm=prop('',0,0);alarm.style.cssText+=`;width:${p.w}px;height:${p.h}px;box-shadow:inset 0 0 46px 12px #ff2424`;alarm.animate([{opacity:0},{opacity:1},{opacity:.25},{opacity:1},{opacity:.25},{opacity:1},{opacity:0}],{duration:1500,fill:'forwards'});
+   mouse.e.animate([0,1,2].map(i=>({transform:`translate(${mouse.x}px,${i%2?-16:0}px)`})),{duration:260});
+   bit(art('bang',4),`left:${mouse.x+8}px;top:${p.h-16*s-66}px;transform-origin:50% 100%`,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.35)',offset:.08},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.9},{opacity:0,transform:'none'}],{duration:1300});
+   head.animate([0,1,2,3].map(i=>({transform:`translate(${i%2?2:-2}px,${i%2?-1:1}px) scale(1.03)`})),{duration:90,iterations:3});
+   // коробку подбросило, под ней кот
+   const lid=prop(art('bx',s),box.x,p.h-18*s),bx=box.x;box.at(bx-4*s);box.put('oops');
+   await lid.animate([{transform:'none',easing:'ease-out'},{transform:'translateY(-93px) rotate(-7deg)'}],{duration:260,fill:'forwards'}).finished;
+   await wait(850);
+   // мышка наутёк, коробка на лапах за ней
+   mouse.f=1;const flee=go(mouse,['ms2','ms1'],p.w+20,620,60);dust(mouse.x,2);
+   await lid.animate([{transform:'translateY(-93px) rotate(-7deg)'},{transform:'none'}],{duration:170,easing:'ease-in',fill:'forwards'}).finished;lid.remove();
+   box.at(bx-9*s);box.put('run1',5*s);eyes(0);dust(bx+14*s);head.animate([{transform:'translateY(3px) scale(1.03)'},{transform:'none'}],{duration:160});await wait(330);
+   dust(bx+10,2);await Promise.all([flee,go(box,['run1','run2'],p.w+30,900,75)]);
+   // тревога кончилась: кот бредёт обратно, а следом крадётся коробочка
+   night.animate([{opacity:1},{opacity:0}],{duration:900,fill:'forwards'});await wait(250);
+   cx=p.w-p.ox+10;pose(0,0,cx,1);cat.style.visibility='';mouse.f=-1;mouse.at(p.w+70);
+   const mid=Math.round(p.yw*.3),sneak=(async()=>{await wait(650);await go(mouse,['mb1','mb2'],p.ox+mid+92,1250,140)})();
+   await dash(mid,0);await sneak;mouse.put('mb1');await wait(150);
+   flip=-1;pose(0,2,cx,flip);pop('?',p.ox+cx+26,p.y-22,900);await wait(950);
+   flip=1;pose(0,2,cx,flip);await wait(180);mouse.f=1;await go(mouse,['mb1','mb2'],p.w+20,700,70);
+  }finally{for(const g of beat)clearInterval(g);line.cancel()}
  }
 };
 const TRICKS={
@@ -2240,7 +2498,7 @@ const TRICKS={
  }
 };
 // Чему кот научился и в какой версии. По этому списку он хвастается после обновления, новое умение вписывать сюда же (hands — кот в руках)
-const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',hands:'2.8.17'};
+const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',box:'2.9.1',hands:'2.8.17'};
 // Сначала те, которых ещё не видели, самые новые вперёд; увиденные помнятся и между запусками
 function nextTrick(){
  const all=Object.keys(TRICKS);let seen=ls.get('fx-tricks')||[];
@@ -2486,28 +2744,30 @@ document.addEventListener('visibilitychange',()=>{
  cameAt=Date.now();forgetPlace();if(!sameDay(leftAt))handDraw(cell==='v'?cell:''); // за полночь табло пустеет, и поле с курсором тоже
  if(pull())renew();else{handDraw(document.activeElement.dataset.hand);boothsDraw()} // «Сегодня» могло стать «Вчера»
  takeIn();offerLater();
- if(stale())refresh();
- if(addStale())loadAdd();
- if(airStale())loadAir();else airButton();
+ catchUp();if(!airStale())airButton();
  if(stack.includes('airdays'))loadDays(); // мог появиться новый день
  chartNews();
- if(!su&&updDue())checkUpdate(false);
 });
 
 // ---------- запуск
-if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get theme(){return theme}});
+if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get theme(){return theme},get shut(){return shut()}});
 shade();dress(document.documentElement,theme);
+/** Всё, что обновляется само: курсы, дополнения, новая версия приложения */
+function catchUp(){
+ if(stale())refresh();
+ if(addStale())loadAdd();
+ if(airStale())loadAir();
+ bring();
+ if(!su&&updDue())checkUpdate(false);
+}
 pull();pick();build();push();showUpd();
-if(stale())refresh();
-if(addStale())loadAdd();
-if(airStale())loadAir();
 const seen=ls.get('fx-ver');
 ls.set('fx-ver',VERSION);
 const half=ls.get('fx-setup');
 if(!saved){save();startSetup(true)}
 else if(half&&STEPS[half.n])startSetup(true,half);
-else{if(takeIn())forgetPlace();else try{openAgain()}catch(e){awayAt=null;while(back());} // испорченная запись: просто главный экран
- if(seen!==VERSION)whatsNew(seen||'0')}
-if(!su&&updDue())checkUpdate(false);
+else{if(fileIn())forgetPlace();else if(takeIn())forgetPlace();else try{openAgain()}catch(e){awayAt=null;while(back());} // испорченная запись: просто главный экран
+ if(seen!==VERSION&&!$('dlg').open)whatsNew(seen||'0')}
+catchUp();
 if(!su&&Object.keys(SCREENS).includes(location.hash.slice(1)))open(location.hash.slice(1)); // «Настройки» из меню виджета
 offerLater();

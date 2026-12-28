@@ -1,3 +1,63 @@
+## 2.9.4 — 2026-12-28
+
+### English
+- “Stay offline” in the menu: the app goes online only when you allow it
+- You can move your settings to another phone or a browser, as a file or as text
+- “Erase everything” takes the app back to the first launch
+- Your own rates are now a button at the top of the menu, and the banks are in Add-ons
+- Fixed: the light or dark mode you chose was reset after a tap in any window
+- The air quality screen now has a cat, and it changes with the air
+- The air reading is now updated about every 6 hours
+
+### Русский
+- «Без интернета» в меню: в сеть только с вашего разрешения
+- Настройки можно перенести на другой телефон или в браузер, файлом или текстом
+- «Стереть всё» возвращает к первому запуску
+- «Свои курсы» теперь кнопкой вверху меню, а банки живут в «Дополнениях»
+- Исправлено: выбранный светлый или тёмный режим сбрасывался после нажатия в любом окне
+- На экране с качеством воздуха теперь сидит кот. Какой он, зависит от воздуха
+- Показания воздуха теперь обновляются примерно раз в 6 часов
+
+### Հայերեն
+- «Առանց ինտերնետի» մենյուում. ինտերնետից օգտվում է միայն ձեր թույլտվությամբ
+- Կարգավորումները կարելի է տեղափոխել այլ հեռախոս կամ բրաուզեր՝ ֆայլով կամ տեքստով
+- «Ջնջել ամեն ինչ»՝ վերադարձ առաջին մեկնարկին
+- Ձեր փոխարժեքները հիմա կոճակ են մենյուի վերևում, իսկ բանկերը «Հավելումներում» են
+- Ուղղված է. ընտրված լուսավոր կամ մուգ ռեժիմը կորչում էր ցանկացած պատուհանում սեղմելուց հետո
+- Օդի որակի էկրանին հիմա կատու է նստած։ Թե ինչպիսին է նա, կախված է օդից
+- Օդի տվյալները հիմա թարմացվում են մոտ 6 ժամը մեկ
+
+### Français
+- « Rester hors ligne » dans le menu : connexion uniquement avec votre accord
+- Les paramètres peuvent être transférés vers un autre téléphone ou un navigateur, par fichier ou par texte
+- « Tout effacer » ramène au premier lancement
+- Vos propres taux sont maintenant un bouton en haut du menu, et les banques sont dans Compléments
+- Corrigé : le mode clair ou sombre choisi était perdu après un appui dans n’importe quelle fenêtre
+- Un chat est maintenant assis sur l’écran de la qualité de l’air, et il change selon l’air
+- Le relevé de l’air est maintenant actualisé environ toutes les 6 heures
+
+## 2.9.1 — 2026-12-27
+
+### English
+- Add-ons are now a button in the menu, and each one you added has its own button right below
+- Share has moved to the bottom of the menu
+- The cat has something new. What exactly is a secret
+
+### Русский
+- «Дополнения» теперь кнопкой в меню, а под ней отдельной кнопкой каждое добавленное
+- «Поделиться» теперь внизу меню
+- У котика появилось кое-что новое. Что именно, секрет
+
+### Հայերեն
+- «Հավելումներ»-ը հիմա կոճակ է մենյուում, իսկ դրա տակ ամեն ավելացված հավելում ունի իր կոճակը
+- «Կիսվել»-ը հիմա մենյուի ներքևում է
+- Կատուն նոր բան ունի։ Թե ինչ՝ գաղտնիք է
+
+### Français
+- « Compléments » est maintenant un bouton du menu, et chaque complément ajouté a son propre bouton juste en dessous
+- « Partager » est maintenant en bas du menu
+- Le chat a du nouveau. Quoi exactement ? C’est un secret
+
 ## 2.9 — 2026-12-27
 
 ### English

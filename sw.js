@@ -1,7 +1,7 @@
 // Копия страницы для работы без сети. Имя версии и список файлов вписывает build.py.
 // Новая версия складывается рядом целиком и сразу становится главной, даже если сайт открыт в нескольких вкладках: раньше она ждала,
 // пока закроют все, и обновление страницы не помогало. Прежняя копия остаётся, пока открыта хоть одна прежняя вкладка: ей ещё нужны свои файлы.
-const V='v-00dbf80bfd',CACHE='fx-'+V,FILES=["./", "manifest.webmanifest", "icon-32.png", "icon-180.png", "icon-192.png", "v-00dbf80bfd/CHANGELOG.md", "v-00dbf80bfd/app.css", "v-00dbf80bfd/app.js", "v-00dbf80bfd/cat.png", "v-00dbf80bfd/currencies.json", "v-00dbf80bfd/fun.png", "v-00dbf80bfd/i18n/en.js", "v-00dbf80bfd/i18n/fr.js", "v-00dbf80bfd/i18n/hy.js", "v-00dbf80bfd/i18n/ru.js", "v-00dbf80bfd/old.js", "v-00dbf80bfd/other-licenses.txt", "v-00dbf80bfd/web.css", "v-00dbf80bfd/web.js"];
+const V='v-70e0418406',CACHE='fx-'+V,FILES=["./", "manifest.webmanifest", "icon-32.png", "icon-180.png", "icon-192.png", "v-70e0418406/CHANGELOG.md", "v-70e0418406/app.css", "v-70e0418406/app.js", "v-70e0418406/cat.png", "v-70e0418406/currencies.json", "v-70e0418406/fun.png", "v-70e0418406/i18n/en.js", "v-70e0418406/i18n/fr.js", "v-70e0418406/i18n/hy.js", "v-70e0418406/i18n/ru.js", "v-70e0418406/old.js", "v-70e0418406/other-licenses.txt", "v-70e0418406/web.css", "v-70e0418406/web.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  try{

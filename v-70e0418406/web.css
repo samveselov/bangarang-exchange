@@ -24,7 +24,8 @@ footer.wrap{padding-bottom:var(--sab)}
 #kb{bottom:var(--kb);padding-bottom:calc(6px + var(--sab));padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
 :root[data-low] #kb #quick{display:none} /* в app.css это правило смотрит на высоту страницы, а на айфоне клавиатура её не меняет */
 .screen,#setup{bottom:var(--kb)}
-dialog{margin-bottom:var(--kb)}
+dialog{margin-bottom:var(--kb);max-height:min(86vh,calc(100vh - var(--kb)))}
+:root[data-kb] dialog .tx{height:24vh;min-height:64px} /* с клавиатурой окно с текстом должно помещаться целиком */
 
 /* Строка внизу главного экрана */
 #tip{display:flex;align-items:center;gap:4px;margin:10px -8px 0 0;font-size:14px;line-height:1.45;color:var(--mute)}
