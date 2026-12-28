@@ -38,33 +38,37 @@ const TEXT={
   share:'bangarang exchange, конвертер валют с котиком. Открывается в браузере:',copied:'Ссылка скопирована',copy:'Скопируйте ссылку',
   tip:'Установить как приложение: {share}, затем {add}',android:'Есть приложение для Android',
   fresh:'Вышла новая версия сайта',reload:'Обновить',
+  net:'Курсы, график и дополнения только с вашего разрешения. Сам сайт браузер при открытии проверяет сам',wiped:'Сам сайт останется в браузере, чтобы открываться без интернета.',
   priv:['Эта страница ничего о вас не собирает. В ней нет аккаунтов, рекламы, аналитики и чужих скриптов.',
    'Суммы, список валют, настройки и история обменников с вашими комментариями хранятся только в этом браузере, на вашем устройстве. Если очистить данные сайта, они пропадут. Safari может стереть их и сам, если долго не открывать страницу. Страница на экране «Домой» хранит свои данные отдельно, и сами они не стираются.',
-   'Страницу отдаёт GitHub Pages. В интернет она выходит, чтобы скачать курсы с open.er-api.com и api.frankfurter.dev, показать график с api.frankfurter.dev и взять с GitHub Pages свою новую версию. Как и любой сайт, эти сервисы видят ваш IP-адрес, а для графика ещё и выбранную пару валют. Автоматическое обновление курсов можно выключить в меню.']},
+   'Страницу отдаёт GitHub Pages. В интернет она выходит, чтобы скачать курсы с open.er-api.com и api.frankfurter.dev, показать график с api.frankfurter.dev и взять с GitHub Pages свою новую версию. Как и любой сайт, эти сервисы видят ваш IP-адрес, а для графика ещё и выбранную пару валют. Автоматическое обновление курсов можно выключить в меню. Там же есть режим «Без интернета»: курсы, график и дополнения тогда загружаются только с вашего разрешения. Но когда вы открываете сайт, браузер сам спрашивает у GitHub Pages, нет ли новой версии, и страница этого запретить не может.']},
  en:{
   can:'Into all your currencies, even offline',rest:'Menu and settings',
   share:'bangarang exchange, a currency converter with a cat. Opens in the browser:',copied:'Link copied',copy:'Copy this link',
   tip:'Install as an app: {share}, then {add}',android:'There is an app for Android',
   fresh:'A new version of the site is out',reload:'Refresh',
+  net:'Rates, charts and add-ons load only when you allow it. The browser still checks the site itself when you open it',wiped:'The site itself stays in the browser so that it opens offline.',
   priv:['This page collects nothing about you: no accounts, ads, analytics or third-party scripts.',
    'Amounts, your list of currencies, settings and the booth history with your comments stay only in this browser, on your device. If you clear the site data, they are gone. Safari may also erase them by itself if you don’t open the page for a long time. The page on the Home Screen keeps its own data separately, and that data is not erased this way.',
-   'The page is served by GitHub Pages. It goes online to download rates from open.er-api.com and api.frankfurter.dev, to show the chart from api.frankfurter.dev, and to get its own new version from GitHub Pages. As with any website, these services see your IP address and, for the chart, the pair of currencies you chose. You can turn off automatic rate updates in the menu.']},
+   'The page is served by GitHub Pages. It goes online to download rates from open.er-api.com and api.frankfurter.dev, to show the chart from api.frankfurter.dev, and to get its own new version from GitHub Pages. As with any website, these services see your IP address and, for the chart, the pair of currencies you chose. You can turn off automatic rate updates in the menu. The menu also has “Stay offline”: rates, charts and add-ons then load only when you allow it. When you open the site, though, the browser itself asks GitHub Pages for a new version, and the page can’t prevent that.']},
  fr:{
   can:'Vers toutes tes devises, même hors ligne',rest:'Menu et paramètres',
   share:'bangarang exchange, un convertisseur de devises avec un chat. S’ouvre dans le navigateur :',copied:'Lien copié',copy:'Copiez ce lien',
   tip:'Installer comme une application : {share}, puis {add}',android:'Il existe une application pour Android',
   fresh:'Une nouvelle version du site est disponible',reload:'Actualiser',
+  net:'Taux, courbes et compléments uniquement avec votre accord. Le navigateur vérifie toujours le site lui-même à l’ouverture',wiped:'Le site lui-même reste dans le navigateur pour s’ouvrir hors ligne.',
   priv:['Cette page ne collecte rien sur vous : ni compte, ni publicité, ni statistiques d’utilisation, ni scripts de tiers.',
    'Les montants, la liste de vos devises, les paramètres et l’historique des bureaux de change avec vos commentaires restent uniquement dans ce navigateur, sur votre appareil. Si vous effacez les données du site, ils disparaissent. Safari peut aussi les effacer de lui-même si vous n’ouvrez pas la page pendant longtemps. La page ajoutée à l’écran d’accueil garde ses données à part, et celles-ci ne s’effacent pas ainsi.',
-   'La page est fournie par GitHub Pages. Elle se connecte à Internet pour télécharger les taux depuis open.er-api.com et api.frankfurter.dev, afficher la courbe depuis api.frankfurter.dev et prendre sa propre nouvelle version sur GitHub Pages. Comme tout site web, ces services voient votre adresse IP et, pour la courbe, les deux devises choisies. L’actualisation automatique des taux peut être désactivée dans le menu.']},
+   'La page est fournie par GitHub Pages. Elle se connecte à Internet pour télécharger les taux depuis open.er-api.com et api.frankfurter.dev, afficher la courbe depuis api.frankfurter.dev et prendre sa propre nouvelle version sur GitHub Pages. Comme tout site web, ces services voient votre adresse IP et, pour la courbe, les deux devises choisies. L’actualisation automatique des taux peut être désactivée dans le menu. Le menu contient aussi « Rester hors ligne » : les taux, les courbes et les compléments ne se chargent alors qu’avec votre accord. Mais à l’ouverture du site, le navigateur demande lui-même à GitHub Pages s’il existe une nouvelle version, et la page ne peut pas l’empêcher.']},
  hy:{
   can:'Բոլոր արժույթներով, նաև առանց ինտերնետի',rest:'Մենյու և կարգավորումներ',
   share:'bangarang exchange՝ արժույթների փոխարկիչ կատվով, բացվում է բրաուզերում.',copied:'Հղումը պատճենված է',copy:'Պատճենեք հղումը',
   tip:'Տեղադրել որպես հավելված՝ {share}, հետո {add}',android:'Կա հավելված Android-ի համար',
   fresh:'Կայքի նոր տարբերակ կա',reload:'Թարմացնել',
+  net:'Փոխարժեքները, գրաֆիկը և հավելումները՝ միայն ձեր թույլտվությամբ։ Բացելիս բրաուզերն ինքն է ստուգում կայքը',wiped:'Ինքը՝ կայքը, կմնա բրաուզերում, որպեսզի բացվի առանց ինտերնետի։',
   priv:['Այս էջը ձեր մասին ոչինչ չի հավաքում։ Չկա ո՛չ գրանցում, ո՛չ գովազդ, ո՛չ օգտագործման վիճակագրություն, ո՛չ էլ կողմնակի սկրիպտներ։',
    'Գումարները, արժույթների ցանկը, կարգավորումները և փոխանակման կետերի պատմությունը ձեր մեկնաբանություններով պահվում են միայն այս բրաուզերում՝ ձեր սարքում։ Եթե մաքրեք կայքի տվյալները, դրանք կջնջվեն։ Safari-ն կարող է դրանք ջնջել նաև ինքը, եթե երկար ժամանակ չբացեք էջը։ Հիմնական էկրանին ավելացված էջն իր տվյալները պահում է առանձին, և դրանք ինքնուրույն չեն ջնջվում։',
-   'Էջը տրամադրում է GitHub Pages-ը։ Այն ինտերնետից օգտվում է, երբ ներբեռնում է փոխարժեքները open.er-api.com-ից և api.frankfurter.dev-ից, երբ ցույց է տալիս գրաֆիկը api.frankfurter.dev-ից և երբ GitHub Pages-ից վերցնում է իր նոր տարբերակը։ Ինչպես ցանկացած կայք, այս ծառայությունները տեսնում են ձեր IP հասցեն, իսկ գրաֆիկի համար՝ նաև ընտրված երկու արժույթը։ Փոխարժեքների ավտոմատ թարմացումը կարելի է անջատել մենյուում։']}
+   'Էջը տրամադրում է GitHub Pages-ը։ Այն ինտերնետից օգտվում է, երբ ներբեռնում է փոխարժեքները open.er-api.com-ից և api.frankfurter.dev-ից, երբ ցույց է տալիս գրաֆիկը api.frankfurter.dev-ից և երբ GitHub Pages-ից վերցնում է իր նոր տարբերակը։ Ինչպես ցանկացած կայք, այս ծառայությունները տեսնում են ձեր IP հասցեն, իսկ գրաֆիկի համար՝ նաև ընտրված երկու արժույթը։ Փոխարժեքների ավտոմատ թարմացումը կարելի է անջատել մենյուում։ Այնտեղ կա նաև «Առանց ինտերնետի» ռեժիմը. փոխարժեքները, գրաֆիկը և հավելումներն այդ դեպքում բեռնվում են միայն ձեր թույլտվությամբ։ Բայց երբ բացում եք կայքը, բրաուզերն ինքն է հարցնում GitHub Pages-ին նոր տարբերակի մասին, և էջը դա արգելել չի կարող։']}
 };
 // Названия кнопок Safari пишем так, как они стоят в телефоне, а не на языке страницы: Apple, «Преобразование сайта в приложение»
 const SAFARI_WORDS={en:['Share','Add to Home Screen'],ru:['Поделиться','На экран «Домой»'],fr:['Partager','Sur l’écran d’accueil']};
@@ -76,6 +80,8 @@ function retext(){
   if(L.su.can)L.su.can[0][1]=t.can;
   if(L.su.rest)L.su.rest=t.rest;
   L.bn.wid=''; // строка о виджетах на экране банка
+  // Сам сайт при открытии проверяет браузер, страница этого запретить не может, поэтому подсказка другая
+  L.net.hint=t.net;L.file.not='';L.wipe.not=t.wiped;
   L.priv=[...t.priv,...(addons?[addons]:[])];
   // Без exp4j и библиотек Android: их здесь нет
   L.legal=L.legal.filter(x=>!/exp4j|developer\.android/.test(x[2])).map(([a,b,c])=>[a,b.replace(', Android Studio, Gradle',''),c]);
@@ -235,7 +241,7 @@ async function offline(){
   const r=await sw.register('sw.js');let at=Date.now();
   const ask=()=>{if(ME&&sw.controller)sw.controller.postMessage(had?ME:{only:ME})}; // sw.js ответит, если у него уже другая версия
   ask();
-  const look=async wait=>{if(isNew||document.hidden||Date.now()-at<wait)return;at=Date.now();try{await r.update()}catch(e){}ask()};
+  const look=async wait=>{if(isNew||A.shut||document.hidden||Date.now()-at<wait)return;at=Date.now();try{await r.update()}catch(e){}ask()};
   setInterval(()=>look(EVERY-1e3),EVERY);
   document.addEventListener('visibilitychange',()=>look(6e4));addEventListener('online',()=>look(0));
  }catch(e){}

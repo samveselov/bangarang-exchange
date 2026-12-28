@@ -71,6 +71,7 @@ final class Rates {
     /** Язык, выбранный в приложении: en, ru, hy или fr. */
     final String lang;
     final boolean manual;
+    final boolean offline; // «Без интернета»: ни виджет, ни задание в сеть не выходят
     /** Время курса на сервере; 0 — работаем на запасных курсах. */
     final long time;
     /** Курсы из второго источника: у него известен только день, без часов. */
@@ -109,6 +110,7 @@ final class Rates {
         second = live != null && p.getBoolean("second", false);
         failed = p.getBoolean("failed", false);
         auto = p.getBoolean("auto", true);
+        offline = p.getBoolean("offline", false);
         if (live != null) putRates(perEur, live);
         else perEur.putAll(BACKUP);
         if (manual) putRates(perEur, own);
@@ -210,6 +212,7 @@ final class Rates {
 
     /** Скачивает курсы. Вызывать не из главного потока. Правила те же, что в refresh() на странице. */
     static boolean fetch(Context c) {
+        if (prefs(c).getBoolean("offline", false)) return false;
         readCurrencies(c);
         List<String> need = new ArrayList<>(); // валюты с экрана
         JSONObject page = parse(prefs(c).getString("page", null));
@@ -398,7 +401,8 @@ final class Rates {
         in.remove("manual");
         boolean auto = in.optBoolean("auto", true);
         boolean changed = auto != p.getBoolean("auto", true);
-        e.putBoolean("auto", auto).putString("page", in.toString()).apply();
+        e.putBoolean("auto", auto).putBoolean("offline", in.optBoolean("offline", false))
+                .putString("page", in.toString()).apply();
         if (changed) RatesWidget.schedule(c, auto);
     }
 

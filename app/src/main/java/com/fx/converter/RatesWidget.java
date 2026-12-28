@@ -122,6 +122,10 @@ public class RatesWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context c, Intent intent) {
         if (ACTION_REFRESH.equals(intent.getAction())) {
+            if (Rates.load(c).offline) {
+                updateAll(c);
+                return;
+            }
             updateAll(c, true);
             refresh(c);
         } else if (Intent.ACTION_LOCALE_CHANGED.equals(intent.getAction())) {
@@ -326,6 +330,7 @@ public class RatesWidget extends AppWidgetProvider {
     private static void finish(Context c, RemoteViews v, Rates rates, boolean loading) {
         v.setTextViewText(R.id.time, loading ? rates.text(R.string.updating) : rates.shortStatus());
         v.setContentDescription(R.id.refresh, rates.text(R.string.refresh));
+        v.setViewVisibility(R.id.refresh, rates.offline ? View.INVISIBLE : View.VISIBLE); // спросить разрешение виджет не может
         v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, 0,
                 new Intent(c, RatesWidget.class).setAction(ACTION_REFRESH)
                         .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),

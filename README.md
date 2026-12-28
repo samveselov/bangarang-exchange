@@ -42,6 +42,7 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
 - Sums and percent right in the amount field: `1200+350`, `12000−30%`.
 - Two sources of rates. If one stops responding or drops a currency, the other steps in. If they differ by more than 5%, the app warns you.
 - Works offline with the last saved rates, and warns you if they are more than three days old. Built-in backup rates cover a first launch without a connection.
+- With “Stay offline” on, the app goes online only when you allow it, each time. You can also move your settings to another phone as a file or text, or erase everything.
 - Your own rates instead of the automatic ones, for example, from an exchange booth.
 
 ### Exchange booths and chart

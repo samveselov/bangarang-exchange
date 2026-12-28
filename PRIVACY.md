@@ -13,7 +13,9 @@ bangarang exchange collects nothing about you. It has no accounts, ads or analyt
 - if you added an add-on: its data and what you chose on its screens;
 - a few marks for the app itself, for example, which version you opened last.
 
-All of this stays on the phone and is deleted when you uninstall the app. You can also delete a saved booth or the whole booth history in the app, and removing an add-on deletes its data.
+All of this stays on the phone and is deleted when you uninstall the app. You can also delete a saved booth or the whole booth history in the app, and removing an add-on deletes its data. **Erase everything** in the menu deletes all of it at once. The app icon and the widgets stay where they are.
+
+You can save your settings to a file, send the file, or copy the same thing as text. It contains the currencies, your own rates, colors and modes, the names of your add-ons, the bank you chose, and the booth history with your comments. It does not contain the amounts you typed. The file and the text are not encrypted, and they go only where you put them: the app sends them nowhere itself. Copied text stays in the clipboard, where your keyboard can see it.
 
 There is one exception that depends on you: if backup is turned on in your Android settings, Android itself may copy this data to your Google account or to your new phone.
 
@@ -32,7 +34,7 @@ There is one exception that depends on you: if backup is turned on in your Andro
 
 **[bangarang-banks](https://github.com/samveselov/bangarang-banks)** on GitHub (`raw.githubusercontent.com`), for the optional add-on with bank rates:
 
-- its name and description for the list of add-ons: when you open the Add-ons screen, or Bank rates before you have added the add-on;
+- its name and description for the list of add-ons: when you open the Add-ons screen, or after you load settings that name an add-on;
 - the rates: only after you add the add-on, then when you open the app or return to it, if they are more than three hours old, and when you tap ↻;
 - the history of these rates: when you open it, if the saved one is more than six hours old.
 
@@ -61,7 +63,9 @@ The app does not contact banks. Links to websites open in your browser, and only
 
 The screens are shown by Android WebView, a system component made by Google. The app has turned off its diagnostic reports to Google.
 
-You can turn off automatic rate updates and the daily update check in the app menu, under the gear. Then the app goes online only when you tap a button, open a chart, open the Add-ons screen, or open Bank rates before you have added the add-on.
+You can turn off automatic rate updates and the daily update check in the app menu, under the gear. Then the app goes online only when you tap a button, open a chart or open the Add-ons screen.
+
+With **Stay offline** in the same menu, the app downloads nothing by itself, and neither do the widgets. When something needs the internet, it asks first, and your permission covers that one time only.
 
 ## Permissions
 
@@ -70,7 +74,7 @@ You can turn off automatic rate updates and the daily update check in the app me
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`: added by WorkManager, the Android library that updates the widget in the background, waits for a connection and resumes after a restart.
 - `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: added by AndroidX. It belongs to this app only and keeps other apps from sending it internal messages.
 
-The app has no access to your location, contacts, camera or files.
+The app has no access to your location, contacts or camera. It has no access to your files either: when you save or open a settings file, you choose it in the Android window, and the app gets that file only.
 
 ## Web version
 
@@ -78,7 +82,8 @@ The app has no access to your location, contacts, camera or files.
 
 - everything listed above is kept in your browser on your device and is gone if you clear the site data; Safari may erase it by itself if you don't open the page for a long time;
 - GitHub Pages serves the page and its new versions, so GitHub sees your IP address, as with any website;
-- rates, charts and add-ons come from the same `open.er-api.com`, `api.frankfurter.dev` and `raw.githubusercontent.com`; the page does not ask for updates of the Android app and needs no permissions.
+- rates, charts and add-ons come from the same `open.er-api.com`, `api.frankfurter.dev` and `raw.githubusercontent.com`; the page does not ask for updates of the Android app and needs no permissions;
+- with **Stay offline** on, the page itself downloads nothing without your permission, but each time you open the site, the browser asks GitHub Pages whether there is a new version of it. A page cannot turn that off.
 
 ## Contact
 
@@ -97,7 +102,9 @@ bangarang exchange ничего о вас не собирает. В нём не�
 - если вы добавили дополнение: его данные и то, что вы выбрали на его экранах;
 - несколько пометок для самого приложения, например какую версию вы открывали последней.
 
-Всё это остаётся на телефоне и удаляется вместе с приложением. Записанный обменник или всю историю обменников можно удалить и в самом приложении, а если убрать дополнение, удалятся и его данные.
+Всё это остаётся на телефоне и удаляется вместе с приложением. Записанный обменник или всю историю обменников можно удалить и в самом приложении, а если убрать дополнение, удалятся и его данные. **«Стереть всё»** в меню удаляет всё сразу. Значок и виджеты остаются на своих местах.
+
+Настройки можно сохранить в файл, отправить файлом или скопировать текстом. Там валюты, свои курсы, цвет и режим, названия дополнений, выбранный банк и история обменников с вашими комментариями. Вписанных сумм там нет. Файл и текст не зашифрованы и попадают только туда, куда вы их положите: само приложение никуда их не передаёт. Скопированный текст остаётся в буфере обмена, его видит ваша клавиатура.
 
 Одно исключение зависит от вас: если в настройках Android включено резервное копирование, сам Android может скопировать эти данные в ваш аккаунт Google или на новый телефон.
 
@@ -116,7 +123,7 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 **[bangarang-banks](https://github.com/samveselov/bangarang-banks)** на GitHub (`raw.githubusercontent.com`), для необязательного дополнения с курсами банков:
 
-- его название и описание для списка дополнений: когда вы открываете экран «Дополнения» или «Курсы банков», пока дополнение не добавлено;
+- его название и описание для списка дополнений: когда вы открываете экран «Дополнения» или загрузили настройки, в которых есть дополнение;
 - курсы: только после того, как вы добавили дополнение; дальше, когда вы открываете приложение или возвращаетесь в него, если курсам больше трёх часов, и по кнопке ↻;
 - история этих курсов: когда вы её открываете, а сохранённой больше шести часов.
 
@@ -145,7 +152,9 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 Экраны показывает Android WebView, системный компонент Google. Отправку его диагностических отчётов в Google приложение отключило.
 
-Автоматическое обновление курсов и ежедневную проверку обновлений можно выключить в меню приложения, под шестерёнкой. Тогда приложение выходит в интернет, только когда вы нажимаете кнопку, открываете график, экран «Дополнения» или «Курсы банков», пока дополнение не добавлено.
+Автоматическое обновление курсов и ежедневную проверку обновлений можно выключить в меню приложения, под шестерёнкой. Тогда приложение выходит в интернет, только когда вы нажимаете кнопку, открываете график или экран «Дополнения».
+
+В режиме **«Без интернета»**, он в том же меню, приложение ничего не скачивает само, и виджеты тоже. Если для чего-то нужен интернет, оно сначала спросит, и разрешение действует только на этот раз.
 
 ### Разрешения
 
@@ -154,7 +163,7 @@ bangarang exchange ничего о вас не собирает. В нём не�
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`: их добавляет WorkManager, библиотека Android, которая обновляет виджет в фоне, ждёт появления сети и продолжает работу после перезагрузки.
 - `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: его добавляет AndroidX. Оно принадлежит только этому приложению и не даёт другим приложениям слать ему внутренние сообщения.
 
-Доступа к местоположению, контактам, камере и файлам у приложения нет.
+Доступа к местоположению, контактам и камере у приложения нет. К файлам тоже: когда вы сохраняете или открываете файл настроек, вы сами выбираете его в окне Android, и приложение получает только его.
 
 ### Веб-версия
 
@@ -162,7 +171,8 @@ bangarang exchange ничего о вас не собирает. В нём не�
 
 - всё перечисленное выше хранится в вашем браузере, на вашем устройстве, и пропадёт, если очистить данные сайта; Safari может стереть их и сам, если долго не открывать страницу;
 - страницу и её новые версии отдаёт GitHub Pages, поэтому GitHub видит ваш IP-адрес, как и любой сайт;
-- курсы, графики и дополнения приходят с тех же `open.er-api.com`, `api.frankfurter.dev` и `raw.githubusercontent.com`; обновления приложения для Android страница не проверяет, разрешения ей не нужны.
+- курсы, графики и дополнения приходят с тех же `open.er-api.com`, `api.frankfurter.dev` и `raw.githubusercontent.com`; обновления приложения для Android страница не проверяет, разрешения ей не нужны;
+- в режиме **«Без интернета»** сама страница ничего не скачивает без вашего разрешения, но при каждом открытии сайта браузер спрашивает у GitHub Pages, нет ли его новой версии. Отключить это страница не может.
 
 ### Связь
 

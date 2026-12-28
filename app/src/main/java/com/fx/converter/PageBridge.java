@@ -12,11 +12,24 @@ final class PageBridge {
 
     private final Context context;
     private final Runnable onSettings;
+    private final Files files;
+
+    /** Окна выбора файла и кэш страницы есть только у экрана. Вызывается не в главном потоке. */
+    interface Files {
+        void save(String name, String text);
+
+        void open();
+
+        void forget();
+
+        void restart();
+    }
 
     /** onSettings вызывается не в главном потоке, когда страница прислала новые настройки. */
-    PageBridge(Context context, Runnable onSettings) {
+    PageBridge(Context context, Runnable onSettings, Files files) {
         this.context = context.getApplicationContext();
         this.onSettings = onSettings;
+        this.files = files;
     }
 
     /** Страница отдаёт курсы, ручные курсы, язык, цвет и списки валют. */
@@ -102,6 +115,42 @@ final class PageBridge {
     @JavascriptInterface
     public String version() {
         return BuildConfig.VERSION_NAME;
+    }
+
+    /** Предлагает сохранить настройки файлом: место человек выбирает в системном окне. */
+    @JavascriptInterface
+    public void saveFile(String name, String text) {
+        files.save(name, text);
+    }
+
+    @JavascriptInterface
+    public void sendFile(String name, String text) {
+        Share.settings(context, name, text);
+    }
+
+    /** Предлагает выбрать файл настроек; прочитанное страница забирает через takeFile. */
+    @JavascriptInterface
+    public void openFile() {
+        files.open();
+    }
+
+    /** Текст выбранного файла, один раз, или null. */
+    @JavascriptInterface
+    public String takeFile() {
+        return SettingsFile.take();
+    }
+
+    /** Стирает всё, что приложение хранит вне самой страницы. Значок и виджеты остаются на своих местах. */
+    @JavascriptInterface
+    public void wipe() {
+        for (String name : new String[]{"page", "rates", "quick"}) {
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
+        }
+        SettingsFile.clean(context);
+        files.forget();
+        RatesWidget.schedule(context, true); // автообновление снова включено, как в новом приложении
+        RatesWidget.updateAll(context);
+        files.restart(); // остальное дотирает Wipe
     }
 
     /** Скачивает и ставит APK; о ходе страница узнаёт через window.fxUpdate. */

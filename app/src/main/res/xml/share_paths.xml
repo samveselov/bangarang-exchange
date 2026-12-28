@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Только копия APK, которую готовит Share.java -->
+<!-- Только то, что готовит Share.java: копия APK или файл настроек -->
 <paths>
     <cache-path name="apk" path="share/" />
 </paths>

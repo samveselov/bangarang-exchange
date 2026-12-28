@@ -36,7 +36,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 
 /** Главный экран. Запускается через значки из {@link AppIcon}. */
-public class ConverterActivity extends Activity implements Updater.Screen {
+public class ConverterActivity extends Activity implements Updater.Screen, PageBridge.Files {
 
     private static final String START_URL =
             "https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/index.html";
@@ -90,7 +90,7 @@ public class ConverterActivity extends Activity implements Updater.Screen {
         // Двумя пальцами страница растягивалась до пустого экрана. Крупный шрифт телефона она учитывает и так
         settings.setSupportZoom(false);
 
-        web.addJavascriptInterface(new PageBridge(this, () -> runOnUiThread(this::applyTheme)), "FxNative");
+        web.addJavascriptInterface(new PageBridge(this, () -> runOnUiThread(this::applyTheme), this), "FxNative");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -235,6 +235,55 @@ public class ConverterActivity extends Activity implements Updater.Screen {
     public void onUpdate(String state, int value) {
         web.evaluateJavascript("window.fxUpdate && window.fxUpdate("
                 + JSONObject.quote(state) + "," + value + ")", null);
+    }
+
+    // ---- настройки в файл и обратно
+
+    @Override
+    public void save(String name, String text) {
+        runOnUiThread(() -> {
+            if (!SettingsFile.askWhere(this, name, text)) onFile("error");
+        });
+    }
+
+    @Override
+    public void open() {
+        runOnUiThread(() -> {
+            if (!SettingsFile.askWhich(this)) onFile("error");
+        });
+    }
+
+    /** Кэш WebView помнит, какие графики открывали. */
+    @Override
+    public void forget() {
+        runOnUiThread(() -> web.clearCache(true));
+    }
+
+    @Override
+    public void restart() {
+        runOnUiThread(() -> Wipe.restart(this));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri file = result == RESULT_OK && data != null ? data.getData() : null;
+        if (file == null || !"content".equals(file.getScheme())) { // системное окно отдаёт только такие адреса
+            if (request == SettingsFile.SAVE) SettingsFile.drop(this);
+            return;
+        }
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            boolean saving = request == SettingsFile.SAVE;
+            boolean ok = saving ? SettingsFile.save(app, file) : SettingsFile.read(app, file);
+            runOnUiThread(() -> onFile(!ok ? "error" : saving ? "saved" : "open"));
+        }).start();
+    }
+
+    /** Если страница ещё грузится, прочитанный файл она заберёт сама. */
+    private void onFile(String state) {
+        if (isDestroyed()) return;
+        web.evaluateJavascript("window.fxFile && window.fxFile(" + JSONObject.quote(state) + ")", null);
     }
 
     // ---- статус-бар продолжает шапку страницы

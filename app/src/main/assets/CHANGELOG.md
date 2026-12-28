@@ -1,3 +1,45 @@
+## 2.9.4 — 2026-12-28
+
+### English
+- “Stay offline” in the menu: the app goes online only when you allow it
+- You can move your settings to another phone or a browser, as a file or as text
+- “Erase everything” takes the app back to the first launch
+- Your own rates are now a button at the top of the menu, and the banks are in Add-ons
+- Fixed: the light or dark mode you chose was reset after a tap in any window
+- Share is simpler: one message has both links, for Android and for a browser, and there are two QR codes
+- The air quality screen now has a cat, and it changes with the air
+- The air reading is now updated about every 6 hours
+
+### Русский
+- «Без интернета» в меню: в сеть только с вашего разрешения
+- Настройки можно перенести на другой телефон или в браузер, файлом или текстом
+- «Стереть всё» возвращает к первому запуску
+- «Свои курсы» теперь кнопкой вверху меню, а банки живут в «Дополнениях»
+- Исправлено: выбранный светлый или тёмный режим сбрасывался после нажатия в любом окне
+- «Поделиться» стало проще: в одном сообщении обе ссылки, для Android и для браузера, а QR-кодов теперь два
+- На экране с качеством воздуха теперь сидит кот. Какой он, зависит от воздуха
+- Показания воздуха теперь обновляются примерно раз в 6 часов
+
+### Հայերեն
+- «Առանց ինտերնետի» մենյուում. ինտերնետից օգտվում է միայն ձեր թույլտվությամբ
+- Կարգավորումները կարելի է տեղափոխել այլ հեռախոս կամ բրաուզեր՝ ֆայլով կամ տեքստով
+- «Ջնջել ամեն ինչ»՝ վերադարձ առաջին մեկնարկին
+- Ձեր փոխարժեքները հիմա կոճակ են մենյուի վերևում, իսկ բանկերը «Հավելումներում» են
+- Ուղղված է. ընտրված լուսավոր կամ մուգ ռեժիմը կորչում էր ցանկացած պատուհանում սեղմելուց հետո
+- «Կիսվելը» պարզ է դարձել. մեկ հաղորդագրության մեջ երկու հղումն էլ կա՝ Android-ի և բրաուզերի համար, իսկ QR կոդերը երկուսն են
+- Օդի որակի էկրանին հիմա կատու է նստած։ Թե ինչպիսին է նա, կախված է օդից
+- Օդի տվյալները հիմա թարմացվում են մոտ 6 ժամը մեկ
+
+### Français
+- « Rester hors ligne » dans le menu : connexion uniquement avec votre accord
+- Les paramètres peuvent être transférés vers un autre téléphone ou un navigateur, par fichier ou par texte
+- « Tout effacer » ramène au premier lancement
+- Vos propres taux sont maintenant un bouton en haut du menu, et les banques sont dans Compléments
+- Corrigé : le mode clair ou sombre choisi était perdu après un appui dans n’importe quelle fenêtre
+- Le partage est plus simple : un seul message contient les deux liens, pour Android et pour un navigateur, et il y a deux codes QR
+- Un chat est maintenant assis sur l’écran de la qualité de l’air, et il change selon l’air
+- Le relevé de l’air est maintenant actualisé environ toutes les 6 heures
+
 ## 2.9.1 — 2026-12-27
 
 ### English

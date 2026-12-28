@@ -25,6 +25,7 @@ public class RatesWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        if (Rates.load(getApplicationContext()).offline) return Result.success();
         boolean ok = Rates.fetch(getApplicationContext());
         RatesWidget.updateAll(getApplicationContext());
         return ok ? Result.success() : Result.retry();

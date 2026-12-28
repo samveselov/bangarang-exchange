@@ -19,8 +19,8 @@ EDITS = [
   ("""${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">""",
    """${N||W?`<button type="button" class="item" id="shareRow" data-k="shareRow">""")]),
  ('обновления в меню', [(
-  """+group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)\n""",
-  """+(W?'':group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`))\n""")]),
+  """+group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,off?L.net.wait:L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`)\n""",
+  """+(W?'':group(L.gUpd,toggle('tgUpd',updAuto,L.updAuto,off?L.net.wait:L.updAutoHint,'day'),`<button type="button" class="item" id="updNow" data-k="updNow">${text(L.updNow,updLine(),'down')}</button>`))\n""")]),
  ('прежнее место после выгрузки', [(
   "if(location.hash!=='#again'||!g||",
   "if(location.hash!=='#again'&&!(W&&W.again(g))||!g||")]),
@@ -33,7 +33,7 @@ EDITS = [
  ('запуск', [(
   "// ---------- запуск\n",
   "// ---------- запуск\n"
-  "if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get theme(){return theme}});\n")]),
+  "if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get theme(){return theme},get shut(){return shut()}});\n")]),
 ]
 
 def patched(src):
