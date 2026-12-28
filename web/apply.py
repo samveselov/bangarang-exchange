@@ -15,6 +15,10 @@ EDITS = [
  ('полоска над клавиатурой', [(
   "if(N&&N.calc){\n const field=",
   "if(N&&N.calc||W){\n const field=")]),
+ # Клавиатура лежит поверх страницы: без её высоты отступ становился мал, страница укорачивалась, и поле съезжало под клавиатуру
+ ('отступ под клавиатурой', [(
+  "  const h=on?kb.offsetHeight+8+'px':'';",
+  "  const h=on?kb.offsetHeight+8+(W?W.under():0)+'px':'';")]),
  ('«Поделиться» в меню', [
   ("""${N?`<button type="button" class="item" id="shareRow" data-k="shareRow">""",
    """${N||W?`<button type="button" class="item" id="shareRow" data-k="shareRow">""")]),

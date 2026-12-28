@@ -251,7 +251,7 @@ async function offline(){
 /** Ушёл меньше часа назад, а страницу за это время выгрузила система: app.js откроет прежнее место. В приложении об этом знает Java */
 const again=g=>!!g&&Math.abs(Date.now()-g.t)<36e5;
 
-window.FxWeb={calc,share,again,start(app){
+window.FxWeb={calc,share,again,under:()=>probe?covered():0,start(app){
  A=app;retext();keyboard();backs();paint();
  new MutationObserver(()=>{paint();tip();news()}).observe(root,{attributes:true,attributeFilter:['lang']}); // язык сменился
  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['style']});              // тема сменилась
