@@ -126,7 +126,7 @@ function keyboard(){
  probe=document.createElement('i');probe.style.cssText='position:fixed;top:0;bottom:0;left:0;width:1px;visibility:hidden;pointer-events:none;z-index:-1';probe.setAttribute('aria-hidden','true');
  document.body.append(probe);
  const later=()=>setTimeout(()=>place(true),0); // после того, как app.js покажет или уберёт полоску
- document.addEventListener('focusin',later);document.addEventListener('focusout',()=>{high=0;later()});
+ document.addEventListener('focusin',later);document.addEventListener('focusout',()=>{high=0;clearTimeout(shut);later()}); // иначе отложенное release() отняло бы курсор у поля, которого коснулись сразу после
  if(vv){
   seenH=vv.height;
   vv.addEventListener('resize',()=>{
