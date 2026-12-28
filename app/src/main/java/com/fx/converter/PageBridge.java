@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Build;
+import android.os.SystemClock;
 import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
@@ -16,6 +17,7 @@ final class PageBridge {
     private final Context context;
     private final Runnable onSettings;
     private final Files files;
+    private final Piggy piggy;
 
     /** Окна выбора файла и кэш страницы есть только у экрана. Вызывается не в главном потоке. */
     interface Files {
@@ -29,10 +31,11 @@ final class PageBridge {
     }
 
     /** onSettings вызывается не в главном потоке, когда страница прислала новые настройки. */
-    PageBridge(Context context, Runnable onSettings, Files files) {
+    PageBridge(Context context, Runnable onSettings, Files files, Piggy.Window window) {
         this.context = context.getApplicationContext();
         this.onSettings = onSettings;
         this.files = files;
+        this.piggy = new Piggy(this.context, window); // свой у каждого экрана: пересоздали экран, и копилка закрыта
     }
 
     /** Страница отдаёт курсы, ручные курсы, язык, цвет и списки валют. */
@@ -59,6 +62,18 @@ final class PageBridge {
     @JavascriptInterface
     public String kept(String key) {
         return context.getSharedPreferences("page", Context.MODE_PRIVATE).getString(key, null);
+    }
+
+    /** Копилка: что сделать и до трёх значений к этому, см. {@link Piggy#call}. */
+    @JavascriptInterface
+    public String piggy(String what, String a, String b, String c) {
+        return piggy.call(what, a, b, c);
+    }
+
+    /** Миллисекунды с включения телефона, сон тоже считается: перевод часов на них не действует. */
+    @JavascriptInterface
+    public double ticks() {
+        return SystemClock.elapsedRealtime();
     }
 
     /** Расчёт из быстрого окна. Страница забирает его один раз: при запуске, при возвращении на экран или в fxTake. */
@@ -123,10 +138,10 @@ final class PageBridge {
         return "Android " + Build.VERSION.RELEASE + ", " + (named ? model : maker + " " + model);
     }
 
-    /** Открывает почтовую программу с готовым письмом. false: такой программы нет. */
+    /** Открывает почтовую программу с готовым письмом: link — вся ссылка mailto. false: такой программы нет. */
     @JavascriptInterface
-    public boolean mail(String to, String subject, String text) {
-        return Share.mail(context, to, subject, text);
+    public boolean mail(String link, String subject, String text) {
+        return link.startsWith("mailto:") && Share.mail(context, link, subject, text);
     }
 
     @JavascriptInterface
@@ -160,6 +175,7 @@ final class PageBridge {
     /** Стирает всё, что приложение хранит вне самой страницы. Значок и виджеты остаются на своих местах. */
     @JavascriptInterface
     public void wipe() {
+        piggy.wipe();
         for (String name : new String[]{"page", "rates", "quick"}) {
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
         }

@@ -40,7 +40,7 @@ EDITS = [
  ('запуск', [(
   "// ---------- запуск\n",
   "// ---------- запуск\n"
-  "if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get theme(){return theme},get shut(){return shut()}});\n")]),
+  "if(W)W.start({LANGS,SCREENS,stack,dialog,esc,here,get L(){return L},get su(){return su},get pig(){return PIG.on},get theme(){return theme},get shut(){return shut()}});\n")]),
 ]
 
 def patched(src):

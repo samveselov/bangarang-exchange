@@ -21,6 +21,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -34,15 +35,18 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /** Главный экран. Запускается через значки из {@link AppIcon}. */
-public class ConverterActivity extends Activity implements Updater.Screen, PageBridge.Files {
+public class ConverterActivity extends Activity implements Updater.Screen, PageBridge.Files, Piggy.Window {
 
     private static final String START_URL =
             "https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/index.html";
 
-    /** Экран настроек, который открыть сразу. */
+    /** Экран настроек, который открыть сразу. Просят только виджеты и только {@link #WIDGET}: копилку так не откроешь. */
     static final String EXTRA_SCREEN = "screen";
+    static final String WIDGET = "widget";
 
     /** Когда после возвращения менять страницу, чтобы она нарисовалась, мс. */
     private static final int[] WAKE_MS = {0, 60, 150, 300, 600, 1000, 1600, 2500};
@@ -54,6 +58,7 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
     private boolean front; // экран перед человеком
     private boolean asleep; // окна не было видно, страницу надо будить
     private boolean ours; // касание сделало само приложение
+    private volatile boolean secret; // на экране суммы копилки, и человек просил их прятать
     private int back; // номер последнего возвращения или касания человека после него
 
     @Override
@@ -90,7 +95,7 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
         // Двумя пальцами страница растягивалась до пустого экрана. Крупный шрифт телефона она учитывает и так
         settings.setSupportZoom(false);
 
-        web.addJavascriptInterface(new PageBridge(this, () -> runOnUiThread(this::applyTheme), this), "FxNative");
+        web.addJavascriptInterface(new PageBridge(this, () -> runOnUiThread(this::applyTheme), this, this), "FxNative");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -129,11 +134,15 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
         // Экран создан заново, а человек его не закрывал (выгрузка из памяти, смена языка или шрифта):
         // страница вернёт всё как было
         String screen = savedInstanceState != null ? "again"
-                : history ? null : getIntent().getStringExtra(EXTRA_SCREEN);
+                : history ? null : asked(getIntent());
         web.loadUrl(screen == null ? START_URL : START_URL + "#" + screen);
         Updater.attach(this);
         Context app = getApplicationContext();
         web.postDelayed(() -> new Thread(() -> RatesWidget.revive(app)).start(), 3000);
+    }
+
+    private static String asked(Intent intent) {
+        return WIDGET.equals(intent.getStringExtra(EXTRA_SCREEN)) ? WIDGET : null;
     }
 
     /** Страница самого приложения, а не из сети. */
@@ -146,7 +155,7 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
         super.onNewIntent(intent);
         // Расчёт из быстрого окна. Если страница ещё грузится, она возьмёт его сама
         web.evaluateJavascript("window.fxTake && window.fxTake()", null);
-        String screen = intent.getStringExtra(EXTRA_SCREEN);
+        String screen = asked(intent);
         if (screen == null) return;
         web.evaluateJavascript("!!window.fxOpen && (window.fxOpen(" + JSONObject.quote(screen) + "), true)", opened -> {
             // Экран только что создан заново, и страницы ещё нет: вместо прежних экранов она откроет этот
@@ -237,6 +246,36 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
                 + JSONObject.quote(state) + "," + value + ")", null);
     }
 
+    // ---- копилка: «Защита от чужих глаз»
+
+    /** Когда снимать запрет после закрытия копилки, мс: страница за это время уже нарисует экран без сумм. */
+    private static final int UNSECURE_MS = 500;
+
+    /** Вызывает страница, не из главного потока. Запрет ждём: суммы она получит только после него. */
+    @Override
+    public void secure(boolean on) {
+        if (secret == on) return;
+        secret = on;
+        if (!on) {
+            web.postDelayed(this::unsecure, UNSECURE_MS);
+            return;
+        }
+        CountDownLatch done = new CountDownLatch(1);
+        runOnUiThread(() -> {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            done.countDown();
+        });
+        try {
+            done.await(2, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void unsecure() {
+        if (!secret) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
     // ---- настройки в файл и обратно
 
     @Override
@@ -275,8 +314,8 @@ public class ConverterActivity extends Activity implements Updater.Screen, PageB
         Context app = getApplicationContext();
         new Thread(() -> {
             boolean saving = request == SettingsFile.SAVE;
-            boolean ok = saving ? SettingsFile.save(app, file) : SettingsFile.read(app, file);
-            runOnUiThread(() -> onFile(!ok ? "error" : saving ? "saved" : "open"));
+            String done = saving ? SettingsFile.save(app, file) : SettingsFile.read(app, file) ? "open" : "error";
+            runOnUiThread(() -> onFile(done));
         }).start();
     }
 

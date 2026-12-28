@@ -1,3 +1,37 @@
+## 3.0 — 2026-12-29
+
+### English
+- Piggy bank: enter your money in any currencies and see what it adds up to. Tap the pig at the top, next to the gear
+- Each amount can have the rate you exchanged it at. The history shows what the money was worth on the day you added it
+- The amounts are encrypted and stay on your device. You can lock them with a PIN and move a password-protected copy to another device
+- Rates still update on their own. “Update manually” is now at the bottom, next to the source of the rates
+- The cat has something new. What exactly is a secret
+- Fixed: “Report a problem” opened an empty message in Gmail. Now the subject and the text are filled in
+
+### Русский
+- Копилка: впишите деньги в любых валютах и увидите, сколько это вместе. Нажмите на свинку вверху, рядом с шестерёнкой
+- К каждой сумме можно вписать курс, по которому вы меняли. В истории видно, сколько эти деньги стоили в тот день, когда вы их добавили
+- Суммы зашифрованы и остаются на вашем устройстве. Вход можно закрыть ПИН-кодом, а копию с паролем перенести на другое устройство
+- Курсы по-прежнему обновляются сами. «Обновить вручную» теперь внизу, рядом с источником курсов
+- У котика появилось кое-что новое. Что именно, секрет
+- Исправлено: «Сообщить о проблеме» открывала в Gmail пустое письмо. Теперь тема и текст на месте
+
+### Հայերեն
+- Խնայատուփ. գրեք ձեր գումարները ցանկացած արժույթով և կտեսնեք, թե որքան է ընդամենը։ Սեղմեք խոզուկին վերևում՝ ատամնանիվի կողքին
+- Ամեն գումարի համար կարելի է գրել այն փոխարժեքը, որով փոխանակել եք։ Պատմության մեջ երևում է, թե որքան արժեր այդ գումարը ավելացնելու օրը
+- Գումարները գաղտնագրված են և մնում են ձեր սարքում։ Մուտքը կարելի է փակել PIN կոդով, իսկ գաղտնաբառով պատճենը տեղափոխել այլ սարք
+- Փոխարժեքները, ինչպես և առաջ, թարմացվում են ինքնուրույն։ «Թարմացնել ձեռքով» կոճակը հիմա ներքևում է՝ փոխարժեքների աղբյուրի կողքին
+- Կատուն նոր բան ունի։ Թե ինչ՝ գաղտնիք է
+- Շտկված է. «Հայտնել խնդրի մասին» կոճակը Gmail-ում դատարկ նամակ էր բացում։ Այժմ թեման և տեքստը տեղում են
+
+### Français
+- Tirelire : notez votre argent dans toutes les devises et voyez combien cela fait en tout. Touchez le cochon en haut, à côté de l’engrenage
+- À chaque montant, vous pouvez ajouter le taux auquel vous avez changé. L’historique montre combien cet argent valait le jour où vous l’avez ajouté
+- Les montants sont chiffrés et restent sur votre appareil. Vous pouvez les protéger par un code PIN et transférer une copie avec mot de passe sur un autre appareil
+- Les taux s’actualisent toujours tout seuls. « Actualiser manuellement » est maintenant en bas, à côté de la source des taux
+- Le chat a du nouveau. Quoi exactement ? C’est un secret
+- Corrigé : « Signaler un problème » ouvrait un message vide dans Gmail. L’objet et le texte sont maintenant remplis
+
 ## 2.9.5 — 2026-12-28
 
 ### English

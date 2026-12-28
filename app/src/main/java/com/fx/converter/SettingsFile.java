@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /**
  * Настройки в файл и обратно. Файл человек выбирает сам в системном окне, поэтому разрешение на файлы приложению не нужно.
@@ -26,7 +27,7 @@ final class SettingsFile {
     static final int SAVE = 1;
     static final int OPEN = 2;
 
-    private static final int MAX = 1 << 20;
+    private static final int MAX = 4 << 20; // копия копилки с двумя тысячами записей не помещается в один мегабайт
 
     /** Прочитанный файл ждёт страницу: пока было открыто системное окно, её могли выгрузить. */
     private static String taken;
@@ -75,20 +76,39 @@ final class SettingsFile {
         }
     }
 
-    /** Вызывать не из главного потока: файл может лежать в облаке. */
-    static boolean save(Context c, Uri to) {
+    /**
+     * Вызывать не из главного потока: файл может лежать в облаке. Ответ для страницы: saved; unsure, если записалось, но
+     * прочитать обратно и сверить не дали; error.
+     */
+    static String save(Context c, Uri to) {
         File from = draft(c);
         try (InputStream in = new FileInputStream(from);
              OutputStream out = c.getContentResolver().openOutputStream(to, "wt")) {
             if (out == null) throw new FileNotFoundException();
-            copy(in, out);
-            return true;
+            if (!copy(in, out)) throw new IOException("размер");
+            out.close(); // облако дописывает файл при закрытии
+            return check(c, to, from);
         } catch (IOException | RuntimeException e) { // RuntimeException: так отвечают чужие хранилища
             Log.w("SettingsFile", "не сохранён", e);
-            return false;
+            return "error";
         } finally {
             from.delete();
         }
+    }
+
+    private static String check(Context c, Uri to, File from) throws IOException {
+        ByteArrayOutputStream was = new ByteArrayOutputStream(), now = new ByteArrayOutputStream();
+        try (InputStream in = new FileInputStream(from)) {
+            copy(in, was);
+        }
+        try (InputStream in = c.getContentResolver().openInputStream(to)) {
+            if (in == null) return "unsure";
+            copy(in, now);
+        } catch (IOException | RuntimeException e) {
+            Log.w("SettingsFile", "не сверен", e);
+            return "unsure";
+        }
+        return Arrays.equals(was.toByteArray(), now.toByteArray()) ? "saved" : "error";
     }
 
     /** Слишком большой файл не наш: страница получит пустую строку и скажет об этом. */

@@ -28,11 +28,14 @@ final class Share {
         send(c, new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text));
     }
 
-    /** Письмо человек отправляет сам из своей почты. false: почтовой программы нет. */
-    static boolean mail(Context c, String to, String subject, String text) {
+    /**
+     * Письмо человек отправляет сам из своей почты. false: почтовой программы нет.
+     * Тема и текст лежат дважды: Gmail берёт их только из ссылки (2.9.5 открывала в нём пустое письмо), другие только из EXTRA.
+     * EXTRA_EMAIL не добавлять: адрес уже в ссылке, часть программ сложила бы оба, и получателей стало бы двое.
+     */
+    static boolean mail(Context c, String link, String subject, String text) {
         try {
-            c.startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to))
-                    .putExtra(Intent.EXTRA_EMAIL, new String[]{to})
+            c.startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse(link))
                     .putExtra(Intent.EXTRA_SUBJECT, subject)
                     .putExtra(Intent.EXTRA_TEXT, text)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

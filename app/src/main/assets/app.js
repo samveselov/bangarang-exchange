@@ -136,10 +136,17 @@ function fmt(v){
  return v.toLocaleString(L.loc,a&&a<.01?{maximumSignificantDigits:3}:{maximumFractionDigits:a>=1000||!a?0:a>=1?2:4});
 }
 // У давнего курса вместо времени год, чтобы он не казался сегодняшним
-const when=t=>new Date(t).toLocaleString(L.loc,{day:'numeric',month:'short',...(Date.now()-t>60*24*HOUR?{year:'numeric'}:{hour:'2-digit',minute:'2-digit'})});
-const shortDay=t=>new Date(t).toLocaleDateString(L.loc,{day:'numeric',month:'short'});
+const HYM=['հունվարի','փետրվարի','մարտի','ապրիլի','մայիսի','հունիսի','հուլիսի','օգոստոսի','սեպտեմբերի','հոկտեմբերի','նոյեմբերի','դեկտեմբերի'],HYS=['հնվ','փտվ','մրտ','ապր','մյս','հնս','հլս','օգս','սեպ','հոկ','նոյ','դեկ'];
+/** Дата на языке приложения, o как у toLocaleString. Армянского у многих браузеров нет: дата выходила на языке телефона, «28 дек.» среди армянского текста, поэтому пишем сами по CLDR */
+const dateIn=(d,o)=>{
+ if(lang!=='hy'||Intl.DateTimeFormat.supportedLocalesOf('hy').length){const s=d.toLocaleString(L.loc,o);return lang==='fr'?s.replace(/^1(?= )/,'1er'):s}
+ const u=o.timeZone==='UTC'?'UTC':'',g=k=>d['get'+u+k](),z=n=>String(n).padStart(2,'0');
+ return[o.day?`${g('Date')} ${(o.month==='long'?HYM:HYS)[g('Month')]}${o.year?`, ${g('FullYear')} թ.`:''}`:'',o.hour?`${z(g('Hours'))}:${z(g('Minutes'))}`:''].filter(Boolean).join(', ');
+};
+const when=t=>dateIn(new Date(t),{day:'numeric',month:'short',...(Date.now()-t>60*24*HOUR?{year:'numeric'}:{hour:'2-digit',minute:'2-digit'})});
+const shortDay=t=>dateIn(new Date(t),{day:'numeric',month:'short'});
 const percent=(v,digits=1,sign='auto')=>v.toLocaleString(L.loc,{style:'percent',maximumFractionDigits:digits,signDisplay:sign});
-const day=t=>new Date(t).toLocaleDateString(L.loc,{day:'numeric',month:'long',year:'numeric'});
+const day=t=>dateIn(new Date(t),{day:'numeric',month:'long',year:'numeric'});
 
 // ---------- уход в другое приложение
 // Уход ничего на экране не меняет. Окно теряет фокус, а поле остаётся активным: по такому focusout и узнаём уход, по focusin возвращение.
@@ -189,7 +196,7 @@ function ownFresh(){
  страницу могут загрузить заново и у него на глазах (упал WebView, сменили шрифт), и прежнее место было бы уже не тем */
 function keepPlace(){
  const a=document.activeElement;
- ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,rept,sums,one,draft:stack.includes('theme')?draft:null,add:!!add});
+ ls.set('fx-at',su?null:{v:VERSION,t:(awayAt||{t:Date.now()}).t,y:Math.round(scrollY),s:stack.map(n=>[n,Math.round($('s-'+n).scrollTop)]),f:a&&writing()&&!a.closest('#dlg,#s-pcur')?[nameIt(a),a.value,a.selectionStart,a.selectionEnd]:null,hand,where,rept,sums,one,draft:stack.includes('theme')?draft:null,add:!!add,pig:PIG.on?1:0}); // набранное в окнах копилки сюда не пишем: эта запись не зашифрована
 }
 const forgetPlace=()=>{if(ls.get('fx-at'))ls.set('fx-at',null)};
 /** Открывает то, что было до выгрузки. Чего больше нет, на том и останавливаемся: верхние экраны стояли на нём */
@@ -201,6 +208,7 @@ function openAgain(){
  if(typeof g.where==='string')where=g.where;
  if(g.rept&&typeof g.rept.x==='string')rept={x:g.rept.x.slice(0,REPLONG),more:g.rept.more!==false};
  if(o&&isKey(o.k)&&KINDS.includes(o.kind)&&isCur(o.cur))one={k:o.k,kind:o.kind,cur:o.cur,side:+(o.side===1),v:isNum(o.v)?o.v:NaN};
+ if(g.pig)PIG.set(true); // с ПИН-кодом спросит его
  for(const [n,y] of g.s){
   if(!Object.keys(SCREENS).includes(n)||n==='bank'&&!oneOk())break;
   open(n);if(!stack.includes(n))break;
@@ -236,8 +244,8 @@ window.fxTake=takeIn;
 // ---------- главный экран
 function build(){
  document.documentElement.lang=lang;bag=[];
- $('rf').setAttribute('aria-label',L.refresh);$('gear').setAttribute('aria-label',L.menu);$('cat').setAttribute('aria-label',L.pet);
- $('pick').lastElementChild.textContent=L.editCur;$('look').setAttribute('aria-label',L.chart);$('check').querySelector('b').textContent=L.hand;$('bank').querySelector('b').textContent=L.bn.title;$('author').textContent=L.author;
+ $('gear').setAttribute('aria-label',L.menu);$('cat').setAttribute('aria-label',L.pet);
+ $('pick').lastElementChild.textContent=L.editCur;$('look').setAttribute('aria-label',L.chart);$('check').querySelector('b').textContent=L.hand;$('bank').querySelector('b').textContent=L.bn.title;$('author').textContent=L.author;PIG.button();
  [...$('ops').children].forEach((b,i)=>b.setAttribute('aria-label',L.ops[i]));
  if(!shown().includes(act)){const n=shown()[0];amt=R[act]?ratio(act,n,amt):NaN;act=n}
  const i=inRow(),f=i&&[i.dataset.c,i.value,i.selectionStart,i.selectionEnd],r=rawSum; // список новый, а поле, в котором печатают, остаётся как было
@@ -249,18 +257,19 @@ function build(){
  const n=f&&$('i-'+f[0]);
  if(n){const [c,x,s,e]=f;if(c===act)n.value=x;awayAt=awayAt||{k:n.id,s,e,t:Date.now()};n.focus({preventScroll:true});n.value===x?n.setSelectionRange(s,e):n.select();draw(true)}
 }
-let told=0; // нажали ↻: несколько секунд показываем, на какое время курс
+let told=0; // нажали «Обновить вручную»: несколько секунд на этом месте видно, на какое время курс
 let settled=false; // первая попытка обновить закончилась: до неё о старом курсе не предупреждаем
 // Второй источник сообщает только день, без часов
 const asOf=()=>live&&live.s?shortDay(live.t):live?when(live.t):day(db.date+'T00:00');
 // Курс старше трёх суток, из-за источника или без сети. Второй источник сообщает только день, ему на сутки больше, иначе врали бы понедельники
 const outdated=()=>!!live&&(settled||!stale())&&Date.now()-live.t>AGED+(live.s?24*HOUR:0);
-// В шапке обычно пусто (просьба пользователя). Текст: курс старый, нет сети, свои курсы и несколько секунд после ↻
+// В шапке обычно пусто (просьба пользователя). Текст: курс старый, нет сети, свои курсы. Ответ на «Обновить вручную» стоит на месте самой надписи
 function status(){
  const t=asOf(),wait=state==='loading',bt=bankOld();
- $('st').textContent=manual?L.manual:wait&&told?L.loading:bt?L.aged(when(bt)):outdated()?L.aged(t):wait?'':!live?(off?L.net.backup:L.fallback)(t):state==='fail'?L.old(t):told?(live.s?L.second:L.got)(t):'';
+ $('st').textContent=manual?L.manual:bt?L.aged(when(bt)):outdated()?L.aged(t):wait?'':!live?(off?L.net.backup:L.fallback)(t):state==='fail'?L.old(t):'';
  const far=apart();if(far&&$('apart').hidden)settle();$('apart').hidden=!far;if(far)$('apart').textContent=L.apart(far[0],percent(far[1],0));
  $('check').querySelector('small').textContent=manual||chosen()?L.vs:L.real;
+ PIG.tick();
 }
 // Валюта из списка, по которой источники расходятся сильнее всего, если это больше GAP
 function apart(){
@@ -346,7 +355,7 @@ let busy=false;
 // Правила выбора источника те же, что в Rates.fetch
 async function refresh(){
  if(busy||manual||shut())return;
- busy=true;state='loading';$('rf').classList.add('spin');status();
+ busy=true;state='loading';status();
  const check=!spare||Date.now()-past(spare.f||0)>12*HOUR?second():null; // для сверки хватает двух раз в день
  let a=null,helped=false;
  try{
@@ -364,7 +373,7 @@ async function refresh(){
  else if((a||helped)&&live)live={...live,f}; // сеть есть, а сохранённые курсы ещё свежие
  if(live!==was)ls.set('fx-live',live);
  state=a||helped?'ok':'fail';settled=true;
- busy=false;$('rf').classList.remove('spin');
+ busy=false;
  renew();
  if(check)check.then(status);
 }
@@ -387,7 +396,7 @@ $('list').addEventListener('focusin',e=>{
 });
 // В английском запятая делит тысячи, но набранная с клавиатуры означает дробную часть. Вставленное целиком разбирает pasted
 let was=null;
-document.addEventListener('beforeinput',e=>{const i=e.target;was=i.dataset&&(i.dataset.c||i.dataset.own||i.dataset.hand||i.dataset.sum)?{i,n:i.value.length,s:i.selectionStart,e:i.selectionEnd}:null},true);
+document.addEventListener('beforeinput',e=>{const i=e.target;was=i.dataset&&(i.dataset.c||i.dataset.own||i.dataset.hand||i.dataset.sum||i.dataset.pi)?{i,n:i.value.length,s:i.selectionStart,e:i.selectionEnd}:null},true);
 function comma(e){
  const i=e.target,p=i.selectionStart;
  if(e.data===','){if(lang==='en'&&i.value[p-1]===',')i.setRangeText('.',p-1,p,'end');return}
@@ -404,13 +413,14 @@ $('quick').addEventListener('click',e=>{
  if(b.id==='clr'){amt=NaN;draw(false);save();$('i-'+act).focus();return}
  amt=+b.dataset.q;draw(false);save();
 });
-$('rf').addEventListener('click',()=>{
+/** «Обновить вручную» в подвале */
+const byHand=()=>{
  if(manual)dialog(`<h2>${esc(L.reset)}${lang==='fr'?'\u202F':''}?</h2><div class="bt"><button type="button" class="wide" data-close>${L.cancel}</button><button type="button" class="wide fill" id="autoGo" data-close>${L.resetYes}</button></div>`);
  else if(!busy)once(()=>{
   clearTimeout(told);told=1;
   return Promise.all([refresh(),loadAdd(),loadAir()]).then(()=>{told=setTimeout(()=>{told=0;status()},4000);status()});
  });
-});
+};
 $('dlg').addEventListener('click',e=>{if(e.target.id==='autoGo'){manual=null;pick();save();draw(false);refresh();if(!off){loadAdd();loadAir()}}});
 
 // Над клавиатурой: быстрые суммы переезжают сюда на время ввода, знаков действий на цифровой клавиатуре нет
@@ -528,6 +538,9 @@ const PIC={
  news:'<path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
  legal:'<path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/>',
  privacy:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+ pig:'<path d="M5 14.200c0-2.900 2.700-4.900 6.200-4.900h1.900c1 0 1.900.150 2.700.450L18.300 8.200v3.100c.6.600 1.100 1.200 1.400 1.900h1.500v3.400h-1.600c-.5.800-1.100 1.400-1.900 1.900v2.300h-2.900v-1.300h-4.500v1.300H7.400v-2.300C5.900 17.600 5 16.100 5 14.200z"/><path d="M5 14c-1.300 0-2.200-.7-2.200-2"/><circle cx="10.800" cy="4.300" r="2.300"/><path d="M16.100 13.100v.010"/>', // рисунок свой
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ minus:'<path d="M5 12h14"/>',
  share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.300 10.800l6.400-3.500M8.300 13.200l6.400 3.500"/>',
  again:'<path d="M4 12a8 8 0 1 0 2.340-5.660"/><path d="M4 4v5h5"/>',
  find:'<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>',
@@ -636,8 +649,8 @@ const diary=()=>{
  const d=ls.get('fx-booths')||{},ok=c=>/^[A-Z]{3}$/.test(c);
  return {by:d.by===1?1:0,x:(Array.isArray(d.x)?d.x:[]).filter(e=>e&&e.t>0&&ok(e.b)&&e.k&&e.m&&Object.keys(e.k).length&&Object.entries(e.k).every(([c,k])=>ok(c)&&e.m[c]>0&&Array.isArray(k)&&(k[0]>0||k[1]>0)))};
 };
-const dayTitle=t=>{const n=Math.round((midnight(Date.now())-midnight(t))/DAY),d=new Date(t).toLocaleDateString(L.loc,{day:'numeric',month:'long',...(n>300?{year:'numeric'}:{})});return n===0||n===1?[L.days[n],d]:[d]};
-const clock=t=>new Date(t).toLocaleTimeString(L.loc,{hour:'2-digit',minute:'2-digit'});
+const dayTitle=t=>{const n=Math.round((midnight(Date.now())-midnight(t))/DAY),d=dateIn(new Date(t),{day:'numeric',month:'long',...(Math.abs(n)>300?{year:'numeric'}:{})});return n===0||n===1?[L.days[n],d]:[d]};
+const clock=t=>dateIn(new Date(t),{hour:'2-digit',minute:'2-digit'});
 const nextNo=()=>1+Math.max(0,...diary().x.filter(e=>sameDay(e.t)).map(e=>+e.n||0));
 function boothAdd(){
  const {b}=hand,all=market(),d=diary(),k={},m={};let t=Date.now();while(d.x.some(e=>e.t===t))t++;
@@ -1146,7 +1159,7 @@ function loadChart(){
  return Promise.all([rates(),banks]);
 }
 /** День истории словами. Пояс всегда UTC: в местном восточнее UTC+12 вышел бы следующий день */
-const dayText=(n,o)=>new Date(n*DAY).toLocaleDateString(L.loc,{day:'numeric',month:'short',...o,timeZone:'UTC'});
+const dayText=(n,o)=>dateIn(new Date(n*DAY),{day:'numeric',month:'short',...o,timeZone:'UTC'});
 const bankName=k=>inLang(add.b[k].name),bankShort=k=>inLang(add.b[k].short);
 /** Банки, у которых есть история или курс, по алфавиту */
 const chartBanks=()=>Object.keys(add.b).filter(k=>answers(add.b[k])||year&&has(year.b,k)).sort((p,q)=>bankName(p).localeCompare(bankName(q),L.loc));
@@ -1382,7 +1395,7 @@ const feats=()=>[
  [featGo('booths',L.booths,'log',L.nick.booths),featGo('chart',L.chart,'chart')],
  [...(N?[featGo('widget',L.addRow,'widget')]:[]),featGo('addons',L.ad.title,'addon')]
 ].map((r,i)=>`<div class="fr${i>1?' low':''}">${r.join('')}</div>`).join('')
- +[add,air].filter(Boolean).map(({e,d})=>`<div class="fr low my"><button type="button" class="fe" data-go="${e.kind?'air':'banks'}" data-k="my-${e.id}">${text(inLang(e.title),'',e.kind?'air':'bank')}${e.kind?`<span class="aq">${airDot(d.aqi)}${d.aqi}</span>`:''}${ICON.go}</button></div>`).join('');
+ +PIG.tile()+[add,air].filter(Boolean).map(({e,d})=>`<div class="fr low my"><button type="button" class="fe" data-go="${e.kind?'air':'banks'}" data-k="my-${e.id}">${text(inLang(e.title),'',e.kind?'air':'bank')}${e.kind?`<span class="aq">${airDot(d.aqi)}${d.aqi}</span>`:''}${ICON.go}</button></div>`).join('');
 const SCREENS={
  // Открывает шестерёнка: сверху возможности плитками, под ними настройки одним списком
  settings:{title:()=>L.menu,html:()=>
@@ -1394,6 +1407,7 @@ const SCREENS={
    `<button type="button" class="item" id="langRow" data-k="langRow">${text(L.lang,picked?L.name:L.modes[0],'lang')}${ICON.go}</button>`)
   +group(L.gCur,go('currencies',L.curs,shown().slice(0,8).join(', ')+(shown().length>8?'…':''),'cur'))
   +group(L.gRates,toggle('tgAuto',auto,L.auto,off?L.net.wait:manual?L.paused:L.autoHint,'sync'))
+  +PIG.menu()
   +group(L.gData,toggle('tgOff',off,L.net.t,L.net.hint,'nonet'),
    `<button type="button" class="item" id="fileRow" data-k="fileRow">${text(L.file.t,L.file.hint,'file')}${ICON.go}</button>`,
    `<button type="button" class="item" id="wipeRow" data-k="wipeRow">${text(L.wipe.t,L.wipe.hint,'wipe')}${ICON.go}</button>`)
@@ -1558,14 +1572,14 @@ function open(n){
  el.className='screen';el.id='s-'+n;el.style.zIndex=10+stack.length;
  el.innerHTML=`<div class="bar"><div class="wrap"><button type="button" class="bk" data-back>${ICON.back}</button><h2></h2>${s.side?'<span class="bs"></span>':''}</div></div><div class="wrap body"></div>${s.foot?'<div class="foot"><div class="wrap"></div></div>':''}`;
  el.from=document.activeElement;
- if(s.open)s.open();
+ if(s.open)s.open();if(s.translate===false)el.translate=false;
  $('screens').append(el);stack.push(n);
  fill(n);layers();el.querySelector('.bk').focus({preventScroll:true});
  if(n==='chart')loadChart();
 }
 function back(){
  const n=stack.pop();if(!n)return false;
- dr=null;
+ dr=null;if(SCREENS[n].bye)SCREENS[n].bye();
  const el=$('s-'+n);el.remove();layers();
  const p=stack[stack.length-1];
  if(p&&SCREENS[p].gone&&SCREENS[p].gone())return back();
@@ -1693,8 +1707,8 @@ $('screens').addEventListener('keydown',e=>{const i=e.target;if(e.key!=='Enter'|
 
 // Порядок валют. Двигаем соседей, а не саму строку: иначе браузер теряет захват пальца
 let dr=null;
-const scroller=()=>$('s-currencies');
-const readOrder=()=>setSel([...$('items').children].map(e=>e.dataset.c));
+const scroller=()=>$('s-pcur')||$('s-currencies');
+const readOrder=()=>{const l=[...$('items').children].map(e=>e.dataset.c);if($('s-pcur'))PIG.order(l);else setSel(l)};
 $('screens').addEventListener('pointerdown',e=>{
  const h=e.target.closest('.grip');if(!h||dr)return;
  const el=h.closest('.it');dr={el,id:e.pointerId,y:e.clientY+scroller().scrollTop,top:el.offsetTop};
@@ -1724,7 +1738,7 @@ const REPLONG=1500,LINK=1900; // LINK: Chrome на Windows молча не от�
 let rept={x:'',more:true}; // написанное держится, пока открыто приложение: за снимком экрана уходят и возвращаются
 let lastSeen=''; // последний экран, кроме меню и этого
 const phone=()=>N&&N.phone?N.phone():'';
-const seenName=()=>{const n=lastSeen==='bank'?'banks':lastSeen;return n&&!(SCREENS[n].can&&!SCREENS[n].can())?SCREENS[n].title():L.rep.main}; // у экрана банка в заголовке сам банк, его не называем
+const seenName=()=>{if(['pile','step','pcur'].includes(lastSeen))return L.pig.name;const n=lastSeen==='bank'?'banks':lastSeen;return n&&!(SCREENS[n].can&&!SCREENS[n].can())?SCREENS[n].title():L.rep.main}; // у экрана банка в заголовке сам банк, а у экрана копилки валюта: их не называем
 function repTech(){
  const web=N&&/Chrome\/(\d+)/.exec(navigator.userAgent);
  return[`${L.rep.app[N?0:1]} ${VERSION}`,phone(),web?`WebView ${web[1]}`:'',`${L.rep.lang}: ${L.name}`,`${L.rep.before}: ${seenName()}`].filter(Boolean).join('\n').replace(/\u00ad/g,''); // мягкие переносы нужны экрану, а не письму
@@ -1752,7 +1766,7 @@ const noMail=ok=>dialog(`<h2>${esc(N?L.rep.none:L.rep.t)}</h2><p>${esc(ok?L.rep.
 async function sendLetter(){
  const s=letter(),subject='bangarang exchange: '+L.rep.t;
  if(N&&N.mail){
-  if(N.mail(MAIL,subject,s))return;
+  if(N.mail(mailTo(s),subject,s))return; // Gmail читает только ссылку, другие программы только тему и текст отдельно: отдаём и так и так
   return noMail(await copyLetter());
  }
  let url=mailTo(s);
@@ -1762,8 +1776,9 @@ async function sendLetter(){
 
 // ---------- окно поверх
 function dialog(html){
- const d=$('dlg');
+ const d=$('dlg');d.translate=true;
  d.innerHTML=`<div class="dl"><button type="button" class="x" data-close aria-label="${esc(L.close)}">${ICON.x}</button>${html}</div>`;
+ {const h=d.querySelector('h2');if(h){h.id='dlgT';d.setAttribute('aria-labelledby','dlgT')}else d.removeAttribute('aria-labelledby')}
  if(!d.open)d.showModal();else{const f=d.querySelector('[autofocus]');if(f)f.focus({preventScroll:true})} // окно сменилось на месте: браузер сам курсор уже не поставит
  d.scrollTop=0;
 }
@@ -1805,12 +1820,12 @@ $('dlg').addEventListener('click',e=>{
  picked=b.dataset.lang;lang=langNow();L=LANGS[lang];build();save();$('dlg').close();if(stack.includes('settings'))fill('settings');
 });
 
-// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, список банков, график, готово
+// ---------- начальная настройка: приветствие, цвет, валюты, виджет, обменники, копилка, список банков, график, готово
 const NEAR=['AMD','RUB','USD','EUR','GEL','TRY','IRR','AED','KZT','IQD']; // Армения и соседи
 const DOTS=[...SOLID.slice(0,6).map(c=>[c,null]),...GRAD.slice(0,6),...SOLID.slice(6).map(c=>[c,null]),...GRAD.slice(6)];
 let su=null; // n — шаг, mine — валюты в порядке нажатий, extra — найденные поиском, find — открыт ли поиск, first — первый ли запуск
 const pins=()=>!!(N&&N.canPin&&N.canPin()); // не всякий главный экран умеет добавлять виджет по кнопке
-const suBar=()=>{const p=pins(),all=p?6:5,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
+const suBar=()=>{const p=pins(),all=p?7:6,at=p||su.n<4?su.n:su.n-1;return`<div class="su-bar"><span class="dots" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<at?' class="on"':''}></i>`).join('')}</span><span>${esc(L.su.step(at,all))}</span>${at<all?`<button type="button" data-k="skip" data-su="end">${esc(L.su.skipAll)}</button>`:''}</div>`};
 const suFoot=(why='')=>`<div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide fill" data-k="next" data-su="next"${why?' disabled':''}>${esc(why||L.su.next)}</button></div></div>`;
 const suName=c=>`<span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span>`;
 const suNum=c=>{const i=su.mine.indexOf(c);return`<i class="num">${i<0?'':i+1}</i>`};
@@ -1844,6 +1859,11 @@ function suBanks(){
  return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="fld"><b>${fmt(v)}</b><b>${a} ${esc(tag(a))}</b></div>
 <div class="card brs"><div class="br bhd"><span class="bn">${esc(L.bn.bank)}</span>${COLS.map((c,i)=>`<b aria-pressed="${!i}">${c}${i?'':'\u00a0↓'}<small>${esc(L.cols[i])}</small></b>`).join('')}</div>${[[.99,1.02],[.98,1.015],[.965,1.03]].map((k,i)=>`<div class="br${i?'':' win'}"><span class="bn">${esc(L.su.ab[i])}</span>${num(near3(p*k[0]),1)}${num(near3(p*k[1]))}</div>`).join('')}</div></div>`;
 }
+/** Образец копилки: три первые валюты и сколько это вместе */
+function suPig(){
+ const l=(su.mine.length>1?su.mine:shown()).slice(0,3),m=market(),v=l.map((c,i)=>[c,+([500,400,150][i]/m.USD*m[c]).toPrecision(1)]),all=c=>cash(v.reduce((a,[x,n])=>a+n/m[x]*m[c],0),c);
+ return`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="pgt"><small>${L.pig.su.all}</small><b>${all(l[0])}</b><div class="oth">${l.slice(1).map(c=>`<b>${all(c)}</b>`).join('')}</div></div><div class="card pls">${v.map(([c,n])=>`<div class="item">${text(nameOf(c))}<span class="pm"><b>${cash(n,c)}</b></span></div>`).join('')}</div></div>`;
+}
 // Образец графика: числа выдуманы, поэтому подписан «Пример» и без настоящих названий
 const SX=[['var(--mute)',' chm',[26,22,25,18,20,14,17,12,15,10]],['var(--good)','',[52,47,50,42,45,36,40,34,33,28]],['var(--L,#257de0) var(--D,#338ced)','',[70,72,64,66,58,63,56,60,54,55]]];
 const suChart=()=>`<div class="sux" aria-hidden="true"><small class="ext">${esc(L.su.ex)}</small><div class="card"><div class="chg"><div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="gl" d="M0 25H100M0 50H100M0 75H100"/>${SX.map(([c,k,y])=>`<path class="ln${k}" style="--p:${c}" d="M${y.map((v,i)=>(i*100/9).toFixed(1)+' '+v).join('L')}"/>`).join('')}</svg></div><div class="chl">${SX.map(([c,,y],i)=>`<span style="--p:${c};top:calc(var(--ph)*${y[9]/100})">${esc([L.ch.tabs[0],...L.su.ab][i])}</span>`).join('')}</div></div><div class="chp">${L.spans.map((s,i)=>`<b aria-pressed="${i===1}"><span>${esc(s)}</span></b>`).join('')}</div></div></div>`;
@@ -1854,9 +1874,10 @@ const STEPS=[
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.cur)}</h2><p class="note">${esc(L.su.order)}</p><div class="near">${[...NEAR,...su.extra].map(c=>`<button type="button" data-cur="${c}" data-k="cur${c}" aria-pressed="${su.mine.includes(c)}">${suName(c)}${suNum(c)}</button>`).join('')}</div><button type="button" class="wide su-find" data-k="find" data-su="find">${svg('find')}${esc(L.su.find)}</button></div>${suFoot([L.su.need,L.su.more][su.mine.length])}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.wt)}</h2><p>${esc(L.su.wx)}</p><div class="wall">${wTiles()}</div></div><div class="foot"><div class="wrap"><button type="button" class="wide" data-k="back" data-su="back">${esc(L.back)}</button><button type="button" class="wide${su.added?' fill':''}" data-su="next">${esc(su.added?L.su.next:L.su.skip)}</button></div></div>`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.bt)}</h2><p>${esc(L.su.bx)}</p>${suBoard()}${suList([['hand',L.hand,L.su.at[0]],['log',L.booths,L.su.bh]])}</div>${suFoot()}`,
+ ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${L.pig.su.t}</h2><p>${L.pig.su.p}</p>${suPig()}${suList([['pig',...L.pig.su.l[0]],['privacy',...L.pig.su.l[1]]])}</div>${suFoot()}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.lt)}</h2><p>${esc(L.su.lx)}</p>${suBanks()}<p class="note">${esc(L.su.ln)}</p></div>${suFoot()}`,
  ()=>`<div class="wrap su-body">${suBar()}<h2 tabindex="-1">${esc(L.su.kt)}</h2><p>${esc(L.su.kx)}</p>${suChart()}<h3>${esc(L.su.on)}</h3><ol class="how">${L.su.how.map((x,i)=>`<li>${svg(['gear','addon','chart'][i])}<span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.su.kn)}</p></div>${suFoot()}`,
- ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].map((x,i)=>[...x,L.su.at[i]]))}</div>${suEndFoot(['go',L.hiGo,1])}`
+ ()=>`<div class="su-top"><b class="nm" aria-hidden="true">bangarang exchange</b><button type="button" class="cat big" id="suCat" aria-label="${esc(L.pet)}"><span aria-live="polite"></span></button></div><div class="su-sheet"><h2 tabindex="-1">${esc(L.su.end)}</h2>${suList([['hand',L.hand],['chart',L.chart],['gear',L.su.rest],['bank',L.bn.title]].flatMap((x,i)=>[[...x,L.su.at[i]],...(i===1?[['pig',...L.pig.su.l[0]]]:[])]))}</div>${suEndFoot(['go',L.hiGo,1])}`
 ];
 const suFindHtml=()=>`<div class="bar"><div class="wrap"><button type="button" class="bk" data-su="back" aria-label="${esc(L.back)}">${ICON.back}</button><h2>${esc(L.su.find)}</h2></div></div><div class="wrap su-body"><input class="find" id="suFind" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div id="suFound"></div></div>`;
 function suFound(){
@@ -1969,6 +1990,13 @@ const readBooths=a=>(Array.isArray(a)?a:[]).slice(-BOOTHS).map(e=>{
  return Object.keys(k).length?{t:e.t,b:e.b,k,m,n:inRange(e.n,1,1e4)?Math.floor(e.n):1,c:typeof e.c==='string'?e.c.slice(0,60):''}:null;
 }).filter(Boolean);
 
+/** Выбрать файл: настройки или копия копилки, разберёт offerFile */
+function pickFile(){
+ if(N){N.openFile();return}
+ let i=$('fromFile');if(i)i.remove();
+ i=document.createElement('input');i.type='file';i.id='fromFile';i.hidden=true;i.accept='.json,.txt,application/json,text/plain';document.body.append(i); // вне страницы Safari мог бы его забыть
+ i.addEventListener('change',async()=>{const f=i.files[0];i.remove();if(f)offerFile(f.size>4*FILE_MAX?'':await f.text().catch(()=>''))});i.click(); // не прочитался: удалён или лежит в облаке без сети
+}
 const canSend=()=>{try{return !!(N?N.sendFile:navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.txt',{type:'text/plain'})]}))}catch(e){return false}};
 function moveIt(){
  const F=L.file,row=(k,ic)=>`<button type="button" class="item" data-file="${k}">${text(...F.by[k],ic)}</button>`; // загрузка отдельной карточкой (просьба пользователя, 28.12.2026)
@@ -1985,7 +2013,7 @@ function textIn(){ // курсор сразу в поле только с мыш
 }
 $('dlg').addEventListener('click',async e=>{
  const b=e.target.closest('#txCopy,#txGo');if(!b)return;
- if(b.id==='txGo'){if(unpack($('txIn').value))offerFile($('txIn').value);else $('txBad').textContent=L.file.badText;return}
+ if(b.id==='txGo'){if(unpack($('txIn').value)||PIG.isCopy($('txIn').value))offerFile($('txIn').value);else $('txBad').textContent=L.file.badText;return}
  const f=$('txOut');f.focus();f.select();
  let ok=false;try{ok=document.execCommand('copy')}catch(x){}
  if(!ok)try{await navigator.clipboard.writeText(f.value);ok=true}catch(x){}
@@ -1993,16 +2021,13 @@ $('dlg').addEventListener('click',async e=>{
 });
 $('dlg').addEventListener('click',e=>{
  const b=e.target.closest('[data-file]');if(!b)return;
+ PIG.filed(false); // о сохранении копии копилки ответа больше не ждём
  const k=b.dataset.file,d=new Date(),name=`bangarang-exchange-${[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}.json`;
  if(k==='text'){textOut();return}
  if(k==='paste'){textIn();return}
  $('dlg').close();
- if(N){if(k==='open')N.openFile();else N[k+'File'](name,pack(1));return}
- if(k==='open'){
-  let i=$('fromFile');if(i)i.remove();
-  i=document.createElement('input');i.type='file';i.id='fromFile';i.hidden=true;i.accept='.json,.txt,application/json,text/plain';document.body.append(i); // вне страницы Safari мог бы его забыть
-  i.addEventListener('change',async()=>{const f=i.files[0];i.remove();if(f)offerFile(f.size>FILE_MAX?'':await f.text().catch(()=>''))});i.click();return; // не прочитался: удалён или лежит в облаке без сети
- }
+ if(k==='open'){pickFile();return}
+ if(N){N[k+'File'](name,pack(1));return}
  // .json браузеры через «Поделиться» не отдают, .txt отдают
  const send=k==='send',f=new File([pack(1)],send?name.replace('.json','.txt'):name,{type:send?'text/plain':'application/json'});
  if(send){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')tell(L.file.fail)});return}
@@ -2012,7 +2037,7 @@ let brought=null; // прочитанный файл, пока человек р
 /** Чужие курсы показываем числами: «Свои курсы» без них читалось бы как «ваши останутся» */
 const ownLine=(m,[b,...cs])=>{const l=cs.filter(c=>m[c]).map(c=>{const x=m[c]/m[b];return x>=1?`1 ${b} = ${six(x)} ${c}`:`1 ${c} = ${six(1/x)} ${b}`});return l.slice(0,4).map(x=>x.replace(/ /g,'\u00a0')).join(', ')+(l.length>4?'…':'')};
 function offerFile(s){
- const x=unpack(s);if(!x){tell(L.file.bad);return}
+ const x=unpack(s);if(!x){if(!PIG.offer(s))tell(L.file.bad);return}
  brought=x;settle(); // второе из двух быстрых нажатий попало бы в «Загрузить» этого окна, и вопрос проскочил бы
  // Файл может только убавить сеть, и окно об этом говорит. Включить её, снять «Без интернета» или выключить проверку новых версий он не может
  x.fx.auto=x.fx.auto&&auto;x.fx.off=x.fx.off||off;x.fx.upd=updAuto;
@@ -2048,12 +2073,15 @@ async function bring(){
 }
 /** Android выбрал или сохранил файл. Прочитанный ждёт в Java: пока было открыто системное окно, страницу могли выгрузить */
 function fileIn(){const s=N&&N.takeFile?N.takeFile():null;if(s===null||s===undefined)return false;offerFile(s);return true}
-window.fxFile=how=>{if(su)return;if(how==='open')fileIn();else tell(how==='saved'?L.file.done:L.file.fail)};
+window.fxFile=how=>{
+ if(how!=='open')PIG.filed(how!=='error');if(su)return;
+ if(how==='open')fileIn();else tell(how==='saved'?L.file.done:how==='unsure'?L.file.unsure:L.file.fail);
+};
 
 const HOLD=2000;
 function wipeAsk(){
  const X=L.wipe;
- dialog(`<h2>${esc(X.ask)}</h2><p>${esc(X.p)}</p>${[X.not,off&&X.off].filter(Boolean).map(t=>`<p class="note">${esc(t)}</p>`).join('')}<div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide hold" id="wipeGo"><i></i><span>${esc(X.yes)}<small>${esc(X.hold)}</small></span></button></div>`);
+ dialog(`<h2>${esc(X.ask)}</h2><p>${esc(X.p)}</p>${[PIG.copyNote(),X.not,off&&X.off].filter(Boolean).map(t=>`<p class="note">${esc(t)}</p>`).join('')}<div class="bt"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide hold" id="wipeGo"><i></i><span>${esc(X.yes)}<small>${esc(X.hold)}</small></span></button></div>`);
  // Держать две секунды (просьба пользователя, 28.12.2026): случайно не сотрёшь. Клавиатурой так же, Enter или пробел
  const b=$('wipeGo');let t=0;
  const stop=()=>{clearTimeout(t);t=0;b.classList.remove('on')},start=()=>{if(t)return;b.classList.add('on');t=setTimeout(()=>{if(b.isConnected&&$('dlg').open)wipeAll()},HOLD)};
@@ -2063,10 +2091,11 @@ function wipeAsk(){
  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}else stop()});
  b.addEventListener('keyup',stop);b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function wipeAll(){
+async function wipeAll(){
  sealed=true;clearTimeout(rawTimer);
  try{for(const k of Object.keys(localStorage))if(k.startsWith('fx'))localStorage.removeItem(k)}catch(x){}
  newMark();
+ if(!N)await PIG.wipe(); // копилка и её ключ. В приложении их стирает сам N.wipe
  if(N&&N.wipe)N.wipe(); // настройки Android, виджеты, временные файлы; затем приложение запускается заново и удаляет папку WebView
  restart();
 }
@@ -2188,7 +2217,7 @@ function bit(html,css,frames,opt){
 const place=()=>{const c=cat.getBoundingClientRect(),h=head.getBoundingClientRect();return{x:c.left-h.left,y:c.top-h.top,w:h.width,h:h.height}};
 const move=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scaleX(${s})`;
 // Рисунки сюрпризов на листе fun.png: место, ширина, высота. Рисует и вписывает сюда tools/art.py
-const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27],cr1:[1450,45,27],cr2:[1496,45,27],bx:[1542,28,18],beye:[1571,9,3],oops:[1581,37,30],run1:[1619,38,25],run2:[1658,38,25],ms1:[1697,22,8],ms2:[1720,22,8],ms3:[1743,13,15],ms4:[1757,16,16],bang:[1774,7,15],mb1:[1782,23,14],mb2:[1806,23,14],smog4:[1830,11,7],ak0:[1860,44,36],akf1:[1920,44,36],akf2:[1980,44,36],ak1:[2040,44,36],ak2:[2100,44,36],ak3:[2160,44,36],ak4:[2220,44,36],ak5:[2280,44,36],akt1:[2340,44,36],akt2:[2400,44,36],akl1:[2460,44,36],akl2:[2520,44,36],akl5:[2580,44,36]},SHEET=2674;
+const ART={dance1:[0,32,30],dance2:[33,32,30],dance3:[66,32,30],dance4:[99,32,30],mess1:[132,26,25],mess2:[159,26,25],bowl:[186,26,12],bigbowl:[213,30,11],pasta:[244,30,16],plate:[275,30,16],ball:[306,6,6],khin:[313,14,13],tail:[328,4,5],rose:[333,14,25],bird1:[348,15,25],bird2:[364,15,25],fly1:[380,22,11],fly2:[403,22,11],axo1:[426,21,8],axo2:[448,20,8],axo3:[469,17,11],axo4:[487,17,11],bub:[505,30,30],bub1:[536,5,5],hk1:[542,52,35],hk2:[595,52,35],hk3:[648,52,35],hk4:[701,52,35],hk5:[754,52,35],puck:[807,6,3],fish:[814,11,8],goal:[826,30,28],lamp:[857,5,4],sm0:[863,44,40],sm1:[908,44,40],sm2:[953,44,40],sm3:[998,44,40],sm4:[1043,44,40],fc_calm:[1088,17,13],fc_cough:[1106,17,13],fc_firm:[1124,17,13],fc_suck:[1142,17,13],fc_gulp:[1160,17,13],fc_full:[1178,17,13],fc_itch:[1196,17,13],fc_boom:[1214,17,13],fc_dizzy:[1232,17,13],fc_hic:[1250,17,13],fc_up:[1268,17,13],fc_glad:[1286,17,13],smog1:[1304,40,18],smog2:[1345,27,13],smog3:[1373,15,8],fresh:[1389,13,8],leaf:[1403,7,6],flower1:[1411,6,11],flower2:[1418,6,11],aqi:[1425,24,27],cr1:[1450,45,27],cr2:[1496,45,27],bx:[1542,28,18],beye:[1571,9,3],oops:[1581,37,30],run1:[1619,38,25],run2:[1658,38,25],ms1:[1697,22,8],ms2:[1720,22,8],ms3:[1743,13,15],ms4:[1757,16,16],bang:[1774,7,15],mb1:[1782,23,14],mb2:[1806,23,14],smog4:[1830,11,7],ak0:[1860,44,36],akf1:[1920,44,36],akf2:[1980,44,36],ak1:[2040,44,36],ak2:[2100,44,36],ak3:[2160,44,36],ak4:[2220,44,36],ak5:[2280,44,36],akt1:[2340,44,36],akt2:[2400,44,36],akl1:[2460,44,36],akl2:[2520,44,36],akl5:[2580,44,36],ngs:[2625,13,7],ngsd:[2639,13,7],ngt:[2653,13,7],ngtd:[2667,13,7],geta:[2681,30,4],soy:[2712,11,5],lant:[2724,9,13],sc_look:[2734,15,14],sc_open:[2750,15,14],sc_chew:[2766,15,14],sc_glad:[2782,15,14]},SHEET=2847;
 const art=(n,s=3,f=1)=>{const [x,w,h]=ART[n];return`<i class="art" style="width:${w*s}px;height:${h*s}px;background:url(fun.png) ${-x*s}px 0/${SHEET*s}px auto;transform:scaleX(${f})"></i>`};
 const prop=(html,x,y)=>{const e=document.createElement('span');e.innerHTML=html;e.style.cssText=`left:${x}px;top:${y}px`;fx.append(e);return e};
 const stage=()=>{const h=head.getBoundingClientRect(),b=$('yard').getBoundingClientRect(),yw=$('yard').clientWidth-60,y=b.bottom-h.top-45;cx=Math.min(cx,yw);cat.style.transform=move(cx,0,0,flip);return{w:h.width,h:h.height,y,yw,ox:b.left-h.left,floor:y+45}};
@@ -2449,6 +2478,77 @@ const FUN={
    await Promise.all([off(e,31*s),off(box,30*s),off(yard,40)]);
   }finally{line.cancel();$('say').style.top='';for(const q of sky)q.drift.cancel()}
  },
+ async sushi(){
+  // суши-бар: коту принесли нигири, прилетел попугай; чокнулись кусочками, макнули в соус, съели.
+  // Всё на одном холсте, точка — пиксель кота. u — расстояние от середины, k — чья сторона: 1 кот слева, -1 попугай справа
+  const p=stage(),s=3,W=Math.ceil(p.w/s),H=Math.ceil(p.h/s),m=W>>1,top=H-10,ny=Math.max(0,top-36),mark=prop(art('ngs'),0,0),pic=new Image();
+  pic.src=getComputedStyle(mark.firstChild).backgroundImage.slice(5,-2);mark.remove();
+  const e=prop(`<canvas width="${W}" height="${H}" style="display:block;width:${W*s}px;height:${H*s}px;image-rendering:pixelated"></canvas>`,0,0),g=e.firstChild.getContext('2d');
+  const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  // рисунок с листа: середина cx, верх y, f -1 — отражён; строки с r0 по r1; сколько откушено слева (bite) в долях
+  const put=(n,cx,y,f=1,r0=0,r1=ART[n][2],bite=0)=>{const [X,w]=ART[n],b=Math.round(w*bite);if(b>=w)return;g.save();g.translate(Math.round(cx-w/2)+(f<0?w:0),Math.round(y)+r0);g.scale(f,1);g.drawImage(pic,X+b,r0,w-b,r1-r0,b,0,w-b,r1-r0);g.restore()};
+  const line=(c,x0,y0,x1,y1,w=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1),o=w>>1;for(let i=0;i<=n;i++)box(c,x0+(x1-x0)*i/n-o,y0+(y1-y0)*i/n-o,w,w)};
+  // крыло попугая от плеча до кончика: сверху тёмное, книзу светлеет, край белый и зубчиками, как у него на спине
+  const wing=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0)||1,dx=(x1-x0)/L,dy=(y1-y0)/L,nx=dx<0?dy:-dy,ny=dx<0?-dx:dx;
+   for(let i=0;i<=L*2;i++){const a=i/2,q=a/L,w=q<.35?4+q*8:7-(q-.35)*5.4,cut=(Math.floor(a)%4===3?1:0);for(let j=0;j<(w-cut)*2;j++){const v=j/2/w;box(v<.24?'#5b5c68':v<.52?'#83848f':v<.76?'#c3c4cb':'#ffffff',x0+dx*a+nx*(j/2-1.5),y0+dy*a+ny*(j/2-1.5),1,1)}}};
+  const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),seg=(t,a,b)=>ease((t-a)/(b-a));
+  // дорожка: [время, значения…], между ними плавно
+  const along=(K,t)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1]||a;return a.slice(1).map((v,j)=>v+(b[j+1]-v)*seg(t,a[0],b[0]))};
+  // кончик палочек (u, y) и лапа (u, y), y от стойки вверх
+  const hold=(mu,my,hu,hy)=>[[3.9,26,9,29,9],[4.35,17,-14,29,-7],[5,17,-14,29,-7],[5.4,8,-5,21,-9],[5.65,8,-5,21,-9],[6.1,11,-14,24,-7],[6.5,16,-15,28,-7],[6.68,6,-15,19,-7],[6.8,6,-15,19,-7],[6.98,9,-15,22,-7],[7.75,9,-15,22,-7],[8.2,20,-13,31,-10],[8.45,20,-4,31,-6],[8.6,20,-7,31,-7],[8.75,20,-4,31,-6],[9.2,20,-13,29,-8],[9.65,mu,my,hu,hy],[11.3,mu,my,hu,hy],[11.7,17,-9,28,-6],[12.1,26,9,29,9]];
+  const side=[{k:1,n:'ngs',c:'#b2b8c8',tip:'#d6dbe6',stick:'#f2c879',sh:30,K:hold(26,-9,16,-5)},{k:-1,n:'ngt',stick:'#ff7d6b',sh:33,K:hold(23,-10,16,-4)}];
+  const PICK=5.5,HIT=6.68,DIP=8.45,BITE=[9.75,10.45,11.1],END=13.2,flakes=[...Array(12)].map((_,i)=>[i/12*6.28+rnd(-.2,.2),rnd(14,30)]);
+  const planks=['#4a2430','#43202c'];
+  const draw=t=>{
+   // стена, занавески, фонари
+   for(let y=0;y<H;y+=6)box(planks[y/6&1],0,y,W,6);
+   for(const x of [9,W-10]){const y=ny+2,l=g.createRadialGradient(x,y+6,1,x,y+6,22);l.addColorStop(0,`rgba(255,190,90,${.5+Math.sin(t*2+x)*.05})`);l.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=l;g.fillRect(x-22,y-16,44,44)}
+   box('#2a1a18',0,0,W,ny+2);
+   for(const x of [9,W-10])put('lant',x+.5,ny+1+Math.round(Math.sin(t*1.7+x)*.6));
+   const nw=Math.min(13,Math.floor((W-44)/6)),nn=Math.floor((W-44)/nw);
+   for(let i=0;i<nn;i++){const x=(W-nw*nn>>1)+i*nw,h=9+Math.round(Math.sin(t*1.6+i*.9)*.7);box(i&1?'#2f4a94':'#36549f',x,ny+1,nw-1,h);if(nw>8){const q=x+(nw>>1);box('#eef2ff',q-3,ny+5,4,2);box('#eef2ff',q-2,ny+4,2,4);box('#eef2ff',q+2,ny+4,1,4);box('#eef2ff',q+1,ny+5,1,2)}}
+   // кто сидит: кот входит слева, попугай прилетает
+   const come=seg(t,.35,1.3),walk=t<1.3?Math.abs(Math.sin(t*11))*2:0,lean=seg(t,6.55,6.7)*(1-seg(t,6.9,7.3))*2,nod=seg(t,3.35,3.5)*(1-seg(t,3.6,3.8))*2,joy=t>11.3?Math.abs(Math.sin((t-11.3)*7))*2:0,chew=(t>BITE[0]+.1&&t<11.3)?Math.round(Math.abs(Math.sin(t*13))):0;
+   const cx=m-35-(1-come)*(m-14)+lean,cy=top-22-walk+nod-joy;
+   const mouth=BITE.some(b=>t>b-.28&&t<b),done=t>BITE[2],bit=BITE.filter(b=>t>=b).length;
+   line('#7a8094',cx-9,top+1,cx-12,top-4+Math.sin(t*3)*1.5,3);line('#7a8094',cx-12,top-4+Math.sin(t*3)*1.5,cx-13+Math.sin(t*3),top-9,3);
+   box('#b2b8c8',cx-5,cy+12,11,3);box('#b2b8c8',cx-6,cy+15,13,H-cy);box('#d6dbe6',cx-2,cy+14,6,H-cy);
+   put(mouth?'sc_open':done?'sc_glad':bit?'sc_chew':t>6.6&&t<7.7?'sc_glad':'sc_look',cx+.5,cy+(bit&&!done?chew:0));
+   const bx=m+35,by=top-17;
+   if(t>2.2&&t<3.1){const q=(t-2.2)/.9,z=1-(1-q)**2;put(Math.floor(t*11)&1?'fly1':'fly2',bx+(1-z)*(m+10),by+4-(1-z)*16+Math.sin(q*9)*3*(1-q))}
+   else if(t>=3.1&&t<12.35){const sing=t>3.1&&t<3.9&&Math.floor(t*6)&1,y=by+nod-joy+(bit&&!done?chew:0)-(t<3.25?1:0);put(mouth||sing?'bird2':'bird1',bx-lean+.5,y,-1);if(bit&&!mouth&&(done||Math.floor(t*6)&1)){box('#fff07a',bx-lean-3,y+5,1,1);box('#5b5c68',bx-lean-4,y+5,2,1)}}
+   else if(t>=12.35){const q=(t-12.35)/.8;put(Math.floor(t*12)&1?'fly1':'fly2',bx-q*20,by+4-q*q*50)}
+   // лапы, палочки и кусочки на них; пока лапа ниже края, её закрывает стойка
+   const paws=under=>{if(t>3.9&&t<12.1)for(const o of side){
+    const [u,y,h0,hy]=along(o.K,t),hu=o.c?h0:Math.min(h0,26);if(hy>-4!==under)continue;
+    const on=t>=PICK&&bit<3,ate=on?BITE.reduce((a,b)=>a+seg(t,b,b+.12),0)/3*13:0,x=m-o.k*(u+ate),Y=top+y,hx=m-o.k*(hu+ate),hY=top+hy,gap=on?0:t>4.4&&t<5&&Math.floor(t*9)&1?0:2;
+    const far=Math.hypot(x-hx,Y-hY)||1,back=o.c?3:0,bx=hx-(x-hx)/far*back,by=hY-(Y-hY)/far*back,tx=x+(on?o.k*(bit*2.2-2):0);
+    const sx=m-o.k*(o.sh-lean);if(o.c)line(o.c,sx,top-5-joy,hx,hY,3);else wing(sx,top-7-joy,hx,hY-1);line(o.stick,bx,by-1,on?tx+o.k*2:x,Y-gap);
+    if(on)put(o.n+(t>DIP?'d':''),x,Y-3,o.k,0,7,bit/3);
+    line(o.stick,bx,by+1,tx,Y+(on?1:gap));if(o.c)box(o.tip,hx-1,hY-1,3,3);else{box('#83848f',hx-1,hY-2,1,3);box('#c3c4cb',hx+1,hY-1,1,3);box('#ffffff',hx-1,hY+1,1,2)}
+   }};
+   paws(true);
+   // стойка
+   box('#e2ae6f',0,top,W,3);box('#b87d45',0,top+3,W,1);box('#8b5433',0,top+4,W,H);for(let x=m%14;x<W;x+=14)box('#74432a',x,top+4,1,H);
+   // приносят: дощечка с нигири, за ней мисочки
+   const t0=(1-seg(t,1.4,2))*(W-m+20),stop=t>2&&t<2.12?1:0;
+   if(t>1.4){put('geta',m+t0-stop,top-1);for(const o of side)if(t<PICK)put(o.n,m-o.k*8+t0-stop,top-8)}
+   const bowl=(r0,r1)=>side.forEach((o,i)=>{const a=1.65+i*.15;if(t>a)put('soy',m-o.k*20+(1-seg(t,a,a+.55))*(W-m+30),top-2+(t>DIP&&t<DIP+.12?1:0),1,r0,r1)});
+   bowl(0,2);
+   paws(false);
+   bowl(2,5);
+   // капли соуса
+   for(const o of side)for(let i=0;i<3;i++){const a=DIP+.35+i*.22,q=t-a;if(q>0&&q<.3)box('#5e2e14',m-o.k*(20+i-1),top-6+q*q*70,1,2)}
+   // искры
+   const q=t-HIT;if(q>0&&q<.5)flakes.forEach(([a,v],i)=>{const r=10+v*q*(1.4-q),z=i%3||q>.3?1:2;box(i&1?'#ffffff':'#ffe066',m+Math.cos(a)*r,top-15+Math.sin(a)*r*.8,z,z)});
+  };
+  const cue=[[3.25,()=>note(m+27)],[3.55,()=>note(m+31)],[HIT,()=>bit('Kanpai!',`left:0;width:${p.w}px;text-align:center;top:${(ny+10)*s}px;font:800 19px/1 sans-serif;color:#fff;text-shadow:0 0 3px #2a1018,0 0 3px #2a1018`,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.15)',offset:.12},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(-6px)'}],{duration:1500})],...[11.35,11.6,11.85,12.1].map((a,i)=>[a,()=>heart(i&1?m+26:m-28)])];
+  const up=(c,x,color)=>bit(c,`left:${x*s}px;top:${(top-26)*s}px;font-size:17px;color:${color}`,[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${rnd(-14,14)}px,-34px)`}],{duration:1000}),note=x=>up('♪',x,'#fff'),heart=x=>up('♥',x,'#ff7d9c');
+  await pic.decode();draw(0);
+  e.animate([{opacity:0},{opacity:1}],{duration:450});await dash(-p.ox-70);cat.style.visibility='hidden';
+  const T=performance.now();for(let t;(t=(performance.now()-T)/1000)<END;){while(cue.length&&t>=cue[0][0])cue.shift()[1]();draw(t);await new Promise(requestAnimationFrame)}
+  cat.style.visibility='';e.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});await dash(24,0);
+ },
  async box(){
   // мышка ползёт, кот в бандане крадётся следом в коробке; обернулась — коробка просто стоит
   const p=stage(),s=3,line=$('st').animate({opacity:.12},{duration:300,fill:'forwards'}),beat=new Set();
@@ -2559,7 +2659,7 @@ const TRICKS={
  }
 };
 // Чему кот научился и в какой версии. По этому списку он хвастается после обновления, новое умение вписывать сюда же (hands — кот в руках)
-const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',box:'2.9.1',hands:'2.8.17'};
+const LEARNED={dance:'2.7',pasta:'2.7',khinkali:'2.7',parrot:'2.7',roses:'2.7',porridge:'2.7',axolotl:'2.7',hockey:'2.8.17',smog:'2.9',box:'2.9.1',sushi:'3.0',hands:'2.8.17'};
 // Сначала те, которых ещё не видели, самые новые вперёд; увиденные помнятся и между запусками
 function nextTrick(){
  const all=Object.keys(TRICKS);let seen=ls.get('fx-tricks')||[];
@@ -2810,6 +2910,701 @@ document.addEventListener('visibilitychange',()=>{
  chartNews();
 });
 
+// ---------- копилка
+/* Второй режим главного экрана: сколько денег в каких валютах и сколько это вместе. Одна валюта – одна строка.
+ Записи хранятся зашифрованными: в приложении их держит Piggy.java, на сайте web.js, действия и ответы у них одинаковые. Открытыми они бывают
+ только здесь, в памяти страницы, от open до shut. В ls ничего о деньгах не писать: эта папка уходит в резервную копию Android */
+const PIG=(()=>{
+const NB='\u00a0',MAX=999999999999,TOPS=5,CAP=2000,PIN=4;
+const draw2=(p,w,k)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const JAR=draw2(PIC.pig,30,1.9),
+ SWAP=`<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.9"><path transform="translate(6.900 7.500) scale(1.500) translate(-7.300 -7.300)" stroke-width="1.270" d="M9.200 5.400c-.4-.7-1.100-1-1.900-1-1.100 0-1.900.550-1.900 1.400 0 2 3.900.950 3.900 2.900 0 .9-.850 1.450-2 1.450-.950 0-1.700-.350-2.100-1M7.300 3.300v8"/><path transform="translate(17 16.700) scale(1.650) translate(-16.200 -16.700)" stroke-width="1.150" d="M18.800 14.800c-.5-.6-1.100-.9-1.900-.9-1.450 0-2.400 1.150-2.400 2.800s.950 2.800 2.400 2.800c.8 0 1.400-.3 1.900-.9M13.500 16.100H17M13.500 17.500h3.100"/><path d="M20.500 9.300c0-3-1.700-5-4.900-5.100M17.800 1.900l-2.300 2.300 2.300 2.300M3 15.700c0 2.700 1.700 4.500 4.900 4.600M5.700 18l2.300 2.300-2.300 2.300"/></g></svg>`, // $ и € со стрелками: назад к валютам. Просьба и образец пользователя, рисунок свой
+ DOWN=draw2('<path d="M6 9.500l6 6 6-6"/>',20,2),DEL=draw2('<path d="M8.500 5.500H21v13H8.500L3 12zM12.500 9.700l4.600 4.600M17.100 9.700l-4.600 4.600"/>',28,1.8);
+const r3=x=>Math.round(x*1000)/1000,up1=s=>s[0].toUpperCase()+s.slice(1),isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const ticks=()=>N&&N.ticks?N.ticks():Date.now(); // в приложении часы с включения телефона, их не переведёшь
+
+// ---- что хранится
+/* wal: записи по валютам, {USD:[{i,t,v,k,e,r,m,h}]}. i – случайный номер, t – когда, v – сумма (взяли: с минусом), k – комментарий, e – когда исправили.
+ r – курс, который человек выбрал сам: {a,b,v}, в нём s – откуда: имя банка на всех языках {en,ru} или номер обменника {n:2}. Не трогал курс – r нет, и деньги
+ каждый день считаются по свежему (решение пользователя, 28.12.2026). m и h – курс того дня: пара для истории и цена единицы в соседних валютах.
+ cur, by, was, copy: валюты итога, по какому курсу считать, показывать ли «сколько стоило раньше», когда сохраняли копию. Их можно менять и без ПИН-кода */
+const okX=x=>x>1e-9&&x<1e9; // курс в обе стороны в одних пределах: что приняли в окне, то и прочтём
+const okR=(r,c)=>!!r&&isCur(r.a)&&isCur(r.b)&&r.a!==r.b&&(r.a===c||r.b===c)&&Number.isFinite(r.v)&&okX(r.v);
+const okS=s=>isO(s)?Number.isInteger(s.n)&&s.n>0?{n:s.n}:(l=>l.length?Object.fromEntries(l):null)(Object.entries(s).filter(([k,v])=>/^[a-z]{2}$/.test(k)&&typeof v==='string'&&v).slice(0,8).map(([k,v])=>[k,v.slice(0,24)])):null;
+const sayS=s=>s?s.n?L.pig.boothS(L.no(s.n)):inLang(s):'';
+const okM=(m,c)=>okR(m,c)?{a:m.a,b:m.b,v:m.v,...(okS(m.s)?{s:okS(m.s)}:m.k==='menu'?{k:'menu'}:{})}:null;
+const okH=h=>isO(h)?Object.fromEntries(Object.entries(h).filter(([c,x])=>isCur(c)&&Number.isFinite(x)&&okX(x)).slice(0,24)):{};
+const okT=t=>Number.isFinite(t)&&t>0&&t<8e15,newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+/** Записи одной валюты: негодное выпадает, номера не повторяются */
+const tidy=(l,c)=>{const seen=new Set(),out=[];for(const e of Array.isArray(l)?l:[]){
+ if(!isO(e)||typeof e.i!=='string'||!/^[0-9a-f]{16}$/.test(e.i)||seen.has(e.i)||!Number.isFinite(e.v)||!r3(e.v)||Math.abs(e.v)>MAX||!okT(e.t))continue;
+ const m=okM(e.m,c),h=okH(e.h);seen.add(e.i);
+ out.push({i:e.i,t:e.t,v:r3(e.v),k:typeof e.k==='string'?e.k.slice(0,60):'',...(okT(e.e)?{e:e.e}:{}),...(okR(e.r,c)?{r:{a:e.r.a,b:e.r.b,v:e.r.v,...(okS(e.r.s)?{s:okS(e.r.s)}:{})}}:{}),...(m?{m}:{}),...(Object.keys(h).length?{h}:{})});
+}return out};
+const sum=l=>r3((l||[]).reduce((a,e)=>a+e.v,0)),count=w=>Object.values(w).reduce((s,l)=>s+l.length,0);
+const wallets=w=>Object.fromEntries(Object.keys(isO(w)?w:{}).filter(isCur).map(c=>[c,tidy(w[c],c)]).filter(x=>x[1].length));
+const readV=s=>{let j={};try{j=JSON.parse(s||'{}')}catch(e){}if(!isO(j))j={};return{cur:Array.isArray(j.cur)?[...new Set(j.cur.filter(isCur))].slice(0,TOPS):[],by:['own','app','market'].includes(j.by)?j.by:'own',was:j.was===true,copy:okT(j.copy)?j.copy:0}};
+const readB=s=>{const j=s?JSON.parse(s):{};if(!isO(j)||j.wal!==undefined&&!isO(j.wal))throw Error('записи');return wallets(j.wal)};
+const readD=s=>{try{const d=JSON.parse(s||'null');return isO(d)&&d.kind==='add'&&isCur(d.c)&&isCur(d.o)&&d.c!==d.o&&['v','k','rate','paid','src'].every(k=>typeof d[k]==='string')?d:null}catch(e){return null}};
+const viewS=()=>JSON.stringify({cur:G.cur,by:G.by,was:G.was,copy:G.copy});
+
+// ---- хранилище. V – что известно и без кода, G – записи и валюты итога, no – номер версии записей, opened – записи здесь
+let V={s:'none'},G={...readV(''),wal:{}},no=0,opened=false,on=false,till=0,turn=0,cur=''; // cur – открытая валюта, turn растёт, когда копилку закрывают
+let chain=Promise.resolve(),line=Promise.resolve();
+/** Действия хранилища идут по одному. Ответ всегда с полем s: ok, none, bad, wait, stale, shut, full, fail, broken, new, nokey */
+const vault=(op,...x)=>chain=chain.then(async()=>{
+ try{const r=N?JSON.parse(N.piggy(op,...[0,1,2].map(i=>String(x[i]??'')))):await window.FxVault(op,...x);if(r&&typeof r.s==='string')return r}catch(e){}
+ return{s:'fail'};
+});
+/** Правки по одной: следующая видит то, что записала прежняя */
+const queue=go=>line=line.then(go,go);
+const locked=()=>!!V.pin&&!opened;
+function take(r){
+ if('pin' in r){V={s:'ok',pin:!!r.pin,guess:!!r.guess,eyes:!!r.eyes,eyes0:!!r.eyes0,left:r.left};Object.assign(G,readV(r.view))}
+ if(r.left!==undefined)V.left=r.left;if(r.wait!==undefined)till=r.wait>0?ticks()+r.wait*1000:0;
+}
+/** Что видно без кода. Хранилище при этом закрывается */
+async function look(){
+ const r=await vault('look');opened=false;no=0;G.wal={};
+ if(r.s==='ok')take(r);else{V={s:r.s};if(r.s==='none')G={...readV(''),wal:{}}}
+}
+/** Открывает записи. Пока открывалось, копилку закрыли: ответ late, и закрытие уже стоит в очереди */
+async function unlock(code='',op='open'){
+ const me=++turn,r=await vault(op,code);if(me!==turn)return'late';
+ if(r.s==='ok')try{
+  const w=readB(r.body);if('pin' in r)take(r);else{V={s:'none'};if(op!=='open')Object.assign(G,readV(''))}
+  G.wal=w;no=r.n;opened=true;draft=readD(r.draft)||draft;if(op==='over')ls.set('fx-pig',null);
+ }catch(e){close();V={s:'broken'};return'broken'}
+ else if(r.s==='bad'||r.s==='wait')take(r);
+ else if(!V.pin||['broken','new','nokey'].includes(r.s))V={s:r.s};
+ return r.s;
+}
+/** Записи уходят из памяти страницы, хранилище забывает ключ */
+function close(){turn++;opened=false;G.wal={};no=0;pileHtml=shownHtml='';vault('shut')}
+/** Открыли ради копии или загрузки, а самой копилки на экране нет */
+const rest=()=>{if(opened&&!on&&!$('dlg').open&&!stack.includes('step'))close()};
+const why=s=>({full:L.pig.noRoom,broken:L.pig.brokenT,new:L.pig.newT,nokey:L.pig.noKeyT})[s]||L.pig.notSaved,sorry=s=>tell(why(s));
+let failed=''; // чем кончилась последняя правка, которая не записалась
+/** Правка записей: go меняет G, а false от неё значит «уже нельзя». На сайте вторая вкладка могла записать раньше: берём её записи и делаем ту же правку поверх.
+ Не записалось – на экране остаётся то, что лежит на диске: иначе человек увидел бы деньги, которых после запуска нет */
+const safe=(go,quiet)=>queue(async()=>{
+ if(aside())return false;
+ failed='shut';
+ for(let i=0;i<5&&opened;i++){
+  const was=JSON.stringify(G),me=turn;
+  if(go()===false){G=JSON.parse(was);failed='';return false}
+  if(!G.cur.length)G.cur=tops();
+  const r=await vault('save',JSON.stringify({wal:G.wal}),no,viewS());
+  if(me!==turn)return r.s==='ok';
+  if(r.s==='ok'){no=r.n;if(V.s!=='ok')V={s:'ok',pin:false,guess:true,eyes:false};if(count(G.wal)&&!ls.get('fx-pig'))ls.set('fx-pig',1);return true}
+  G=JSON.parse(was);failed=r.s;
+  if(r.s!=='stale'||r.body===undefined)break;
+  G.wal=readB(r.body);no=r.n;
+ }
+ if(failed==='shut'){if(V.pin)lock();else{await look();if(on)await unlock();if(on)paint(true)}}
+ if(!quiet)sorry(failed);
+ return false;
+});
+/** Правка того, что видно и без кода */
+const keepV=(go,quiet)=>queue(async()=>{
+ if(aside())return false;
+ const was=readV(viewS());go();const r=await vault('view',viewS());
+ if(r.s==='ok'){if(V.s!=='ok')V={s:'ok',pin:false,guess:true,eyes:false};return true}
+ Object.assign(G,was);if(!quiet)sorry(r.s);return false;
+});
+/** Код и переключатели защиты. На сайте другие вкладки после смены кода открываются заново: их ключ уже не подходит */
+const guard=(...x)=>queue(async()=>{
+ if(aside())return false;
+ const r=await vault(...x);if(r.s!=='ok'){sorry(r.s);return false}
+ take(r);if(x[0]==='code'||x[2]==='0')newMark();if(on)paint(true);return true;
+});
+if(!N)addEventListener('storage',e=>{if(e.key==='fx-piggy'&&!sealed)queue(async()=>{
+ if(opened){const r=await vault('again');if(r.s==='ok')try{const w=readB(r.body);take(r);G.wal=w;no=r.n}catch(x){close()}else close()}
+ if(!opened){await look();if(on&&!V.pin)await unlock()}
+ if(on)fresh();if(D&&!sub&&$('dlg').open)money('');
+})});
+
+/** Валюты итога. Пока ничего не записано – первые три из «Моих валют», дальше живут отдельно */
+const tops=()=>{const l=(G.cur.length?G.cur:shown().slice(0,3)).filter(c=>R[c]>0);return l.length?l:shown().slice(0,1)},main=()=>tops()[0];
+// Порядок записей – порядок ввода, а не время: часы телефона переводят назад
+const log=c=>G.wal[c]||[],bal=c=>sum(log(c));
+const mine=()=>Object.keys(G.wal).filter(c=>bal(c)>0); // взяли всё: строки нет, история ждёт этой же валюты
+const mon=(v,c)=>v.toLocaleString(L.loc,{minimumFractionDigits:Number.isInteger(r3(v))?0:2,maximumFractionDigits:3})+NB+symOf(c);
+/** Меньше всего лежало начиная с записи i: правка и удаление не должны увести в минус ни один шаг, а не только последний */
+const room=(c,i)=>{let q=0,m=Infinity,on=false;for(const e of log(c)){q=r3(q+e.v);on=on||e.i===i;if(on)m=Math.min(m,q)}return m};
+const plain=v=>String(r3(v)).replace('.',(1.5).toLocaleString(L.loc)[1]);
+
+// ---- курс. Обычный случай – рыночный: банк это дополнение, без него слова «банк» в копилке нет (пользователь, 28.12.2026)
+const perOf=(r,c)=>r.a===c?r.v:1/r.v,otherOf=(r,c)=>r.a===c?r.b:r.a;
+/** Цена единицы: слева та валюта, что дороже, как в «Своих курсах» */
+const pairOf=(c,t,per)=>per>=1||!(per>0)?{a:c,b:t,v:per}:{a:t,b:c,v:1/per};
+const app=(a,c)=>a===c?1:ratio(a,c),mkt=(a,c)=>{const m=market();return m[c]/m[a]};
+const pairAs=(c,o,x)=>pairOf(c,o,app(c,o)).a===c?{a:c,b:o,v:x}:{a:o,b:c,v:1/x}; // как в поле окна: курс 0,95 рядом с 1,05 не переворачивается
+/** Сколько X стоит единица валюты c по вписанным курсам. Каждая запись переводится своим курсом в ту валюту, к которой он вписан, а дальше курсом
+ главного экрана. Через средний курс самой X не переводим: так, добавив рубли, человек видел меньший итог в рублях.
+ Среднее по деньгам, что ещё лежат: «Взять» его не меняет, пустая валюта начинает заново. any – есть вписанные, rest – есть нетронутые, mix – вписанные разные, via – были к другой валюте */
+function mean(c,f){
+ let q=0,k=0,u=0,any=false,rest=false,mix=false,via=false; // k – сколько из q с известным курсом: одна запись без курса не должна обнулить остальные
+ for(const e of log(c)){
+  if(e.v<0){const n=r3(q+e.v);if(n<=0){q=k=u=0;any=rest=mix=via=false}else{k=k===q?n:k*n/q;q=n}continue}
+  const [x,own,far]=f(e),full=k===q;q=r3(q+e.v);if(!(x>0&&x<Infinity))continue;
+  if(own)any=true;else rest=true;if(far)via=true;if(k&&Math.abs(x/u-1)>1e-6)mix=true;
+  u=(k*u+e.v*x)/(k+e.v);k=full?q:k+e.v;
+ }
+ return{u,any,rest,mix,via};
+}
+/** Курс валюты, к которой вписали, пропал – эта запись идёт по свежему, как нетронутая, остальные остаются по своим */
+const avg=(c,X)=>mean(c,e=>{const o=e.r&&otherOf(e.r,c),y=o?perOf(e.r,c)*app(o,X):0;return y>0?[y,true,o!==X]:[app(c,X)]});
+/** Сколько единица стоила, когда её добавили: свой курс или курс того дня, в другие валюты тоже курсами того дня. Просьба пользователя, 28.12.2026 */
+const then=(c,X)=>c===X?1:mean(c,e=>{const h=e.h||{},o=e.r&&otherOf(e.r,c),x=o?perOf(e.r,c)*(o===X?1:h[X]>0&&h[o]>0?h[X]/h[o]:app(o,X)):h[X];return[x>0?x:app(c,X)]}).u||app(c,X);
+/** Рядом с тогдашней суммой стоит сегодняшняя, поэтому с переключателем «Ваши курсы» в сегодняшний итог не идут: они и есть «тогда» */
+const mode=()=>G.was&&G.by==='own'?'app':G.by;
+/** Цена единицы c в X. 1200 $ в долларах всегда 1200 $ */
+const price=(c,X=main(),by=mode())=>c===X?1:by==='own'?avg(c,X).u||app(c,X):by==='market'?mkt(c,X):app(c,X);
+const val=(v,a,c,by)=>v*price(a,c,by),known=(c,by)=>mine().filter(x=>price(x,c,by)>0),all=(c,by)=>known(c,by).reduce((s,x)=>s+val(bal(x),x,c,by),0);
+const allThen=X=>known(X).reduce((s,c)=>s+bal(c)*then(c,X),0);
+/** Курс пропал у всех источников: своя сумма на месте, в итог не входит, и это сказано. Иначе пустел весь итог */
+const lost=()=>{const l=known(main());return mine().filter(c=>!l.includes(c))};
+/** Три буквы, как на главном экране: их для этого и придумали (пользователь, 28.12.2026). Полное название в копилке не писать */
+const bankS=()=>{const o=chosen();return o?o.b.short||o.b.name:null},bankName=()=>{const s=bankS();return s?inLang(s):''};
+/** Чем считать нетронутые деньги: как главный экран (свои курсы из меню, выбранный банк), иначе рыночным */
+const base=()=>G.by==='market'||!manual&&!chosen()?'market':'app',day=(c,X)=>base()==='market'?mkt(c,X):app(c,X);
+/** Что участвует в итоге: any – курсы, выбранные человеком, rest – нетронутые, conv – есть ли вообще что переводить */
+const used=()=>{let any=false,rest=false,conv=false;for(const X of tops())for(const c of mine())if(c!==X){const a=avg(c,X);conv=true;any=any||a.any;rest=rest||a.rest}return{any,rest,conv}};
+/** Убрали дополнение или сняли банк, а под итогом стоял он: дальше рыночный. Вернут дополнение – молча обратно не переключаем */
+const settleBy=()=>{if(V.s==='ok'&&G.by==='app'&&!manual&&!(add&&P.on)){G.by='market';keepV(()=>{G.by='market'},1)}};
+const byText=()=>{const u=used(),T=L.pig;if(mode()==='own'&&u.any)return!u.rest||manual?T.byOwn:T.byMix(chosen()?bankName():'');
+ return base()==='market'?T.byMkt(when(live?live.t:Date.now())):manual?T.byMenu:T.byBank(bankName(),shortDay(chosen().b.t),bankOld())};
+/** Из чего выбирать под итогом. Один рыночный – выбирать нечего, строка не нажимается */
+const byList=()=>{const u=used(),T=L.pig;return[...(u.any&&!G.was?[['own',T.own,u.rest?manual?T.restMenu:chosen()?T.restBank(bankName()):T.restMkt:T.ownH]]:[]),...(manual||chosen()?[['app',manual?T.menu:bankName(),manual?T.menuH:bankOld()?T.bankO(shortDay(chosen().b.t)):T.bankH]]:[]),['market',T.mkt,T.mktH]]};
+const grp=x=>x>=1e4?Math.round(x).toLocaleString(L.loc):six(x),sixth=x=>grp(x>=1e5?x:+x.toPrecision(6)),near=x=>grp(+x.toFixed(x<10?3:2)),unit=(c,o,p)=>{const r=pairAs(c,o,p);return`1${NB}${symOf(r.a)} = ${near(r.v)}${NB}${symOf(r.b)}`};
+const byBtn=()=>!used().conv?'':byList().length>1?`<button type="button" class="byb" data-pg="by" data-k="by"><span>${esc(byText())}</span>${DOWN}</button>`:`<p class="byt">${esc(byText())}</p>`;
+function byDlg(){
+ settle();
+ const m=main(),l=byList(),now=mode()==='own'&&l[0][0]==='own'?'own':base();
+ win(`<h2>${L.pig.byAsk}</h2><p class="note" style="margin:0 0 8px">${L.pig.byP}</p><div class="card" role="radiogroup" aria-labelledby="dlgT">${l.map(([k,a,h])=>`<button type="button" class="item rd" role="radio" aria-checked="${k===now}" data-pby="${k}"${k===now?' autofocus':''}>${text(a,h)}<b class="cost">${cash(all(m,k),m)}</b></button>`).join('')}</div>`);
+}
+
+// ---- главный экран, режим «Копилка»
+const moved=c=>known(c).some(x=>x!==c); // «100 $, было 100 $» не писать
+/** Лежит только эта валюта: сумма точная, до копейки, без «≈» */
+const sumOf=c=>!known(c).length?'–':known(c).every(x=>x===c)?mon(bal(c),c):(c===main()?'':'≈ ')+cash(all(c),c);
+const total=()=>{const [a,...b]=tops();const t=sumOf(a),n=t.length;return`<div class="pgt"><button type="button" class="tot" data-go="pcur" data-k="tot"><span>${L.pig.all}</span>${DOWN}</button><b${n>14?` class="lg${n>19?' xl':''}"`:''}>${n>14?t.replace(/\u00a0([^\u00a0]+)$/,' $1'):t}</b>${G.was&&moved(a)?`<p class="pgo">${L.pig.was(cash(allThen(a),a))}</p>`:''}<div class="oth">${b.map(c=>`<b>${sumOf(c)}${G.was&&moved(c)?` <span class="pgo">${L.pig.was2(cash(allThen(c),c))}</span>`:''}</b>`).join('')}</div>${lost().length?`<p class="byt">${esc(L.pig.without(lost().join(', ')))}</p>`:''}${byBtn()}</div>`};
+const listed=()=>total()+`<button type="button" class="wide fill add" data-pg="add" data-k="add">${L.pig.add}</button><h3>${L.pig.list}</h3><div class="card wl">${mine().map(c=>`<button type="button" class="item" data-pg="pile" data-c="${c}" data-k="pile${c}">${text(nameOf(c),c)}<span class="pm"><b>${mon(bal(c),c)}</b>${c===main()?'':`<small>${price(c)>0?'≈ '+cash(val(bal(c),c,main()),main()):L.pig.noRate}</small>`}</span>${ICON.go}</button>`).join('')}</div>`;
+/** Записей нет. Метка fx-pig переезжает на новый телефон вместе с настройками, а сами записи нет: сказать, где они */
+const empty=()=>{const T=L.pig,left=V.s==='none'&&ls.get('fx-pig');return`<div class="empt"><h4>${left?T.movedT:T.empT}</h4><p>${left?T.movedP:T.empP}</p>${left?'':`<p class="note">${N?T.empN:T.empW}</p>`}</div>${left?`<button type="button" class="wide" style="margin-top:20px" data-pg="load" data-k="load">${T.load}</button>`:''}<button type="button" class="wide fill add"${left?'':' style="margin-top:20px"'} data-pg="add" data-k="add">${T.add}</button>`};
+/** Не открылось: сказать почему и ничего не затирать */
+const trouble=()=>{const T=L.pig,s=V.s,[t,p]={broken:[T.brokenT,T.brokenP],new:[T.newT,T.newP(!N)],nokey:[T.noKeyT,T.noKeyP],full:[T.noRoom,'']}[s]||[T.failT,''];
+ return`<div class="empt"><h4>${t}</h4>${p?`<p>${p}</p>`:''}</div>${s==='broken'?`<button type="button" class="wide fill add" style="margin-top:20px" data-pg="load" data-k="load">${T.load}</button>`:''}${s==='new'?'':`<button type="button" class="wide" style="margin-top:${s==='broken'?10:20}px" data-pg="retry" data-k="retry">${L.retry}</button>`}${s==='broken'?`<button type="button" class="wide hold" id="pgNew" style="margin-top:10px"><i></i><span>${T.over}<small>${esc(L.wipe.hold)}</small></span></button>`:''}`};
+const pad=(no,held)=>`<div class="pk">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-pn="${x}" data-k="pn${x}" aria-disabled="${!!held}">${x}</button>`).join('')}${no?`<button type="button" class="no" data-pg="forgot" data-k="pnf">${no}</button>`:'<span></span>'}<button type="button" data-pn="0" data-k="pn0" aria-disabled="${!!held}">0</button><button type="button" data-pn="x" data-k="pnx" aria-label="${L.pig.del1}">${DEL}</button></div>`;
+const dots=(n,bad)=>`<div class="p8${bad?' bad':''}" aria-hidden="true">${Array.from({length:PIN},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</div><p class="pgsr" role="status">${n?L.pig.typed(n):''}</p>`; // вслух: сколько набрано, без самих цифр
+const inside=()=>V.s!=='ok'&&V.s!=='none'?trouble():locked()?lockHtml():!opened?'':mine().length?listed():empty();
+let shownHtml='';
+function paint(force){
+ const e=$('pigm');if(!on){if(e)e.remove();shownHtml='';return}
+ if(lift&&lift.on){if(!force)return;letGo()}
+ const h=inside();
+ if(e&&h===shownHtml&&!force)return;
+ shownHtml=h;const a=document.activeElement,k=e&&e.contains(a)&&a.dataset.k;
+ if(e)e.innerHTML=h;else{const d=document.createElement('div');d.id='pigm';d.setAttribute('translate','no');d.innerHTML=h;$('two').before(d)} // переводчик браузера отправил бы суммы к себе
+ if(k){const b=$('pigm').querySelector(`[data-k="${k}"]`)||!locked()&&$('pigm').querySelector('button');if(b)b.focus({preventScroll:true})} // иначе с клавиатуры и вслух начинали сначала после каждой записи
+ if($('pgNew'))holdTo($('pgNew'),async()=>{const s=await unlock('','over');paint(true);if(s!=='ok'&&s!=='late')sorry(s)});
+}
+/** Кнопка в шапке: свинка ведёт в копилку, $ и € обратно */
+function button(){$('rf').innerHTML=on?SWAP:JAR;$('rf').setAttribute('aria-label',on?L.gCur:L.pig.name);$('pick').dataset.go=on?'pcur':'currencies'}
+/** Туда и обратно. С ПИН-кодом каждый вход спрашивает заново. kept – записи уже открыты: только что загрузили копию */
+function set(v,kept){
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ if(!kept)close();
+ on=v;buf='';msg='';draft=null;hush();
+ for(const i of ['list','quick'])$(i).style.display=v?'none':'';
+ button();paint(true);countdown();scrollTo(0,0);if(!v)draw(false);else if(!opened)enter();
+}
+async function enter(){
+ if(V.s!=='ok'&&V.s!=='none')await look();
+ if(on&&!opened&&!V.pin)await unlock();
+ paint(true);countdown();
+}
+$('rf').addEventListener('click',()=>{set(!on);$('rf').focus({preventScroll:true})});
+window.fxBack=(was=>()=>{if(sub&&$('dlg').open){money('');return true}return was()||on&&!su&&(set(false),true)})(window.fxBack);
+
+// ---- «Обновить вручную» внизу: ответ на месте самой надписи
+$('updl').addEventListener('click',()=>byHand());
+const updText=()=>{const t=manual?L.pig.backMkt:told&&state==='loading'?L.loading:told?(state==='fail'?L.old(asOf()):up1(L.live(asOf()))):L.pig.byHand;if($('updl').textContent!==t)$('updl').textContent=t};
+const tick=()=>{updText();settleBy();if(on&&opened){paint();repile()}};
+/** Открытая валюта: пришёл новый курс или наступил новый день. Полоску «Отменить» и удержание не трогаем */
+let pileHtml='';
+function repile(){
+ if(!stack.includes('pile')||!opened||$('dlg').open||document.querySelector('#pgDel.on')||pileHtml===SCREENS.pile.html())return;
+ const t=$('pgT');fill('pile');if(t&&t.className==='in')document.querySelector('#s-pile h3').append(t);
+}
+
+// ---- ПИН-код: ровно четыре цифры, четвёртая сама ведёт дальше, кнопок «Дальше» и «Войти» нет. Подошёл ли код, решает хранилище
+let buf='',msg='',timer=0,busy=false,at='';
+const left=()=>V.guess?Math.max(0,Math.ceil((till-ticks())/1000)):0;
+const pause=()=>{const s=left();return L.pig.pause(`<span aria-hidden="true">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>`)}; // отсчёт вслух не читать каждую секунду
+/** Набранное относится к одному экрану: бросили смену кода на середине, и на входе начинаем с пустых кружков */
+const here=()=>stack.includes('step')?'step':'main',got=()=>{if(at!==here()){at=here();buf='';msg=''}return buf.length};
+const cap=()=>left()?pause():msg;
+const lockHtml=()=>`<div class="pn v${left()?' held':''}"><h4>${L.pig.enter}</h4>${dots(got(),msg&&!buf)}<div class="pcap${msg||left()?' bad':''}" role="status">${cap()}</div>${pad(L.pig.forgot,left())}</div>`;
+/** Тот же экран: меняем кружки и подпись на месте. Клавиатура, созданная заново после каждой цифры, теряла клавиши и чтение вслух */
+function patch(){
+ const st=stack.includes('step'),el=$(st?'s-step':'pigm'),a=el&&el.querySelector('.pn');if(!a||!st&&!(on&&locked()&&V.s==='ok'))return false;
+ const h=st?SCREENS.step.html():lockHtml(),d=document.createElement('div');d.innerHTML=h;const b=d.firstElementChild,q=(e,s)=>e.querySelector(s);
+ if(q(a,'h4').textContent!==q(b,'h4').textContent)return false;
+ a.className=b.className;for(const s of ['.p8','.pgsr']){q(a,s).className=q(b,s).className;if(q(a,s).innerHTML!==q(b,s).innerHTML)q(a,s).innerHTML=q(b,s).innerHTML}
+ const x=q(a,'.pcap'),y=q(b,'.pcap'),m=q(x,'span'),n=q(y,'span');x.className=y.className;if(m&&n)m.textContent=n.textContent;else if(x.innerHTML!==y.innerHTML)x.innerHTML=y.innerHTML;
+ const p=[...b.querySelectorAll('[data-pn]')];a.querySelectorAll('[data-pn]').forEach((e,i)=>{if(p[i].hasAttribute('aria-disabled'))e.setAttribute('aria-disabled',p[i].getAttribute('aria-disabled'))});
+ if(!st)shownHtml=h;return true;
+}
+function redraw(){if(patch());else if(stack.includes('step'))fill('step');else paint(true);countdown()}
+/** Пока идёт пауза, экран сам отсчитывает секунды, в том числе сразу после запуска */
+function countdown(){clearInterval(timer);if(left())timer=setInterval(()=>{if(!left())msg='';if(stack.includes('step')||on&&locked())redraw();else if(!left())clearInterval(timer)},1000)}
+const padOn=()=>stack[stack.length-1]==='step'||on&&locked()&&V.s==='ok'&&!stack.length;
+async function press(k){
+ const step=stack.includes('step'),old=!step||F.now()==='old',w=here(),T=L.pig;got();if(busy||old&&left())return;
+ if(k==='x')buf=buf.slice(0,-1);else{buf+=k;msg=''}
+ redraw();
+ if(buf.length<PIN)return;
+ busy=true;await new Promise(r=>setTimeout(r,180)); // четвёртый кружок успевает закраситься
+ if(w!==here()||!padOn()||buf.length<PIN){busy=false;buf='';return}
+ if(!old){busy=false;return F.next()}
+ const code=buf,s=await unlock(code);busy=false;
+ if(s==='late')return;
+ buf='';
+ if(['broken','new','nokey'].includes(s)){if(stack.includes('step'))back();if(on)paint(true);else sorry(s);return}
+ if(s!=='ok'){msg=s==='bad'?V.guess?left()||V.left<1?'':T.badN(V.left):T.bad:s==='wait'?'':s==='full'?T.noRoomPin:T.failT;return redraw()}
+ msg='';
+ if(!step){paint(true);scrollTo(0,0);return}
+ if(!stack.includes('step'))return rest(); // ушли, пока код проверялся
+ F.old=code;if(!on&&!F.keep)close();F.next();
+}
+document.addEventListener('keydown',e=>{
+ if(!padOn()||$('dlg').open||su||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('x');else return;
+ e.preventDefault();
+});
+// Включить, сменить, отключить: по шагу на экран
+let F=null;
+const FLOW={make:['fresh','again'],change:['old','fresh','again'],off:['old'],ask:['old']};
+/** done(новый код, прежний). keep: после верного кода записи нужны открытыми, даже если копилка не на экране */
+function flow(kind,done,keep){
+ let i=0,first='';buf='';msg='';at='step';const W=FLOW[kind];
+ F={now:()=>W[i],n:1,of:W.length,kind,keep,old:'',
+  async next(){
+   if(W[i]==='fresh')first=buf;
+   if(W[i]==='again'&&buf!==first){buf='';i--;F.n=i+1;msg=L.pig.diff;return redraw()}
+   buf='';msg='';i++;F.n=i+1;
+   if(i<W.length)return redraw();
+   const old=F.old;back();F=null;await done(first,old);if(stack.includes('settings'))fill('settings');if(on)paint(true); // под экраном кода могла лежать закрытая копилка
+  }};
+ open('step');countdown();
+}
+const HEAD={old:()=>F.kind==='change'?L.pig.enterOld:L.pig.enter,fresh:()=>F.kind==='change'?L.pig.makeNew:L.pig.make,again:()=>L.pig.again};
+SCREENS.step={title:()=>L.pig.flow[F.kind],can:()=>!!F,bye(){F=null;buf=msg=''}, // бросили на середине: прежний код в памяти не держать
+ html:()=>{const w=F.now(),old=w==='old',c=old?cap():msg;return`<div class="pn v${old&&left()?' held':''}"><span class="cat"></span><h4>${HEAD[w]()}</h4>${F.of>1?`<p>${L.su.step(F.n,F.of)}</p>`:F.kind==='off'?`<p>${L.pig.offP}</p>`:''}${dots(got(),msg&&!buf)}<div class="pcap${c?' bad':''}" role="status">${c||(old?'':w==='fresh'&&F.kind==='make'?L.pig.d4x:L.pig.d4)}</div>${pad(old?L.pig.forgot:'',old&&left())}</div>`}};
+function forgot(){
+ settle();
+ const T=L.pig;win(`<h2>${T.fgT}</h2><p>${T.fgP}</p><p class="note">${esc(copyNote())} ${T.fgN}</p><div class="bt pgb"><button type="button" class="wide" data-close>${esc(L.cancel)}</button><button type="button" class="wide hold" id="pgWipe"><i></i><span>${T.fgGo}<small>${esc(L.wipe.hold)}</small></span></button></div>`);
+ holdTo($('pgWipe'),()=>{$('dlg').close();queue(async()=>{
+  const v=viewS(),eyes=V.eyes&&V.eyes0;close();await vault('wipe');newMark();ls.set('fx-pig',null);await look();
+  await vault('view',v);if(eyes)await vault('guard','eyes','1','');await look(); // валюты итога и прочее остаются
+  draft=null;hush();buf=msg='';if(stack.includes('step'))back();F=null;if(stack.includes('settings'))fill('settings');if(on)await enter();
+ })});
+}
+// Ушли надолго: копилка закрыта. С «Защитой от чужих глаз» через минуту, без неё через десять (пользователь, 28.12.2026)
+let away=null,awayT=0,handed=false;
+const limit=()=>V.eyes?6e4:6e5,bare=()=>V.pin&&(opened||stack.includes('step')); // начатая смена кода закрывается тоже, откуда бы её ни открыли: иначе через час свой код ставил любой
+/** Недописанное держит хранилище: в приложении память самого приложения, а не страницы, её после верного кода отдают один раз */
+const hand=d=>{handed=!!d;vault('draft',d?JSON.stringify(d):'')};
+function lock(){
+ if($('dlg').open)$('dlg').close();
+ leave();blank();const d=draft;while(stack.length)back();
+ hush();F=null;close();hand(d);handed=false;draft=null;buf=msg='';busy=false;
+ paint(true);countdown();
+}
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(awayT);
+ if(document.hidden){
+  away=ticks();letGo();
+  if(opened){const d=D&&D.kind==='add'&&D.v.trim()?D:draft;if(d)hand(d)}
+  if(bare())awayT=setTimeout(()=>{if(document.hidden&&bare())lock()},limit()); // закрыть заранее: тогда, вернувшись, суммы не мелькнут
+  return;
+ }
+ const d=away===null?0:ticks()-away; // часы перевели назад – закрыта
+ if(bare()&&!(d>=0&&d<limit())){lock();return}
+ if(handed)hand(null);
+ repile();countdown();
+});
+
+// ---- окна копилки: переводчик браузера отправил бы суммы к себе, а закрытое окно не должно хранить набранное
+const win=h=>{dialog(h);$('dlg').translate=false};
+const blank=()=>{const d=$('dlg');if(!d.open&&!d.translate){d.innerHTML='';d.translate=true}};
+
+// ---- удаление: держать две секунды, как в «Стереть всё». no() – почему нельзя
+function holdTo(b,go,no=()=>''){
+ let t=0;const stop=()=>{clearTimeout(t);t=0;b.classList.remove('on')},start=()=>{if(t)return;const w=no();if(w){$('pgW').hidden=false;$('pgW').textContent=w;return}b.classList.add('on');t=setTimeout(()=>{t=0;b.classList.remove('on');if(b.isConnected)go()},HOLD)};
+ b.addEventListener('pointerdown',e=>{if(e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);if(e.isPrimary&&!e.button)start()});
+ for(const n of ['pointerup','pointercancel','pointerleave','blur'])b.addEventListener(n,stop);
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();start()}else stop()});
+ b.addEventListener('keyup',stop);b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+// ---- одна валюта: сколько, по какому курсу, история
+SCREENS.pile={translate:false,title:()=>nameOf(cur),can:()=>opened&&bal(cur)>0,
+ after(){holdTo($('pgDel'),async()=>{const c=cur;hush();if(await safe(()=>{delete G.wal[c]}))fresh()})},
+ html(){
+  const c=cur,o=c===main()?tops()[1]:main();
+  return pileHtml=`<div class="pbig"><b>${mon(bal(c),c)}</b>${o&&!(price(c,o)>0)?`<p>${up1(L.pig.noRate)}</p>`:o?`<p>≈ ${cash(val(bal(c),c,o),o)}</p><small>${esc(`${unit(c,o,price(c,o))}, ${who(c,o)}`)}</small>${G.was?`<p class="pgo">${L.pig.was(cash(bal(c)*then(c,o),o))}</p>`:''}`:''}</div>
+<div class="two2"><button type="button" class="wide" data-pg="take" data-k="take">${svg('minus')}${L.pig.take}</button><button type="button" class="wide fill" data-pg="put" data-k="put">${svg('plus')}${L.pig.put}</button></div>
+<h3>${L.pig.hist}</h3><div class="card">${[...log(c)].reverse().map(e=>`<button type="button" class="hr" data-pg="fix" data-i="${e.i}" data-k="h${e.i}"><span><b class="${e.v<0?'dn':'up'}">${e.v<0?'−':'+'}${mon(Math.abs(e.v),c)}</b><small>${esc([`${dayTitle(midnight(e.t))[0]}, ${clock(e.t)}`,e.v>0&&(e.r||e.m)?said(e.r||{...e.m,s:null},c)+(e.r?'':', '+(e.m.s?sayS(e.m.s):L.pig.who[e.m.k||'mkt'])):'',e.k,e.e?L.pig.edited:''].filter(Boolean).join(', '))}</small></span>${ICON.go}</button>`).join('')}</div>
+<button type="button" class="wide hold soft" id="pgDel"><i></i><span>${L.pig.delAll}<small>${L.pig.delAllH}</small></span></button>`}};
+const said=(r,c)=>(r.a===c?L.pig.at(`${sixth(r.v)}${NB}${symOf(r.b)}`):`1${NB}${symOf(r.a)} = ${sixth(r.v)}${NB}${symOf(r.b)}`)+(r.s?', '+sayS(r.s):'');
+/** Чей курс у валюты. У банка нет такой пары – считали по рынку, так и подписано */
+function who(c,o){const a=avg(c,o),T=L.pig.who;return mode()==='own'&&a.any?a.rest?T.avg:a.via?T.via:a.mix?T.mix:T.own:base()==='market'?T.mkt:manual?T.menu:deal(c,o)?bankName():T.mkt}
+
+// ---- окно с деньгами: добавить, взять, исправить. D – то, что вписано, переживает выбор курса и валюты
+let D=null,sub=false,draft=null,saving=false; // draft – недописанное: задел мимо окна, и сумма не пропадает. sub – поверх стоит выбор курса или валюты
+/** Откуда может быть курс. app – свежий каждый день, в запись не идёт. fix – число запомнится в записи: курс банка на сегодня, обменники за сегодня, прежний курс записи.
+ per – сколько валюты D.o за единицу c */
+function sources(c){
+ const T=L.pig,t=D.o,b=!manual&&deal(c,t),m=base()==='market',l=[m||!manual&&!b?{id:'app',n:T.mkt,h:when(live?live.t:Date.now()),per:day(c,t)}:{id:'app',n:manual?T.menu:bankName(),h:manual?T.srcMenu:T.srcBank,per:day(c,t)}];
+ if(!(l[0].per>0))l[0].h=T.noRate;
+ if(D.keep&&otherOf(D.keep,c)===t)l.push({id:'keep',n:T.srcKeep,h:sayS(D.keep.s),per:perOf(D.keep,c),fix:1});
+ if(b)l.push({id:'bank',n:bankName(),h:T.srcDay,per:b,s:bankS(),fix:1});
+ for(const e of diary().x.filter(e=>sameDay(e.t)).reverse()){const x=e.b===t&&e.k[c]?e.k[c][0]:e.b===c&&e.k[t]?1/e.k[t][0]:0;if(x>0&&x<Infinity)l.push({id:'b'+e.t,n:T.booth(L.no(e.n)),s:{n:e.n},h:(e.c?e.c+', ':'')+T.today(clock(e.t)),per:x,fix:1})}
+ return l;
+}
+const plain6=x=>six(+x.toPrecision(5));
+const srcNow=()=>D.at; // источник запоминаем, когда рисуем окно: записать нужно тот курс, что человек видел
+const need=()=>D.kind!=='take'&&!D.neg;
+/** На что меняли эту валюту: на первую валюту итога, а её саму на вторую. Драмы тоже покупают (просьба пользователя, 28.12.2026) */
+const foes=c=>[...new Set([...tops(),...shown(),'USD','EUR'])].filter(x=>x!==c&&R[x]>0),foe=c=>foes(c)[0];
+const per=()=>{if(D.src==='paid'){const v=r3(parse(D.v)),p=parse(D.paid);return v>0&&p>0?p/v:NaN}if(D.src!=='own'){const x=srcNow();return x?x.per:NaN}if(D.pre&&D.rate===D.pre)return D.prex;const v=parse(D.rate),r=pairOf(D.c,D.o,app(D.c,D.o));return v>0?(r.a===D.c?v:1/v):NaN}; // pre – число этой записи, его не трогали: берём точное, а не округлённое до пяти цифр
+const num=(id,k,v,label)=>`<input id="${id}" data-pi="${k}" value="${esc(v)}" placeholder="0" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${label}"`;
+const chips=(l,at,k)=>`<div class="pgc">${l.map(([v,t])=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${v===at}">${esc(t)}</button>`).join('')}</div>`;
+const TITLE={add:'add',take:'takeT',fix:'fix'},DO={add:'put',take:'take',fix:'save'};
+/** Число курса так, как его пишут на табло: за единицу той валюты, что дороже */
+const face=(x,f=plain6)=>{const r=pairOf(D.c,D.o,app(D.c,D.o));return x>0?f(r.a===D.c?x:1/x):''},faceT=x=>face(x,v=>grp(+v.toPrecision(5))); // faceT – с пробелами, для чтения
+/** Курс одной строкой-кнопкой. Поле появляется, только если человек сам решил вписать курс или сколько отдал */
+function rateHtml(at){
+ const c=D.c,r=pairOf(c,D.o,app(c,D.o)),sign=x=>`<button type="button" class="foe" data-pg="foe" aria-label="${esc((D.src==='paid'?L.pig.foeP:L.pig.foe)(nameOf(D.o)))}">${x}${DOWN}</button>`;
+ const line=`<button type="button" class="rl" data-pg="src" id="pgS"${at('')===' autofocus>'?' autofocus':''}><span id="pgE"></span><b>${esc(D.src==='own'?L.pig.ownR:D.src==='paid'?L.pig.paid:`${D.src==='bank'?L.pig.memo(srcNow().n):srcNow().n}, ${faceT(srcNow().per)||L.pig.noRate}`)}${DOWN}</b></button>`;
+ if(D.src==='own')return line+`<label class="rfx">${r.a===D.o?sign('1'+NB+symOf(r.a))+'<span>=</span>':`<span>1${NB}${symOf(r.a)} =</span>`}${num('pgR','rate',D.rate,L.pig.ownR)}${at('pgR')}${r.b===D.o?sign(symOf(r.b)):`<span>${symOf(r.b)}</span>`}</label>`;
+ if(D.src==='paid')return line+`<label class="rfx"><span>${L.pig.paidL}</span>${num('pgP','paid',D.paid,L.pig.paid)}${at('pgP')}${sign(symOf(D.o))}</label>`;
+ return line;
+}
+/** Сколько из этой записи уже взяли: столько в ней должно остаться */
+const spent=()=>r3(D.was-room(D.c,D.i));
+function money(focus='pgV'){
+ settle();sub=false;const all=sources(D.c);D.at=all.find(x=>x.id===D.src);if(!['own','paid'].includes(D.src)&&!D.at){D.src='app';D.at=all[0]} // банк убрали или наступил новый день, пока окно ждало
+ if(D.kind==='fix'&&D.src==='app'&&D.m&&otherOf(D.m,D.c)===D.o)D.at={...D.at,n:D.m.s?sayS(D.m.s):L.pig[D.m.k||'mkt'],per:perOf(D.m,D.c)}; // в старой записи – курс того дня, как в истории
+ const T=L.pig,c=D.c,have=[...new Set([...mine(),...shown()])].slice(0,4),l=have.includes(c)?have:[...have.slice(0,3),c],at=x=>focus===x?' autofocus>':'>',add=D.kind==='add';
+ win(`<h2>${T[TITLE[D.kind]]}</h2>${add&&!D.one?'':`<p class="note" style="margin:0">${esc(D.kind==='fix'?T.when(D.neg,dayTitle(midnight(D.t)).slice(-1)[0],clock(D.t)):nameOf(c))}</p>`}
+<label class="psum">${num('pgV','v',D.v,T.sum)}${at('pgV')}<span>${symOf(c)}</span></label>
+${add&&!D.one?chips([...l.map(x=>[x,x]),['more',T.other]],c,'pc'):''}${D.kind==='take'?`<div class="avl"><span>${T.have(mon(bal(c),c))}</span><button type="button" data-pq="all">${T.every}</button></div>`:''}
+${need()?rateHtml(at):''}<input class="cm" id="pgK" data-pi="k" value="${esc(D.k)}" placeholder="${T.note}" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+<div class="stk"><p class="was" id="pgW" role="status"></p>
+<div class="bt pgb">${D.kind==='fix'?`<button type="button" class="wide hold soft" id="pgRm"><i></i><span>${T.del}<small>${esc(L.wipe.hold)}</small></span></button>`:''}<button type="button" class="wide fill" id="pgGo" data-pg="ok"></button></div></div>`);
+ if(D.kind==='fix')holdTo($('pgRm'),async()=>{hush();const d=D,i=d.i;if(!await safe(()=>{G.wal[c]=log(c).filter(e=>e.i!==i);return sane(log(c))}))return;if(D===d){D=null;$('dlg').close()}fresh()},()=>spent()>0&&!D.neg?T.noDel(mon(spent(),c)):'');
+ recount();
+}
+/** Подписи и кнопка под вписанное; поля при этом не трогаются */
+function recount(){
+ const T=L.pig,v=r3(parse(D.v)),ok=v>0&&v<=MAX&&r3(v)>0,c=D.c,now=bal(c),x0=need()?per():1,odd=x0>0&&!okX(x0),x=odd?NaN:x0,e=$('pgE'),w=$('pgW'),put=t=>`<span>${t}</span>`,wh=t=>`<span class="wh">${t}</span>`,go=$('pgGo');let less=false,t='';
+ if(e){const p=x>0?pairAs(c,D.o,x):null;e.textContent=ok&&p?D.src==='paid'?`1${NB}${symOf(p.a)} = ${near(p.v)}${NB}${symOf(p.b)}`:'≈ '+cash(v*x,D.o):T.rate}
+ const will=(s,b)=>put(`${s} <b>${mon(b,c)}</b>`);
+ if(D.kind!=='fix'&&count(G.wal)>=CAP){less=true;t=put(T.full(CAP.toLocaleString(L.loc)))}
+ else if(v>MAX||ok&&D.kind!=='take'&&(q=>q>MAX&&q>now)(r3(now-(D.was||0)+(D.neg?-v:v)))){less=true;t=put(T.big)}
+ else if(D.kind==='add')t=now>0?ok?will(T.will,r3(now+v)):put(T.now(mon(now,c))):'';
+ else if(D.kind==='take'||D.neg){const max=D.neg?r3(room(c,D.i)-D.was):now;less=ok&&v>max;
+  t=less?put(`<b>${D.neg?T.max(mon(max,c)):T.more}</b>`):ok&&(!D.neg||v!==-D.was)?will(T.left,D.neg?r3(now-D.was-v):r3(max-v))+(D.kind==='take'&&r3(max-v)===0?wh(T.gone):''):''}
+ else{const min=spent();less=ok&&v<min;t=less?put(`<b>${T.min(mon(min,c))}</b>`):ok&&v!==D.was?will(T.will,r3(now-D.was+v)):''}
+ if(need()&&!less&&ok){
+  if(odd)t+=wh(T.odd);
+  else if(!(x>0)&&D.src!=='app')t+=wh(D.src==='paid'?T.needPaid:T.needRate);
+  else if((D.src==='own'||D.src==='paid')&&(q=>q>1.6||q<.6)(x/mkt(c,D.o)))t+=wh(T.far);
+  // Итог считают не по вписанным курсам: сказать до нажатия, а не после
+  else if(D.src!=='app'&&!G.was&&G.by!=='own'&&Math.abs(x/price(c,D.o)-1)>1e-6)t+=wh(esc(T.els((s=>chosen()&&s.startsWith(bankName())?s:s[0].toLowerCase()+s.slice(1))(byText()))));
+ }
+ w.innerHTML=t;w.hidden=!t;go.disabled=saving||!ok||!(x>0)&&D.src!=='app'||less;go.textContent=T[DO[D.kind]]+(D.kind!=='fix'&&!go.disabled?' '+mon(r3(v),c):'');
+ // Подсказка выросла и накрыла поле, в котором печатают: на низком окне подвинуть
+ const a=document.activeElement,k=a&&a.dataset&&a.dataset.pi&&w.closest('.stk');if(k){const d=a.getBoundingClientRect().bottom+8-k.getBoundingClientRect().top;if(d>0)$('dlg').scrollTop+=d}
+}
+const pair5=(c,o,x)=>{const p=pairOf(c,o,x);return{...p,v:+p.v.toPrecision(5)}}; // столько же знаков, сколько видно в окне
+/** Курс дня, когда добавили: пара для истории и цена в соседних валютах, чтобы потом сказать, сколько это стоило */
+function dayOf(c,o){
+ const x=day(c,o),mk=base()==='market'||!manual&&!deal(c,o),h=Object.fromEntries([...new Set([...tops(),o,...shown(),...NEAR])].filter(X=>X!==c).map(X=>[X,+day(c,X).toPrecision(7)]).filter(([,x])=>x>0&&okX(x)).slice(0,20));
+ return{...(x>0&&okX(x)?{m:{...pair5(c,o,x),...(mk?{}:manual?{k:'menu'}:{s:bankS()})}}:{}),...(Object.keys(h).length?{h}:{})};
+}
+/** Записывает окно с деньгами. Окно закрывается, только когда запись лежит на диске */
+async function done(){
+ if(!D||saving||$('pgGo').disabled)return;
+ const d=D,kind=d.kind,c=d.c,v=r3(parse(d.v)),x=need()?per():0,src=srcNow(),k=d.k.trim(),id=kind==='fix'?d.i:newId(),t=Date.now(),fixR=need(),m=kind==='add'?dayOf(c,d.o):{},
+  r=!fixR||d.src==='app'||!(x>0)?null:d.src==='keep'?d.keep:{...pairAs(c,d.o,x),...(src&&src.s?{s:src.s}:{})},same=(p,q)=>!p&&!q||!!p&&!!q&&otherOf(p,c)===otherOf(q,c)&&Math.abs(perOf(p,c)/perOf(q,c)-1)<=1e-9&&JSON.stringify(p.s)===JSON.stringify(q.s);
+ let old=null,idle=false;
+ const go=()=>{ // на сайте может выполниться ещё раз поверх записей другой вкладки, поэтому всё проверяет сама
+  if(kind!=='fix'){if(count(G.wal)>=CAP)return false;(G.wal[c]=log(c)).push({i:id,t,v:kind==='take'?-v:v,k,...(r?{r}:{}),...m});return sane(log(c))}
+  const e=log(c).find(e=>e.i===id),n=d.neg?-v:v;if(!e)return false;
+  old=JSON.parse(JSON.stringify(e));idle=e.v===n&&(e.k||'')===k&&(!fixR||same(r,e.r));if(idle)return false;
+  Object.assign(e,{v:n,k,e:Math.max(t,(e.e||0)+1)}); // часы перевели назад: новая правка всё равно новее
+  if(fixR){if(r)e.r=r;else delete e.r}
+  return sane(log(c));
+ };
+ saving=true;$('pgGo').disabled=true;const ok=await safe(go,true);saving=false;
+ if(!ok&&!idle){ // не записалось: окно с вписанным остаётся. В другой вкладке уже взяли – остаток посчитан заново
+  if(D!==d||!$('dlg').open||!sub&&!$('pgGo')){if(failed&&!locked())sorry(failed);return}
+  if(kind==='fix'&&!log(c).some(e=>e.i===id)){D=null;$('dlg').close();fresh();return}
+  if(sub)return;
+  recount();if(failed){$('pgW').hidden=false;$('pgW').innerHTML=`<b>${esc(why(failed))}</b>`}return;
+ }
+ if(kind==='add')draft=null;
+ if(D===d){D=null;if(sub||$('pgGo'))$('dlg').close()} // за это время окно мог занять другой вопрос
+ fresh();if(!stack.length)scrollTo(0,0);if(idle)return;
+ // «Отменить» трогает только эту запись: в другой вкладке могли добавить свою
+ notice(kind==='fix'?L.pig.saved:(kind==='take'?'−':'+')+mon(v,c),kind==='add'?'up':kind==='take'?'dn':'',()=>safe(()=>{const l=log(c);if(!l.some(e=>e.i===id))return false;G.wal[c]=old?l.map(e=>e.i===id?old:e):l.filter(e=>e.i!==id);if(!sane(log(c)))return false;if(!G.wal[c].length)delete G.wal[c]}).then(fresh));
+}
+/** На шесть секунд: что записали и «Отменить». Потом исчезает само, следов на экране не остаётся.
+ На экране валюты стоит в строке «История»: внизу полоска ложилась на «Удалить» */
+let hushT=0;
+function notice(t,cls,undo){
+ hush();if(!on||!opened)return;
+ const e=document.createElement('div');e.id='pgT';e.translate=false;e.setAttribute('role','status');e.innerHTML=`<b${cls?` class="${cls}"`:''}>${t}</b><button type="button">${L.pig.undo}</button>`;
+ const h=stack.includes('pile')&&document.querySelector('#s-pile h3');if(h){e.className='in';h.append(e)}else if($('pigm'))$('pigm').before(e);else return;
+ e.lastElementChild.onclick=()=>{hush();undo()};
+ const wait=()=>{clearTimeout(hushT);hushT=setTimeout(()=>{if($('pgT')===e)hush()},6000)};wait();e.addEventListener('focusin',()=>clearTimeout(hushT));e.addEventListener('focusout',()=>{if($('pgT')===e)wait()}); // пока стоят на «Отменить», полоска не исчезает
+}
+function hush(){clearTimeout(hushT);if($('pgT'))$('pgT').remove()}
+/** Взяли или удалили всё: на экране валюты делать нечего, возвращаемся к списку, строки с нулём там нет */
+function fresh(){if(stack.includes('pile')){if(opened&&bal(cur)>0)fill('pile');else{while(stack.includes('pile'))back()}}paint(true)}
+/** Валюта последнего пополнения: её скорее всего и добавляют снова */
+const lastCur=()=>{let b=null;for(const c of mine())for(const e of log(c))if(e.v>0&&(!b||e.t>b.t))b={t:e.t,c};return b&&b.c};
+function start(kind,x={}){
+ if(!opened)return;
+ leave();hush();if(kind==='add'&&draft&&!!draft.one===!!x.one&&(!x.one||draft.c===x.c)){D=draft;draft=null;return money()}
+ D={kind,v:'',k:'',rate:'',paid:'',src:'app',c:lastCur()||(shown().includes(act)?act:shown()[0]),...x};D.o=D.r||D.m?otherOf(D.r||D.m,D.c):foe(D.c);money();
+}
+function srcDlg(){
+ settle();const T=L.pig,c=D.c,r=pairOf(c,D.o,app(c,D.o)),cost=x=>`${faceT(x)}${NB}${symOf(r.b)}`,all=sources(c),
+  card=l=>`<div class="card">${l.map(s=>`<button type="button" class="item rd" role="radio" aria-checked="${s.id===D.src}" data-ps="${s.id}"${s.id===D.src?' autofocus':''}>${text(s.n,s.h)}<b class="cost">${s.per?cost(s.per):''}</b></button>`).join('')}</div>`;
+ win(`<h2>${T.src}</h2><p class="note" style="margin:0 0 8px">${esc(T.per1(symOf(r.a)))}</p><div role="radiogroup" aria-labelledby="dlgT"><h3 class="pgh">${manual?T.dailyM:T.daily}</h3>${card(all.filter(s=>!s.fix))}<h3 class="pgh">${T.lock}</h3>${card([...all.filter(s=>s.fix),{id:'own',n:T.ownDo,h:''},{id:'paid',n:T.paidDo,h:T.paidH}])}</div>`);sub=true;
+}
+const sorted=(q,first)=>{const l=search(q);first=[...new Set(first)].filter(c=>l.includes(c));return q.trim()?l:[...first,...l.filter(c=>!first.includes(c))]};
+let pickO=false;
+/** Список валют: какую добавляют или (o) к какой валюте курс. Про «на что меняли» не спрашивать: деньги могли и купить, и просто иметь (пользователь, 28.12.2026) */
+function curDlg(o=false){settle();pickO=o;win(`<h2>${o?D.src==='paid'?L.pig.curPaid:L.pig.curRate:L.pig.cur}</h2><input class="find" id="pgF" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div class="card pfl" id="pgL" role="radiogroup" aria-labelledby="dlgT"></div>`);sub=true;curList();const x=$('pgL').querySelector('[aria-checked=true]');if(x)x.focus({preventScroll:true})}
+function curList(){const now=pickO?D.o:D.c;$('pgL').innerHTML=sorted($('pgF').value,pickO?[...foes(D.c),...NEAR]:[D.c,...mine(),...shown(),...NEAR]).filter(c=>!pickO||c!==D.c).map(c=>`<button type="button" class="item rd" role="radio" aria-checked="${c===now}" data-pcur="${c}">${text(c+' '+tag(c),nameOf(c)+(pickO?c===main()?', '+L.pig.main:'':bal(c)>0?', '+L.pig.has:''))}</button>`).join('')||`<p class="note" style="padding:0 14px">${esc(L.none)}</p>`}
+
+// ---- «Валюты копилки»: порядок, убрать, добавить, от одной до пяти. Сумм здесь нет, экран открывается и без ПИН-кода
+SCREENS.pcur={title:()=>L.pig.tops,html:()=>`<h3>${L.pig.showIn}</h3><div id="items">${tops().map((c,i)=>`<div class="it" data-c="${c}"><button type="button" class="grip" data-k="grip-${c}" aria-label="${esc(L.move+': '+nameOf(c))}">${ICON.grip}</button><${i?`button type="button" data-pg="mkmain" data-c="${c}" data-k="mk-${c}"`:'div'} class="n mk"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></${i?'button':'div'}><span class="mn">${L.pig.main}</span><button type="button" class="rm2" data-pg="rmcur" data-c="${c}" data-k="rm-${c}" aria-label="${esc(L.remove+': '+nameOf(c))}"${tops().length<2?' disabled':''}>${ICON.x}</button></div>`).join('')}</div><p class="note">${L.pig.curN}</p><div class="card">${toggle('pgWas',G.was,L.pig.wasT,L.pig.wasH,'chart')}</div>
+<h3>${L.add}</h3>${tops().length<TOPS?`<input class="find" id="pgF2" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L.search)}" aria-label="${esc(L.search)}"><div id="pgFound"></div>`:`<p class="note">${L.pig.five}</p>`}`,
+ after(){if($('pgF2'))curFound()}};
+/** Порядок не зависит от того, что лежит в копилке: экран виден и без ПИН-кода */
+function curFound(){$('pgFound').innerHTML=sorted($('pgF2').value,[...shown(),...NEAR]).filter(c=>!tops().includes(c)).map(c=>`<button type="button" class="it" data-pg="addcur" data-c="${c}"><span class="plus">+</span><span class="n"><b>${c} <span>${esc(tag(c))}</span></b><small>${esc(nameOf(c))}</small></span></button>`).join('')||`<p class="note">${L.none}</p>`}
+async function order(l,redo){
+ settle();const a=document.activeElement,i=a&&a.dataset.pg==='rmcur'?[...$('items').children].findIndex(e=>e.contains(a)):-1,c=a&&a.dataset.pg==='addcur'?a.dataset.c:'';
+ const ok=await keepV(()=>{G.cur=[...l,...G.cur.filter(c=>!(R[c]>0)&&!l.includes(c))].slice(0,TOPS)}); // валюта без курса сейчас не видна, но человек её не убирал
+ if((redo||!ok||!dr)&&stack.includes('pcur')){fill('pcur');const b=c?document.querySelector(`[data-k="grip-${c}"]`):i>=0&&[...document.querySelectorAll('#s-pcur .rm2')][Math.min(i,tops().length-1)];if(b&&!$('dlg').open)b.focus({preventScroll:true})}
+ paint(true);
+}
+
+// ---- «По валютам»: удержать строку и двигать (просьба пользователя, 28.12.2026). Порядок – это порядок ключей wal
+let lift=null,putAt=0;
+const letGo=()=>{if(!lift)return;clearTimeout(lift.t);clearInterval(lift.s);lift.b.classList.remove('drag');lift.b.style.transform='';lift=null};
+const saveOrder=()=>{const l=[...document.querySelectorAll('#pigm .wl .item')].map(e=>e.dataset.c);safe(()=>{G.wal=Object.fromEntries([...l.filter(c=>G.wal[c]),...Object.keys(G.wal).filter(c=>!l.includes(c))].map(c=>[c,G.wal[c]]))}).then(()=>paint(true))};
+function haul(y){
+ const {b,top,py}=lift,box=b.parentNode,want=top+y+scrollY-py;lift.cy=y;
+ for(let n;(n=b.nextElementSibling)&&want>(b.offsetTop+n.offsetTop)/2;)box.insertBefore(n,b);
+ for(let p;(p=b.previousElementSibling)&&want<(b.offsetTop+p.offsetTop)/2;)box.insertBefore(p,b.nextSibling);
+ b.style.transform=`translateY(${want-b.offsetTop}px)`;
+}
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('#pigm .wl .item');if(!b||!e.isPrimary||e.button||lift||mine().length<2)return;
+ lift={b,id:e.pointerId,x:e.clientX,y:e.clientY,cy:e.clientY,t:setTimeout(()=>{
+  const l=lift;l.on=true;l.top=b.offsetTop;l.py=l.cy+scrollY;b.classList.add('drag');try{b.setPointerCapture(l.id)}catch(e){}
+  l.s=setInterval(()=>{const d=l.cy<80?-8:l.cy>innerHeight-60?8:0;if(d){scrollBy(0,d);haul(l.cy)}},16); // у края экрана список едет сам
+ },400)};
+});
+document.addEventListener('pointermove',e=>{if(!lift||e.pointerId!==lift.id)return;if(lift.on)haul(e.clientY);else if(Math.hypot(e.clientX-lift.x,e.clientY-lift.y)>8)letGo();else lift.cy=e.clientY});
+for(const n of ['pointerup','pointercancel'])document.addEventListener(n,e=>{if(!lift||e.pointerId!==lift.id)return;const was=lift.on;letGo();if(was){putAt=Date.now();saveOrder()}});
+document.addEventListener('touchmove',e=>{if(lift&&lift.on)e.preventDefault()},{passive:false}); // иначе палец прокручивает страницу
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#pigm .wl'))e.preventDefault()});
+addEventListener('click',e=>{if(Date.now()-putAt<300){e.stopImmediatePropagation();e.preventDefault()}},true); // отпустили после переноса – валюту не открывать
+document.addEventListener('keydown',e=>{
+ const b=e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)&&e.target.closest&&e.target.closest('#pigm .wl .item');if(!b)return;e.preventDefault();
+ const n=e.key==='ArrowUp'?b.previousElementSibling:b.nextElementSibling;if(!n)return;if(e.key==='ArrowUp')n.before(b);else n.after(b);b.focus();saveOrder();
+});
+
+// ---- меню: плитка «Копилка» и раздел «Настройки копилки»
+const tile=()=>`<div class="fr low my"><button type="button" class="fe" data-pg="go" data-k="go-piggy">${text(L.pig.name,'','pig')}${ICON.go}</button></div>`;
+/** Не открывается: из настроек остаётся только то, что поможет */
+const menu=()=>{
+ const T=L.pig,load=`<button type="button" class="item" data-pg="load" data-k="pgLoad">${text(T.load,T.loadH,'sync')}${ICON.go}</button>`;
+ if(V.s!=='ok'&&V.s!=='none')return V.s==='broken'?group(T.set,load):'';
+ return group(T.set,toggle('pgPin',V.pin,T.pin,V.pin?T.pinOn(V.eyes):T.pinOff,'privacy'),
+  ...(V.pin?[`<button type="button" class="item" data-pg="change" data-k="pgChange">${text(T.flow.change,'','own')}${ICON.go}</button>`,toggle('pgGuess',V.guess,T.guess,T.guessH,'day')]:[]),
+  ...(N||V.pin?[toggle('pgEyes',!!V.eyes,T.eyes,N?T.eyesH(!!V.pin):T.eyesW,'eye')]:[]), // снимок экрана браузер запретить не может: на сайте остаётся только короткое ожидание
+  `<button type="button" class="item" data-go="pcur" data-k="go-pcur">${text(T.tops,T.topsH(main(),tops().slice(1).join(', ')),'cur')}${ICON.go}</button>`,
+  `<button type="button" class="item" data-pg="copy" data-k="pgCopy">${text(T.copy,G.copy?copyNote().slice(0,-1):T.copyH,'file')}${ICON.go}</button>`,load);
+};
+const menuNow=()=>{if(stack.includes('settings'))fill('settings')};
+document.addEventListener('change',e=>{
+ const i=e.target,v=i.checked;
+ if(i.id==='pgPin'){i.checked=!v;if(v)flow('make',code=>guard('code','',code));else flow('off',(_,old)=>guard('code',old,''))}
+ else if(i.id==='pgWas')keepV(()=>{G.was=v}).then(ok=>{if(!ok&&i.isConnected)i.checked=!v;paint(true)});
+ else if(i.id==='pgGuess'||i.id==='pgEyes'){const k=i.id==='pgGuess'?'guess':'eyes';if(!v&&V.pin){i.checked=true;flow('ask',(_,old)=>guard('guard',k,'0',old))}else guard('guard',k,v?'1':'0','').then(menuNow)}
+});
+
+// ---- копия: файл под паролем, который придумал человек. Ключ телефона из телефона не вынести, а копия должна открыться на другом
+const COPY='bangarang-exchange-piggy',ROUNDS=6e5,COPY_MAX=4<<20;
+const utf=s=>new TextEncoder().encode(s),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const lockBy=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:ROUNDS},await crypto.subtle.importKey('raw',utf(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']); // NFC: «й» на разных телефонах набирается по-разному
+const box=iv=>({name:'AES-GCM',iv,additionalData:utf(COPY+' 1')});
+/** Есть ли копия: только в настройках копилки и там, где её собираются стереть. Не напоминать (пользователь, 28.12.2026) */
+const onDay=t=>dateIn(new Date(t),{day:'numeric',month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
+const copyNote=()=>(G.copy?L.pig.copyOf(onDay(G.copy)):L.pig.noCopy)+(lang==='hy'?'։':'.');
+const pwIn=(h,p,ph,go,yes,note='')=>win(`<h2>${h}</h2><p>${p}</p><input class="cm" id="pgPw" placeholder="${ph}" aria-label="${ph}" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" autofocus><p class="was" id="pgW" role="alert" hidden></p>${note?`<p class="note">${note}</p>`:''}<div class="bt pgb"><button type="button" class="wide" data-close>${esc(L.cancel)}</button><button type="button" class="wide fill" id="pgSave" data-pg="${go}" disabled>${yes}</button></div>`);
+function copyDlg(){
+ if(!opened)return;
+ if(!count(G.wal))return tell(L.pig.copyNone);
+ settle();pwIn(L.pig.copy,L.pig.copyP,L.pig.pw,'copy2',L.pig.save,L.pig.copyN);
+}
+/** Ключ из пароля считается около секунды: окно ждёт, поле закрыто. go возвращает null, если не вышло; окно за это время закрыли – undefined */
+async function slow(go){
+ const i=$('pgPw'),b=$('pgSave'),t=b.textContent;if(b.disabled)return;
+ b.disabled=i.readOnly=true;b.textContent=L.pig.wait;$('pgW').hidden=true;await new Promise(r=>setTimeout(r,60)); // «Минутку…» успевает появиться
+ let r=null;try{r=await go(i.value)}catch(e){}
+ if(!i.isConnected||!$('dlg').open)return;
+ i.readOnly=b.disabled=false;b.textContent=t;return r;
+}
+let copying=0; // копию сохраняют: когда. Android ответит, вышло ли, через fxFile
+async function copyGo(){
+ const t=Date.now(),s=await slow(async pw=>{
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),body=JSON.stringify({saved:t,cur:tops(),by:G.by,was:G.was,wal:G.wal}),key=await lockBy(pw,salt),data=new Uint8Array(await crypto.subtle.encrypt(box(iv),key,utf(body)));
+  if(new TextDecoder().decode(await crypto.subtle.decrypt(box(iv),await lockBy(pw,salt),data))!==body)throw 0; // открылась ли копия, узнаём сейчас, а не на новом телефоне
+  return JSON.stringify({file:COPY,format:1,salt:b64(salt),iv:b64(iv),data:b64(data)});
+ });
+ if(s===undefined)return;
+ if(!s){$('pgW').hidden=false;$('pgW').innerHTML=`<b>${esc(L.pig.notSaved)}</b>`;return}
+ const d=new Date(t),name=`bangarang-piggy-${[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}.json`;
+ copying=t;$('dlg').close();
+ if(N){N.saveFile(name,s);return}
+ const a=document.createElement('a'),u=URL.createObjectURL(new File([s],name,{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+ filed(true);tell(L.pig.copySee); // браузер не говорит, сохранился ли файл
+}
+/** Чем кончилось сохранение файла. Обычный файл настроек сюда не относится */
+function filed(ok){const t=copying;copying=0;if(ok&&t)keepV(()=>{G.copy=t}).then(menuNow)}
+
+const readCopy=s=>{try{if(typeof s!=='string'||s.length>COPY_MAX)return null;const j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));return isO(j)&&j.file===COPY?j:null}catch(e){return null}};
+let pend=null; // прочитанная копия, пока человек решает: сначала закрытая, потом {wal, cur, by, was, saved}
+/** Прочитали файл. Копия копилки – true, и дальше сами: код, пароль, вопрос с числами */
+function offer(s){
+ const j=readCopy(s);if(!j)return false;
+ const T=L.pig;let bad=!Number.isInteger(j.format)||j.format<1;
+ if(j.format>1)return tell(T.newT),true;
+ try{if(un64(j.salt).length!==16||un64(j.iv).length!==12||un64(j.data).length<16)bad=true}catch(e){bad=true}
+ if(bad)return tell(T.fileBad),true;
+ if(!['ok','none','broken'].includes(V.s))return sorry(V.s),true;
+ pend=j;if($('dlg').open)$('dlg').close();
+ if(V.pin)flow('ask',loadDlg,true);else loadDlg();
+ return true;
+}
+const loadDlg=()=>{settle();pwIn(L.pig.load,L.pig.loadP,L.pig.pw1,'load2',esc(L.file.yes))};
+async function loadGo(){
+ const j=pend,x=await slow(async pw=>new TextDecoder().decode(await crypto.subtle.decrypt(box(un64(j.iv)),await lockBy(pw,un64(j.salt)),un64(j.data))));
+ if(x===undefined||pend!==j)return;
+ if(x===null){$('pgW').hidden=false;$('pgW').innerHTML=`<b>${esc(L.pig.pwBad)}</b>`;$('pgPw').focus();$('pgPw').select();return}
+ let g;try{const f=JSON.parse(x);g={...readV(x),wal:wallets(f.wal),saved:okT(f.saved)?f.saved:0}}catch(e){pend=null;tell(L.pig.fileBad);return}
+ if(V.s!=='broken'&&!opened){const s=await unlock();if(s!=='ok'){if(s!=='late')sorry(s);return}if(!$('dlg').open)return rest()}
+ pend=g;mergeDlg();
+}
+/** Ни на одном шаге истории денег не меньше нуля */
+const sane=l=>{let q=0;return l.every(e=>(q=r3(q+e.v))>=0&&q<=MAX)};
+/** Свои записи остаются все, из файла добавляются те, которых нет. Одна запись в двух местах: верна та, что исправлена позже.
+ Новые встают на своё время, но не раньше соседей по файлу. Вышел минус (свои деньги уже взяли) – эта валюта остаётся как была */
+function merge(own,got){
+ const wal={...own};let n=0;
+ for(const [c,l] of Object.entries(got)){
+  const to=[...(own[c]||[])],where=new Map(to.map((e,i)=>[e.i,i])),news=[];let k=0;
+  for(const e of l){const i=where.get(e.i);if(i===undefined)news.push(e);else if((e.e||0)>(to[i].e||0)){to[i]=e;k++}}
+  let at=0;const add=new Set(news.map(e=>e.i));
+  for(const e of l){if(!add.has(e.i)){at=Math.max(at,to.findIndex(x=>x.i===e.i)+1);continue}while(at<to.length&&to[at].t<=e.t)at++;to.splice(at++,0,e);k++}
+  if(k&&sane(to)){wal[c]=to;n+=k}
+ }
+ return{wal,n};
+}
+function mergeDlg(){
+ const T=L.pig,m=merge(G.wal,pend.wal),had=count(G.wal);
+ if(!m.n){pend=null;return tell(count(m.wal)?T.same:T.copyNone)}
+ if(count(m.wal)>CAP){pend=null;return tell(T.full(CAP.toLocaleString(L.loc)))}
+ settle();const l=Object.keys(m.wal).filter(c=>m.wal[c]!==G.wal[c]);
+ win(`<h2>${T.mergeT}</h2><p>${esc(T.mergeP(pend.saved?onDay(pend.saved):'…',m.n.toLocaleString(L.loc)))}</p><div class="card" translate="no">${l.map(c=>`<div class="item">${text(nameOf(c),had?T.was0(mon(bal(c),c)):c)}<b class="cost">${mon(sum(m.wal[c]),c)}</b></div>`).join('')}</div><p class="was" id="pgW" role="alert" hidden></p><div class="bt pgb"><button type="button" class="wide" data-close autofocus>${esc(L.cancel)}</button><button type="button" class="wide fill" id="pgSave" data-pg="load3">${esc(L.file.yes)}</button></div>`);
+}
+async function loadEnd(){
+ const g=pend,b=$('pgSave');if(!g||b.disabled)return;b.disabled=true;
+ if(V.s==='broken'){const s=await unlock('','over');if(s!=='ok'){if(s!=='late')sorry(s);return}}
+ const ok=await safe(()=>{const m=merge(G.wal,g.wal);if(!m.n||count(m.wal)>CAP)return false;if(!count(G.wal)){Object.assign(G,{cur:g.cur,by:g.by,was:g.was});if(g.saved>G.copy)G.copy=g.saved}G.wal=m.wal},true);
+ if(!ok){if(b.isConnected){b.disabled=false;$('pgW').hidden=false;$('pgW').innerHTML=`<b>${esc(why(failed))}</b>`}else if(failed)sorry(failed);return}
+ pend=null;$('dlg').close();while(back());set(true,true);
+}
+
+// ---- нажатия и ввод
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if($('pgT')&&!b.closest('#pgT')&&(d.go||d.pg&&d.pg!=='ok'))hush(); // человек пошёл дальше: полоска не должна лечь на кнопки следующего экрана
+ if(d.pn){press(d.pn);return}
+ if(d.pby){const by=d.pby==='app'&&!used().any?'own':d.pby;$('dlg').close();keepV(()=>{G.by=by}).then(fresh);return}
+ if(d.pcur&&pickO){D.o=D.set=d.pcur;D.paid=D.pre='';if(D.src==='own')D.rate=face(app(D.c,D.o));money(D.src==='own'?'pgR':D.src==='paid'?'pgP':'');return}
+ if(d.pcur||d.pc){if(d.pc==='more')return curDlg();D.c=d.pcur||d.pc;D.o=D.set&&D.set!==D.c?D.set:foe(D.c);D.src='app';D.rate=D.paid=D.pre='';money();return}
+ if(d.pq){D.v=plain(bal(D.c));$('pgV').value=D.v;recount();return}
+ if(d.ps){const x=per();if(d.ps==='own'&&D.src!=='own'){D.rate=face(x>0?x:app(D.c,D.o),D.src==='keep'?v=>six(+v.toPrecision(8)):plain6);D.pre=D.src==='keep'?D.rate:'';D.prex=x}D.src=d.ps;money(d.ps==='own'?'pgR':d.ps==='paid'?'pgP':'');return}
+ switch(d.pg){
+  case'go':while(back());set(true);break;
+  case'by':byDlg();break;
+  case'pile':cur=d.c;open('pile');break;
+  case'add':start('add');break;case'put':start('add',{c:cur,one:1});break;case'take':start('take',{c:cur});break;
+  case'fix':{const x=log(cur).find(x=>x.i===d.i);if(x)start('fix',{m:x.m,c:cur,i:x.i,t:x.t,v:plain(Math.abs(x.v)),k:x.k||'',neg:x.v<0,was:x.v,r:x.r,keep:x.r,src:x.r?'keep':'app'});break}
+  case'ok':done();break;case'src':srcDlg();break;case'foe':e.preventDefault();curDlg(true);break;case'forgot':forgot();break;
+  case'mkmain':if(d.c!==main())order([d.c,...tops().filter(c=>c!==d.c)],1);break;
+  case'rmcur':order(tops().filter(c=>c!==d.c),1);break;
+  case'addcur':if(tops().length<TOPS)order([...tops(),d.c],1);break;
+  case'change':flow('change',(code,old)=>guard('code',old,code));break;
+  case'copy':if(V.pin)flow('ask',copyDlg,true);else if(opened)copyDlg();else unlock().then(s=>{if(s==='ok')copyDlg();else if(s!=='late')sorry(s)});break;
+  case'load':copying=0;pickFile();break;
+  case'copy2':copyGo();break;case'load2':loadGo();break;case'load3':loadEnd();break;
+  case'retry':enter();break;
+ }
+});
+// Крестик и «Назад» в окне выбора курса или валюты возвращают к деньгам, вписанное остаётся
+$('dlg').addEventListener('click',e=>{if(sub&&(e.target===$('dlg')||e.target.closest('[data-close]'))){e.stopImmediatePropagation();money('')}},true);
+$('dlg').addEventListener('cancel',e=>{if(sub){e.preventDefault();money('')}});
+/** Окно с деньгами закрыли. Событие «закрыто» приходит позже самого закрытия: новое окно уже открыто, и его данные трогать нельзя */
+function leave(){sub=false;if(D&&D.kind==='add'&&D.v.trim()&&on&&!locked())draft=D;D=null}
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;leave();blank();rest();repile()});
+document.addEventListener('input',e=>{
+ const i=e.target,k=i.dataset&&i.dataset.pi;
+ if(i.id==='pgPw'){$('pgSave').disabled=i.value.trim().length<8;return}
+ if(i.id==='pgF')return curList();if(i.id==='pgF2')return curFound();
+ if(!k||!D)return;
+ if(k!=='k')comma(e);
+ D[k]=i.value;recount();
+});
+// Встали в поле с числом – оно выделено, набранное его заменяет, как на главном экране. Иначе 600 вставало внутрь 500: 560 000
+let first=null;
+$('dlg').addEventListener('focusin',e=>{const i=e.target;if(['pgV','pgR','pgP'].includes(i.id)){first=i;setTimeout(()=>i.select(),0)}});
+$('dlg').addEventListener('click',e=>{const i=first;first=null;if(i&&e.target===i)setTimeout(()=>i.select(),0)});
+$('dlg').addEventListener('input',()=>{first=null});
+$('dlg').addEventListener('keydown',e=>{ // без этого тот же Enter нажимал кнопку, на которую вернулся фокус
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+ if(e.target.dataset.pi){e.preventDefault();done()}else if(e.target.id==='pgPw'){e.preventDefault();if(!$('pgSave').disabled)$('pgSave').click()}
+});
+
+return{look,button,tick,set,order,tile,menu,offer,filed,isCopy:s=>!!readCopy(s),
+ copyNote:()=>V.s==='ok'&&ls.get('fx-pig')?copyNote():'',
+ wipe:()=>vault('wipe'),
+ get on(){return on}};
+})();
+
 // ---------- запуск
 shade();dress(document.documentElement,theme);
 /** Всё, что обновляется само: курсы, дополнения, новая версия приложения */
@@ -2824,6 +3619,7 @@ pull();pick();build();push();showUpd();
 const seen=ls.get('fx-ver');
 ls.set('fx-ver',VERSION);
 const half=ls.get('fx-setup');
+PIG.look().then(()=>{ // есть ли копилка и закрыта ли она: это нужно и файлу с копией, и прежнему месту
 if(!saved){save();startSetup(true)}
 else if(half&&STEPS[half.n])startSetup(true,half);
 else{if(fileIn())forgetPlace();else if(takeIn())forgetPlace();else try{openAgain()}catch(e){awayAt=null;while(back());} // испорченная запись: просто главный экран
@@ -2831,3 +3627,4 @@ else{if(fileIn())forgetPlace();else if(takeIn())forgetPlace();else try{openAgain
 catchUp();
 if(!su&&Object.keys(SCREENS).includes(location.hash.slice(1)))open(location.hash.slice(1)); // «Настройки» из меню виджета
 offerLater();
+});

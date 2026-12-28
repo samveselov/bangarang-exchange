@@ -51,6 +51,13 @@ No Android? The [web version](https://samveselov.github.io/bangarang-exchange/) 
 - **Booth history.** Save the booths you pass and add a comment. The best rate of the day comes first.
 - **Rate chart** for a week, a month, six months or a year. Slide your finger along it to see the rate on any day.
 
+### Piggy bank
+
+- Enter your money in different currencies and see what it adds up to. Tap the pig at the top, next to the gear.
+- Give an amount the rate you exchanged it at. The history shows what the money was worth on the day you added it.
+- The amounts are encrypted and stay on your phone. You can lock them with a PIN and move a password-protected copy to another device.
+- The web version has a piggy bank too, but its protection is weaker: the key is kept in the same browser. [More about it](PRIVACY.md#web-version)
+
 ### Add-ons
 
 Add-ons are extra data that not everyone needs. The app works without them and downloads their data only after you add them. For example, with bank rates you can compare banks with the market rate, convert at the rate of the bank you choose and see how its rate changed. Bank rates are not available for every country yet. Another add-on shows the air quality index with a chart and the history by day, for one city so far.
@@ -68,7 +75,7 @@ Add-ons are extra data that not everyone needs. The app works without them and d
 
 - Color themes for the app and the widgets: solid colors, gradients or your own. Light or dark mode.
 - App icons in different colors.
-- A quick setup on first launch: color, currencies, a widget and a short look at the booth check, bank rates and the chart.
+- A quick setup on first launch: color, currencies, a widget and a short look at the booth check, the piggy bank, bank rates and the chart.
 - English, Russian, Armenian and French. The app follows the phone language, or you can pick one in the menu.
 - A cat that you can pet.
 
@@ -163,6 +170,13 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 - **История обменников.** Записывайте обменники по дороге и добавляйте комментарий. Лучший курс дня будет первым.
 - **График курса** за неделю, месяц, полгода или год. Ведите по нему пальцем, чтобы увидеть курс на любой день.
 
+#### Копилка
+
+- Впишите деньги в разных валютах и увидите, сколько это вместе. Нажмите на свинку вверху, рядом с шестерёнкой.
+- К сумме можно вписать курс, по которому вы меняли. В истории видно, сколько эти деньги стоили в тот день, когда вы их добавили.
+- Суммы зашифрованы и остаются на вашем телефоне. Вход можно закрыть ПИН-кодом, а копию с паролем перенести на другое устройство.
+- В веб-версии копилка тоже есть, но защита слабее: ключ лежит в том же браузере. [Подробнее](PRIVACY.md#веб-версия)
+
 #### Дополнения
 
 Дополнения приносят данные, которые нужны не всем. Приложение работает и без них, а скачивает эти данные, только когда вы добавите дополнение. Например, с курсами банков можно сравнить банки с рыночным курсом, считать по курсу выбранного банка и посмотреть, как он менялся. Курсы банков есть пока не для всех стран.
@@ -176,7 +190,7 @@ Made with the help of [Claude Code](https://claude.com/claude-code).
 
 - Цветовые темы для приложения и виджетов: однотонные, градиенты или своя. Светлый или тёмный режим.
 - Значки приложения разных цветов.
-- Быстрая настройка при первом запуске: цвет, валюты, виджет и короткий показ сверки, курсов банков и графика.
+- Быстрая настройка при первом запуске: цвет, валюты, виджет и короткий показ сверки, копилки, курсов банков и графика.
 - Английский, русский, армянский и французский. Язык берётся с телефона, или его можно выбрать в меню.
 - Кот, которого можно погладить.
 
